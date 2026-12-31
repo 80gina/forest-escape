@@ -200,6 +200,16 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
 .prow{display:flex;gap:.5rem;align-items:center;margin-top:.45rem}.prow input{margin:0}.prow em{font-style:normal;font-weight:800;color:var(--rib);width:1rem;text-align:center;flex:none}.pface{width:4.4rem;flex:none;margin:0;font-size:1.5rem;padding:.15rem .4rem;min-height:48px}
 .pline{list-style:none;margin:0;padding:0}.pline li{display:flex;gap:.8rem;padding:.7rem 0;border-top:1px solid var(--line)}.pline li:first-child{border:0}.pline li>span{font-size:2rem;line-height:1.2}.pline .fork{margin-left:2rem}.pline b{font-weight:800;margin-right:.5rem}.pline small{display:block;font-size:.95rem;color:var(--ink2)}.pline i{font-style:normal}
 
+/* 만화와 글 */
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:.6rem 0}.kinds button{flex-direction:column;gap:.1rem;background:#fff;box-shadow:var(--sh);border-radius:16px;padding:.8rem .4rem;text-align:center}.kinds .i{width:1.5em;height:1.5em}.kinds b{font-size:1.05rem;letter-spacing:-.02em}.kinds small{font-weight:400;color:var(--ink2);font-size:.88rem}.kinds .on{box-shadow:0 0 0 3px var(--pine)}
+.plot.wide{max-width:980px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.2rem 1rem}.two label{margin-top:0!important}
+.cuts{display:grid;gap:.9rem}@media (min-width:640px){.cuts{grid-template-columns:1fr 1fr}}.wcov{display:grid;place-items:center;width:100%;aspect-ratio:16/9.4;background:var(--moss);padding:1.2rem 1.4rem;font-size:1.12rem;font-weight:700;line-height:1.6;text-align:left;white-space:normal}.wcov span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.cut{margin:0}.cut>b,.part label{display:flex;gap:.5rem;align-items:center;font-size:1.12rem}.cut>b i,.part label i{display:grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--moss);font-style:normal;font-size:1rem;flex:none}.cut canvas{display:block;width:100%;border:2.5px solid var(--ink);border-radius:6px;margin:.5rem 0 0}.prow .who2{width:1.7rem;font-size:1.35rem;font-weight:400;color:inherit}.cut .pics,.card .pics{margin-top:.6rem}
+.tipq{display:flex;width:100%;gap:.5rem;justify-content:flex-start;text-align:left;background:var(--sunl);font-weight:500;border-radius:12px;padding:.45rem .8rem;margin-top:.5rem}.tipq .i{flex:none}
+.src summary{cursor:pointer}.src p{margin:.6rem 0 0}.ainote{margin-top:.7rem}.ainote summary{cursor:pointer;font-weight:700}.ainote p{white-space:pre-wrap;background:var(--moss);border-radius:12px;padding:.8rem 1rem;max-height:16rem;overflow:auto}
+.comic{display:block;width:100%;border-radius:12px;box-shadow:var(--sh)}
+.art2{padding:1.6rem 1.5rem;margin-bottom:.9rem}.art2 h1{font-size:1.7rem;letter-spacing:-.03em;margin:0 0 .3rem;line-height:1.35}.art2 img{display:block;max-width:100%;max-height:320px;margin:1rem auto;border-radius:10px}.art2 div p{margin:0 0 .9rem;line-height:1.95;font-size:1.1rem}.by2{color:var(--ink2);margin:.2rem 0 1rem}.essay h1{text-align:center}.essay .by2{text-align:right}.kick{display:inline-block;border:2px solid var(--ink);border-radius:4px;padding:0 .6rem;font-weight:800;margin-bottom:.6rem}@media (min-width:700px){.column div{column-count:2;column-gap:2rem}}
+#aid{position:fixed;inset:0;z-index:30;background:rgba(18,36,31,.72);display:none;align-items:center;justify-content:center}.aidp{background:var(--card);width:min(640px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:0 1.1rem max(1.1rem,env(safe-area-inset-bottom))}.aidp .outlink{background:var(--moss);color:var(--ink)}@media (min-width:700px){.aidp{border-radius:20px;max-height:calc(100% - 2rem)}}@media (max-width:699px){#aid{align-items:stretch}.kinds{grid-template-columns:1fr 1fr}}
+
 /* 작품 보기: 그림책처럼 */
 .show{touch-action:pan-y pinch-zoom;display:flex;flex-direction:column;min-height:calc(100vh - 2rem);min-height:calc(100dvh - 2rem)}.shbody{flex:1;animation:pop .35s both}
 .shpic{border-radius:18px;overflow:hidden;background:#fff;box-shadow:var(--sh);line-height:0;text-align:center}.shpic img{max-width:100%;max-height:52vh;object-fit:contain}.shpic>svg{width:100%}.shpic.none{background:#cfe3d4;line-height:1.2;padding:2.2rem 0;font-size:5.5rem;box-shadow:none}
@@ -268,7 +278,7 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
   <div id="padask"></div>
   <canvas id="padcv" width="800" height="600" onpointerdown="padDown(event)" onpointermove="padMove(event)" onpointerup="padUp()" onpointercancel="padUp()"></canvas>
   <div id="padbar"></div>
-  <div class="row"><button class="gold" onclick="closePad(true)">일지에 붙이기</button><button class="ghost" onclick="closePad(false)">그만두기</button></div>
+  <div class="row"><button class="gold" id="padok" onclick="closePad(true)">일지에 붙이기</button><button class="ghost" onclick="closePad(false)">그만두기</button></div>
 </div>
 
 <div id="maker">
@@ -279,6 +289,7 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
 </div>
 
 <div id="art"></div>
+<div id="aid"></div>
 
 <script src="config.js"></script>
 <script src="vendor/jsQR.js"></script>
@@ -434,14 +445,51 @@ const SEEDS = [
   ['forest', '🌲', '오늘 걸은 숲', '탐방일지의 장소와 만난 나무로'], ['book', '📖', '책 · 동화', '읽은 이야기를 바꾸어'], ['poem', '🖼️', '시화', '시 네 줄을 숲에 숨겨서'],
   ['think', '💭', '철학 질문', '두 가지 생각을 두 갈래 길로'], ['tree', '🌳', '나무 이야기', '나무에 얽힌 옛이야기로'], ['free', '✨', '내 상상', '처음부터 내 마음대로']];
 const FACES = ['🐿️','🐦','🦉','🐸','🐢','🐇','🦊','🐜','🦋','🌳','🌲','🌱','🌰','🍄','🍂','⭐','👧','👦','👩','👨','👵','👴','📜','👻'];
+const FACE_NAMES = Object.fromEntries(FACES.map((f, i) => [f, ['다람쥐','작은 새','부엉이','개구리','거북','토끼','여우','개미','나비','나무','바늘잎나무','새싹','밤','버섯','낙엽','별','여자아이','남자아이','여자 어른','남자 어른','할머니','할아버지','두루마리','꼬마 유령'][i]]));
 const SPOTS = ['🪧','🌳','🌲','🌊','⛰️','🍄','🌱','🏠','🚪','🪨','🌉','🪑','🚩','🌷','📍','✉️','🔑'];
 const WANTS = ['친구를 찾고 싶다', '집에 돌아가고 싶다', '비밀을 알고 싶다', '누군가를 돕고 싶다', '약속을 지키고 싶다'];
 const FEARS = ['혼자 남는 것', '잊히는 것', '어두운 곳', '틀리는 것', '말하지 못하는 것'];
 const SEASONS = ['봄', '여름', '가을', '겨울'], TIMES = ['이른 아침', '한낮', '해 질 무렵', '깊은 밤', '비 온 뒤'];
 const PLACE_IDEAS = ['숲 입구', '큰 나무 아래', '연못가', '바위 앞', '꽃길', '긴 의자', '다리 위', '작은 빈터'];
 const TURNS = ['작은 인물을 주인공으로', '배경을 우리 숲으로', '사건을 뒤집어서', '끝난 다음 이야기를'];
-const THINKS = [['쓸모없는 것은 정말 쓸모가 없을까?', '쓸 데가 없으면 없어도 된다', '쓸모는 보는 사람에 따라 다르다'], ['자라는 것은 얻는 일일까, 잃는 일일까?', '자라면 할 수 있는 일이 늘어난다', '자라면 두고 와야 하는 것이 있다'],
-  ['나무에게도 권리가 있을까?', '나무도 살아 있으니 권리가 있다', '권리는 사람이 정한 약속이다'], ['다르면 친구가 될 수 없을까?', '비슷해야 마음이 통한다', '달라야 서로 채워 준다']];
+/* 철학 질문 여덟 갈래: [열쇠, 그림, 이름, 숲에서 해 볼 일, [[질문, 한 가지 생각, 다른 생각, 알고 보면]]] */
+const THINK_SET = [
+  ['scent', '🌸', '향기', ['미술', '떨어진 잎과 열매에서 먼저 나는 향, 오래 남는 향을 하나씩 골라요. 나만의 숲 향수에 이름을 붙여 보세요.'], [
+    ['떠나면서 남기는 향기가 있을까?', '떠난 뒤에 남는 것이 진짜 향기다', '곁에 있을 때 맡는 향기가 더 좋다', '계수나무 잎은 가을에 지면서 달고나 같은 냄새를 내요. 말톨이라는 성분 때문이에요.'],
+    ['나를 향수로 만든다면 어떤 향일까?', '처음에 환하게 퍼지는 향', '오래도록 은은하게 남는 향', '향수는 먼저 퍼지는 향, 가운데 향, 오래 남는 향을 겹쳐서 만들어요.'],
+    ['꽃의 향기는 누구의 것일까?', '찾아오는 벌과 나비의 것이다', '지나가며 맡는 모두의 것이다', '많은 꽃은 향기로 벌과 나비를 불러요. 사람을 부르려던 것은 아니었어요.'],
+    ['나를 지키려던 것이 선물이 될 수 있을까?', '나를 위한 일은 나에게만 남는다', '나를 지키는 일이 남도 살린다', '숲 냄새에는 나무가 벌레와 균을 막으려고 내는 물질이 섞여 있어요.']]],
+  ['tea', '🍵', '차 한 잔', ['글', '따뜻한 물이나 차를 한 모금 천천히 마시고, 그 맛을 낱말 세 개로 적어 보세요.'], [
+    ['같은 잎이 왜 다른 차가 될까?', '무엇을 겪었는지가 나를 만든다', '겪은 일이 달라도 본래의 나는 같다', '녹차와 홍차는 같은 차나무 잎으로 만들어요. 찻잎을 얼마나 산화시키는지가 달라요.'],
+    ['기다리는 시간은 버리는 시간일까?', '빨리 할수록 남는 시간이 많다', '기다려야만 생기는 맛이 있다', '찻잎은 뜨거운 물속에서 천천히 펴지며 맛과 향을 내요.'],
+    ['힘든 날에는 어떤 한 잔이 필요할까?', '혼자 조용히 마시는 한 잔', '누군가와 나누어 마시는 한 잔', '정약용은 강진에서 귀양살이를 하며 차를 즐겼어요. 다산이라는 호는 차나무가 많던 산의 이름이에요.']]],
+  ['human', '📜', '인문', ['글', '백 년 뒤 이 숲에 올 사람에게 남길 말을 열 글자로 적어 보세요.'], [
+    ['오래 남는 글은 무엇이 다를까?', '꼭 필요한 말이라서 남는다', '지키려는 사람이 있어서 남는다', '팔만대장경의 나무판에는 산벚나무가 많이 쓰였어요. 칠백 년이 넘은 지금도 남아 있어요.'],
+    ['마을에는 왜 큰 나무가 있었을까?', '함께 쉬고 만날 자리가 필요해서', '함께 믿고 기댈 것이 필요해서', '옛 마을에는 사람들이 모여 쉬고 제사를 지내던 큰 나무가 있었어요.'],
+    ['꽃 이름에 담긴 이야기는 누구의 것일까?', '처음 이름을 붙인 사람의 것이다', '그 꽃을 보며 산 모두의 것이다', '할미꽃은 열매에 달린 하얀 털이 할머니의 머리카락 같아서 붙은 이름이라고 해요.']]],
+  ['philo', '💭', '철학', ['글', '내 생각과 반대되는 까닭을 숲에서 하나 찾아 적어 보세요.'], [
+    ['쓸모없는 것은 정말 쓸모가 없을까?', '쓸 데가 없으면 없어도 된다', '쓸모는 보는 사람에 따라 다르다', '옛 책 『장자』에는 목수가 쓸모없다며 지나친 덕분에 오래 산 큰 나무가 나와요.'],
+    ['자라는 것은 얻는 일일까, 잃는 일일까?', '자라면 할 수 있는 일이 늘어난다', '자라면 두고 와야 하는 것이 있다', '많은 나무는 해마다 잎을 떨어뜨리면서 나이테를 한 줄씩 늘려요.'],
+    ['나무에게도 권리가 있을까?', '나무도 살아 있으니 권리가 있다', '권리는 사람이 정한 약속이다', '2017년 뉴질랜드는 황거누이강이 사람처럼 권리를 가진다고 법으로 정했어요.'],
+    ['다르면 친구가 될 수 없을까?', '비슷해야 마음이 통한다', '달라야 서로 채워 준다', '바위에 붙어 사는 지의류는 곰팡이와 조류가 함께 이룬 몸이에요. 서로 다른 둘이 도우며 살아요.']]],
+  ['star', '⭐', '하늘과 별', ['미술', '하늘이 가장 넓게 보이는 자리를 찾아, 가지 사이로 보이는 하늘 모양을 그려 보세요.'], [
+    ['지금 보는 별은 지금의 별일까?', '내가 보고 있으니 지금의 별이다', '나는 별의 옛 모습을 만나는 것이다', '북극성의 빛이 지구까지 오는 데 사백 년이 넘게 걸려요.'],
+    ['옛사람은 왜 별을 돌에 새겼을까?', '때와 길을 알고 싶어서', '하늘의 뜻을 알고 싶어서', '1395년 조선은 별 1,467개를 돌에 새겼어요. 이름은 「천상열차분야지도」예요.'],
+    ['나무와 나와 별은 한 가족일까?', '같은 재료로 되었으니 가족이다', '재료가 같아도 저마다 다르다', '나무와 우리 몸에 있는 탄소는 아주 오래전 별 속에서 만들어졌어요.']]],
+  ['sci', '🔬', '과학', ['글', '떨어진 잎 두 장을 나란히 놓고 다른 점을 세 가지 찾아 적어 보세요.'], [
+    ['이름을 붙이면 세상이 달라질까?', '이름이 생겨야 알아볼 수 있다', '이름이 없을 때도 이미 있었다', '마른 땅에 비가 올 때 나는 냄새를 페트리코라고 해요. 1964년에 두 과학자가 붙인 이름이에요.'],
+    ['잊어버린 일이 숲을 만들 수 있을까?', '잊은 것도 언젠가 싹이 된다', '숲은 잊지 않고 돌본 덕분에 자란다', '어치는 도토리를 땅에 묻어 두어요. 찾아 먹지 않은 도토리에서 참나무가 자라요.'],
+    ['진짜 내 색은 언제 보일까?', '가장 바쁘게 일할 때 보인다', '하던 일을 내려놓을 때 보인다', '가을에 초록 색소가 줄면 잎 속에 있던 노란색이 드러나요.']]],
+  ['people', '🤝', '인물과 사건', ['글', '이 사람이나 그날의 사람들에게 묻고 싶은 것을 한 문장으로 적어 보세요.'], [
+    ['한 사람의 힘은 작을까?', '작은 힘도 모이면 바다를 바꾼다', '맨 처음 나선 한 사람의 힘이 크다', '2007년 태안 바다에 기름이 쏟아졌어요. 자원봉사의 손길이 백만 번 넘게 이어졌어요.'],
+    ['나무를 심는 일이 왜 평화일까?', '땅과 물이 살아나면 덜 다투게 된다', '함께 심으면 이웃이 된다', '케냐의 왕가리 마타이는 사람들과 나무 수천만 그루를 심었어요. 2004년에 노벨 평화상을 받았어요.'],
+    ['모두가 괜찮다고 할 때 말할 수 있을까?', '틀리더라도 먼저 말해야 한다', '충분히 살핀 뒤에 말해야 한다', '레이첼 카슨은 1962년 『침묵의 봄』을 써서 농약이 새와 벌레를 해친다고 알렸어요.']]],
+  ['words', '🗣️', '남는 말', ['글', '오늘 숲에서 들은 말 가운데 오래 간직하고 싶은 말을 하나 골라 적어 보세요.'], [
+    ['흔들리지 않는 것만 강한 것일까?', '깊은 뿌리가 나를 지켜 준다', '흔들릴 줄 알아야 부러지지 않는다', '“뿌리 깊은 나무는 바람에 흔들리지 않으므로 꽃이 좋고 열매가 많다.” 「용비어천가」의 한 구절을 요즘 말로 옮겼어요.'],
+    ['누가 한 말인지 몰라도 좋은 말일까?', '말에 힘이 있으면 괜찮다', '누가 언제 한 말인지 알아야 한다', '“내일 지구가 멸망하더라도 오늘 사과나무를 심겠다.” 스피노자의 말로 알려졌지만 확실하지 않아요.'],
+    ['작은 일에 흔들리는 마음은 약할까?', '약하니까 흔들린다', '살아 있으니까 느낀다', '“잎새에 이는 바람에도 나는 괴로워했다.” 윤동주의 「서시」에 나오는 말이에요.'],
+    ['떡잎만 보고 나무를 알 수 있을까?', '처음부터 드러나는 것이 있다', '자라 보아야 아는 것이 있다', '“될성부른 나무는 떡잎부터 알아본다.” 오래된 속담이에요.']]]];
+const THINKS = THINK_SET.flatMap(s => s[4]), thinkOf = q => THINKS.find(t => t[0] === String(q).trim()), thinkSet = q => THINK_SET.find(s => s[4].some(t => t[0] === String(q).trim()));
 const PLOT_EX = {
   forest: { title: '도토의 겨울 준비', q: '함께 산다는 것은 무엇일까?', season: '가을', time: '이른 아침', hero: { icon: '🐿️', name: '도토', want: '친구를 찾고 싶다', fear: '혼자 남는 것' }, pal: { icon: '🐦', name: '어치' }, spots: [['🪧', '숲 입구'], ['🌳', '굽은 소나무'], ['🌊', '개울 징검다리'], ['🌱', '햇빛 드는 빈터']],
     cuts: { start: '가을 이른 아침, 숲 입구에서 다람쥐 도토를 만났다.', problem: '도토리를 묻은 자리를 잊어버려 겨울이 걱정이었다.', solve: '어치가 묻어 둔 도토리를 나누어 주었다.', end: '둘이 잊은 도토리 하나가 봄에 새싹이 되었다.' } },
@@ -459,26 +507,30 @@ const PLOT_EX = {
 let bk = null;
 /* 받침에 맞는 조사 */
 function jo(w, a, b){ const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); }
-const newPlot = seed => ({ seed, step: 1, title: '', q: '', book: '', turn: '', a: '', b: '', poem: ['', '', '', ''], img: '', tree: '', jid: '', season: '', time: '', hero: { icon: '🐿️', name: '', want: '', fear: '' }, pal: { icon: '🐦', name: '' }, spots: [['🪧', ''], ['🌳', ''], ['🌊', ''], ['🌱', '']], cuts: { start: '', problem: '', solve: '', end: '' }, by: '' });
-function plotSave(){ try { localStorage.setItem(PLOT_KEY, JSON.stringify(bk)); } catch (e) {} }
+const newPlot = seed => ({ seed, kind: 'game', tk: '', step: 1, title: '', q: '', book: '', turn: '', a: '', b: '', poem: ['', '', '', ''], img: '', tree: '', jid: '', season: '', time: '', hero: { icon: '🐿️', name: '', want: '', fear: '' }, pal: { icon: '🐦', name: '' }, spots: [['🪧', ''], ['🌳', ''], ['🌊', ''], ['🌱', '']], cuts: { start: '', problem: '', solve: '', end: '' }, by: '' });
+function plotSave(){ if (bk && bk.kind !== 'game') return; try { localStorage.setItem(PLOT_KEY, JSON.stringify(bk)); } catch (e) {} }
 function plotLoad(){ try { const o = JSON.parse(localStorage.getItem(PLOT_KEY)); return o && SEEDS.some(s => s[0] === o.seed) && Array.isArray(o.spots) && o.hero && o.pal && o.cuts ? Object.assign(newPlot(o.seed), o) : null; } catch (e) { return null; } }
 function pSet(path, v){ const k = path.split('.'); let o = bk; while (k.length > 1) o = o[k.shift()]; o[k[0]] = v; plotSave(); }
 const plotJournal = () => (bk && bk.seed === 'forest' && journals[bk.jid]) || null;
 const hasTwo = () => !!(bk.a.trim() && bk.b.trim() && (bk.seed === 'book' || bk.seed === 'think'));
 
-function openPlot(){
-  toPage('이야기로 만들기'); const old = plotLoad(); bk = null;
-  $id('home').innerHTML = '<div class="hello"><h2>이야기는 어디에서 시작할까요?</h2></div>' +
-    (old ? '<div class="notice row"><span style="flex:1">쓰던 이야기가 있어요: <b>' + esc(old.title || old.hero.name || SEEDS.find(s => s[0] === old.seed)[2]) + '</b></span><button onclick="plotAgain()">이어서 쓰기</button></div>' : '') +
-    '<div class="seeds">' + SEEDS.map(s => '<button onclick="startPlot(\'' + s[0] + '\')"><span>' + s[1] + '</span><b>' + s[2] + '</b><small>' + s[3] + '</small></button>').join('') + '</div>';
+let plotKind = 'game';
+function openPlot(kind){
+  toPage('이야기로 만들기'); const old = plotLoad(); bk = null; plotKind = FORMS[kind] ? kind : 'game';
+  $id('home').innerHTML = '<div class="hello"><h2>무엇을 만들까요?</h2></div><div class="kinds">' + Object.keys(FORMS).map(k => '<button class="' + (k === plotKind ? 'on' : '') + '" aria-pressed="' + (k === plotKind) + '" onclick="openPlot(\'' + k + '\')">' + ic(FORMS[k][0]) + '<b>' + FORMS[k][1] + '</b><small>' + FORMS[k][2] + '</small></button>').join('') + '</div>' +
+    '<div class="sech"><h3>이야기는 어디에서 시작할까요?</h3></div>' +
+    (old && plotKind === 'game' ? '<div class="notice row"><span style="flex:1">쓰던 이야기가 있어요: <b>' + esc(old.title || old.hero.name || SEEDS.find(s => s[0] === old.seed)[2]) + '</b></span><button onclick="plotAgain()">이어서 쓰기</button></div>' : '') +
+    '<div class="seeds">' + SEEDS.map(s => '<button onclick="startPlot(\'' + s[0] + '\',\'\',plotKind)"><span>' + s[1] + '</span><b>' + s[2] + '</b><small>' + (plotKind !== 'game' && SEED_NOTE[s[0]] || s[3]) + '</small></button>').join('') + '</div>';
 }
 function plotAgain(){ bk = plotLoad(); if (bk) drawPlot(); }
-function startPlot(seed, jid){
-  const old = plotLoad();
-  if (old && (old.hero.name || old.cuts.start || old.book || old.poem.some(Boolean)) && !confirm('쓰던 이야기를 지우고 새로 시작할까요?')) return;
-  bk = newPlot(seed);
+const SEED_NOTE = { think: '향기, 차, 별, 과학, 인물에서 고르기', poem: '시 네 줄에서', book: '읽은 책에서' };
+function startPlot(seed, jid, kind){
+  const old = plotLoad(), game = !kind || kind === 'game';
+  if (game && old && (old.hero.name || old.cuts.start || old.book || old.poem.some(Boolean)) && !confirm('쓰던 이야기를 지우고 새로 시작할까요?')) return;
+  bk = newPlot(seed); if (!game) bk.kind = kind;
   if (seed === 'forest') { const L = Object.values(journals).sort((a, b) => b.updated - a.updated); bk.jid = jid || (L.length === 1 ? L[0].id : ''); if (bk.jid) useJournal(bk.jid); if (jid || L.length < 2) bk.step = 2; }
   if (seed === 'free') bk.step = 2;
+  if (!game && bk.step === 2) { makeWrite(); return; }
   toPage('이야기로 만들기'); plotSave(); drawPlot();
 }
 function useJournal(id){
@@ -495,12 +547,13 @@ function plotGo(d){
     if (bk.step === 1 && bk.seed === 'poem' && bk.poem.filter(x => x.trim()).length < 2) { alert('시를 두 줄 이상 적어 주세요.'); return; }
     if (bk.step === 1 && bk.seed === 'think' && !(bk.q.trim() && bk.a.trim() && bk.b.trim())) { alert('질문과 두 가지 생각을 적어 주세요.'); return; }
     if (bk.step === 1 && bk.seed === 'tree' && !bk.tree) { alert('나무 이야기를 하나 골라 주세요.'); return; }
+    if (bk.kind !== 'game') { makeWrite(); return; }
     if (bk.step === 2 && !bk.hero.name.trim()) { alert('주인공의 이름을 지어 주세요.'); return; }
     if (bk.step === 3 && bk.spots.some(s => !s[1].trim())) { alert('장소 네 곳의 이름을 모두 적어 주세요.'); return; }
     if (bk.step === 4 && !(bk.cuts.start.trim() && bk.cuts.problem.trim())) { alert('시작과 문제는 꼭 적어 주세요.'); return; }
     if (bk.step === 3) draftCuts();
   }
-  if (bk.step + d < first) { openStoryPick(); return; }
+  if (bk.step + d < first) { if (bk.kind === 'game') openStoryPick(); else openPlot(bk.kind); return; }
   bk.step = Math.min(5, bk.step + d); plotSave(); drawPlot();
 }
 /* 고른 인물과 배경으로 문장 네 개를 미리 적어 둡니다. 아이가 고쳐 씁니다 */
@@ -514,13 +567,14 @@ function draftCuts(){
 }
 function plotExample(){
   if ((bk.hero.name || bk.cuts.start || bk.book || bk.poem.some(Boolean)) && !confirm('적은 것을 지우고 예시로 채울까요?')) return;
-  const keep = { seed: bk.seed, jid: bk.jid, by: bk.by, step: bk.step };
+  const keep = { seed: bk.seed, kind: bk.kind, jid: bk.jid, by: bk.by, step: bk.step };
   bk = Object.assign(newPlot(bk.seed), JSON.parse(JSON.stringify(PLOT_EX[bk.seed])), keep); plotSave(); drawPlot(); toast('예시를 채웠어요. 마음대로 바꿔 보세요');
 }
 function pickChip(path, el){ pSet(path, el.textContent); drawPlot(true); }
 function pickSpot(el){ const i = bk.spots.findIndex(s => !s[1].trim()); if (i < 0) { toast('장소 네 곳이 다 찼어요'); return; } bk.spots[i] = [el.dataset.i || bk.spots[i][0], el.dataset.n]; plotSave(); drawPlot(true); }
 function pickTree(k){ const h = HUMAN.find(x => x.key === k); bk.tree = k; bk.q = h.ask; if (h.plant && !bk.pal.name) bk.pal = { icon: '🌳', name: h.plant }; plotSave(); drawPlot(true); }
 function pickThink(i){ [bk.q, bk.a, bk.b] = THINKS[i]; plotSave(); drawPlot(true); }
+function pickThinkSet(k){ if (thinkOf(bk.q)) bk.q = bk.a = bk.b = ''; bk.tk = k; plotSave(); drawPlot(true); }
 
 function drawPlot(stay){
   const b = bk, h = b.hero, y = window.scrollY, seed = SEEDS.find(s => s[0] === b.seed), j = plotJournal();
@@ -533,10 +587,10 @@ function drawPlot(stay){
     head = { forest: '어느 날의 숲인가요?', book: '어떤 책인가요?', poem: '시를 네 줄로 적어요', think: '무엇을 물어볼까요?', tree: '어떤 나무 이야기인가요?' }[b.seed];
     if (b.seed === 'forest') body = '<div class="seeds">' + Object.values(journals).sort((x, z) => z.updated - x.updated).map(x => '<button class="' + (x.id === b.jid ? 'on' : '') + '" onclick="useJournal(\'' + x.id + '\');plotSave();drawPlot(true)"><span>📔</span><b>' + esc(x.gameTitle) + '</b><small>' + esc(jNick(x)) + ' · ' + jDate(x.created) + '</small></button>').join('') + '</div>';
     if (b.seed === 'book') body = '<div class="card"><label style="margin-top:0">책이나 동화 제목</label>' + inp('book', b.book, '예: 토끼와 거북') + '<label>어떻게 바꿔 볼까요?</label>' + chips('turn', b.turn, TURNS) +
-      '<label>책에서는 어떻게 했나요?</label>' + inp('a', b.a, '예: 잠든 토끼를 두고 지나간다') + '<label>나라면 어떻게 할까요?</label>' + inp('b', b.b, '예: 토끼를 깨워 함께 간다') + '<p class="help">두 가지를 적으면 게임에 갈림길이 생겨요.</p></div>';
+      '<label>책에서는 어떻게 했나요?</label>' + inp('a', b.a, '예: 잠든 토끼를 두고 지나간다') + '<label>나라면 어떻게 할까요?</label>' + inp('b', b.b, '예: 토끼를 깨워 함께 간다') + '<p class="help">' + (b.kind === 'game' ? '두 가지를 적으면 게임에 갈림길이 생겨요.' : '두 가지를 견주면 쓸거리가 생겨요.') + '</p></div>';
     if (b.seed === 'poem') body = '<div class="card">' + b.poem.map((x, i) => '<label' + (i ? '' : ' style="margin-top:0"') + '>' + (i + 1) + '번째 줄</label>' + inp('poem.' + i, x, ['예: 잎이 지고 나니', '예: 나무는 하늘이 넓어졌다', '예: 빈 가지 끝마다', '예: 별이 하나씩 앉았다'][i])).join('') +
-      '<label>시에 어울리는 그림 (없어도 돼요)</label>' + (b.img ? '<img class="placephoto" src="' + b.img + '" alt="시화 그림">' : '') + '<div class="row"><button class="ghost" onclick="pickPhoto(\'pimg\')">' + ic('image') + '그림 ' + (b.img ? '바꾸기' : '넣기') + '</button></div><input type="file" id="pimg" accept="image/*" style="display:none" onchange="readImage(this,800,.75,d=>{pSet(\'img\',d);drawPlot(true)})"><p class="help">한 줄이 장소 한 곳에 숨어요.</p></div>';
-    if (b.seed === 'think') body = '<div class="pchips col">' + THINKS.map((t, i) => '<button type="button" class="' + (t[0] === b.q ? 'on' : '') + '" onclick="pickThink(' + i + ')">' + esc(t[0]) + '</button>').join('') + '</div><div class="card"><label style="margin-top:0">질문</label>' + inp('q', b.q, '예: 쓸모없는 것은 정말 쓸모가 없을까?', 60) + '<label>한 가지 생각</label>' + inp('a', b.a, '이렇게 생각하는 사람도 있어요') + '<label>다른 생각</label>' + inp('b', b.b, '저렇게 생각하는 사람도 있어요') + '<p class="help">두 생각이 두 갈래 길이 돼요.</p></div>';
+      '<label>시에 어울리는 그림 (없어도 돼요)</label>' + (b.img ? '<img class="placephoto" src="' + b.img + '" alt="시화 그림">' : '') + '<div class="row"><button class="ghost" onclick="pickPhoto(\'pimg\')">' + ic('image') + '그림 ' + (b.img ? '바꾸기' : '넣기') + '</button></div><input type="file" id="pimg" accept="image/*" style="display:none" onchange="readImage(this,800,.75,d=>{pSet(\'img\',d);drawPlot(true)})"><p class="help">' + (b.kind === 'game' ? '한 줄이 장소 한 곳에 숨어요.' : b.kind === 'comic' ? '한 줄이 한 컷이 돼요.' : '시에서 글이 시작돼요.') + '</p></div>';
+    if (b.seed === 'think') { const S = THINK_SET.find(s => s[0] === b.tk) || thinkSet(b.q) || THINK_SET[0], t = thinkOf(b.q); body = '<div class="pchips" role="group" aria-label="갈래">' + THINK_SET.map(s => '<button type="button" class="' + (s === S ? 'on' : '') + '" aria-pressed="' + (s === S) + '" onclick="pickThinkSet(\'' + s[0] + '\')">' + s[1] + ' ' + s[2] + '</button>').join('') + '</div><div class="pchips col">' + S[4].map(t => '<button type="button" class="' + (t[0] === b.q ? 'on' : '') + '" aria-pressed="' + (t[0] === b.q) + '" onclick="pickThink(' + THINKS.indexOf(t) + ')">' + esc(t[0]) + '</button>').join('') + '</div>' + (t ? '<div class="ask art" style="margin:.2rem 0 0"><b>알고 보면</b> ' + esc(t[3]) + '</div>' : '') + '<div class="card"><label style="margin-top:0">질문</label>' + inp('q', b.q, '예: 쓸모없는 것은 정말 쓸모가 없을까?', 60) + '<label>한 가지 생각</label>' + inp('a', b.a, '이렇게 생각하는 사람도 있어요') + '<label>다른 생각</label>' + inp('b', b.b, '저렇게 생각하는 사람도 있어요') + '<p class="help">' + (b.kind === 'game' ? '두 생각이 두 갈래 길이 돼요.' : '두 생각을 견주며 내 생각을 써요.') + '</p></div>'; }
     if (b.seed === 'tree') { const t = HUMAN.find(x => x.key === b.tree); body = '<div class="pchips">' + HUMAN.map(x => '<button type="button" class="' + (x.key === b.tree ? 'on' : '') + '" onclick="pickTree(\'' + x.key + '\')">' + esc(x.plant || x.title) + '</button>').join('') + '</div>' + (t ? '<div class="card"><b style="font-size:1.12rem">' + esc(t.title) + '</b><p>' + esc(t.text) + '</p><div class="ask" style="margin:0">' + esc(t.ask) + '</div></div>' : ''); }
   } else if (b.step === 2) {
     head = '인물: 누가 나오나요?';
@@ -558,9 +612,10 @@ function drawPlot(stay){
     head = '이런 게임이 돼요'; const D = plotDefs();
     body = '<div class="card"><label style="margin-top:0">게임 제목</label>' + inp('title', b.title, '제목을 지어 주세요', 40) + '<label>만든 사람 별명</label>' + inp('by', b.by, '본명은 쓰지 않아요', 12) + '</div>' +
       '<div class="card"><ol class="pline">' + D.map(d => '<li' + (d.fork ? ' class="fork"' : '') + '><span>' + esc(d.icon) + '</span><div><b>' + esc(d.name) + '</b>' + (d.puzzle ? '<i class="kind">' + esc(d.puzzle.kind) + '</i><small>' + esc(d.puzzle.question) + '</small>' : '<small>' + esc(d.fork ? '“' + d.fork + '”' : '이야기를 듣고 단서를 받아요') + '</small>') + '</div></li>').join('') + '</ol></div>' +
-      '<div class="row"><button class="ghost" onclick="plotScript()">' + ic('script') + '시나리오로 인쇄</button></div>';
+      '<div class="row"><button class="ghost" onclick="plotScript()">' + ic('script') + '시나리오로 인쇄</button></div>' +
+      '<div class="card"><b style="font-size:1.12rem">이 이야기로 더 만들기</b><div class="row" style="margin-top:.6rem">' + ['comic', 'essay', 'column'].map(k => '<button onclick="makeWrite(\'' + k + '\')">' + ic(FORMS[k][0]) + FORMS[k][1] + '</button>').join('') + '</div></div>';
   }
-  $id('home').innerHTML = '<div class="plot"><div class="ptrail">' + [seed[1] + ' 시작', '인물', '배경', '사건', '완성'].map((t, i) => '<span class="' + (i + 1 === b.step ? 'on' : i + 1 < b.step ? 'v' : '') + '">' + esc(t) + '</span>').join('') + '</div>' +
+  $id('home').innerHTML = '<div class="plot"><div class="ptrail">' + (b.kind === 'game' ? [seed[1] + ' 시작', '인물', '배경', '사건', '완성'] : [seed[1] + ' 시작', b.kind === 'comic' ? '네 장면' : '글쓰기', '완성']).map((t, i) => '<span class="' + (i + 1 === b.step ? 'on' : i + 1 < b.step ? 'v' : '') + '">' + esc(t) + '</span>').join('') + '</div>' +
     '<div class="hello"><h2>' + head + '</h2>' + (b.step < 5 ? '<button class="ghost" onclick="plotExample()">' + ic('bulb') + '예시로 채우기</button>' : '') + '</div>' + body +
     '<div class="shbar"><button class="ghost" onclick="plotGo(-1)">이전</button><button class="go" onclick="' + (b.step < 5 ? 'plotGo(1)' : 'makePlot()') + '">' + (b.step < 5 ? '다음' : '게임으로 만들기') + '</button></div></div>';
   window.scrollTo(0, stay ? y : 0);
@@ -577,6 +632,7 @@ function plotDefs(){
   D[0].clues.unshift({ name: H + '의 쪽지', text: '나는 ' + H + '. 내 이름의 글자 수가 자물쇠를 열 거야.' });
   if (b.img) D[0].photo = b.img;
   if (tree) { D[0].humanRaw = tree; const t = HUMAN.find(x => x.key === b.tree); if (t.plant && !D[0].species) D[0].species = { name: t.plant, latin: '', line: '' }; }
+  const tk = b.seed === 'think' && thinkOf(b.q); if (tk) { const S = thinkSet(b.q); D[0].humanRaw = { key: '', title: '알고 보면', text: tk[3], ask: '', kind: S[3][0], art: S[3][1] }; }
   D[1].puzzle = { mode: 'lock', opts: [], kind: '자물쇠', question: '자물쇠 번호는 몇 번일까요?', answer: String(H.replace(/\s/g, '').length), hint: H + '의 쪽지를 다시 읽고, 이름의 글자를 세어 보세요.', reward: { name: P + '의 귓속말', text: two ? '길이 두 갈래야. 네 생각대로 골라 봐.' : s[2][1] + ' 쪽으로 가 봐.' } };
   D[2].puzzle = { mode: 'choice', opts: [want, ...WANTS.filter(x => x !== want).slice(0, 2)], kind: '인물의 마음', question: jo(H, '이', '가') + ' 바란 것은 무엇이었을까요?', answer: '', hint: s[0][1] + '에서 ' + jo(H, '이', '가') + ' 한 말을 떠올려 보세요.', reward: null };
   const ev = [c.start, c.problem, c.solve].map(x => cut(x, 60)).filter(Boolean), lines = poem.filter(Boolean);
@@ -605,6 +661,262 @@ function plotScript(){
     '<div class="box"><p><b>인물</b> ' + esc(h.icon + ' ' + h.name) + (h.want ? ' · 바라는 것: ' + esc(h.want) : '') + (h.fear ? ' · 두려운 것: ' + esc(h.fear) : '') + (b.pal.name ? '<br>' + esc(b.pal.icon + ' ' + b.pal.name) + ' · 돕는 이' : '') + '</p><p><b>배경</b> ' + esc([b.season, b.time].filter(Boolean).join(' ')) + ' · ' + b.spots.map(s => esc(s[0] + ' ' + s[1])).join(' → ') + '</p>' + (b.q ? '<p><b>질문</b> ' + esc(b.q) + '</p>' : '') + '</div>' +
     D.map((d, i) => '<div class="keep"><h2>S#' + (i + 1) + '. ' + esc(d.name) + '</h2><p>' + para(d.text) + '</p>' + (d.talk ? '<p>' + para(d.talk) + '</p>' : '') + (d.clues.length ? '<p class="act">(단서: ' + d.clues.map(x => esc(x.name)).join(', ') + ')</p>' : '') + (d.puzzle ? '<p class="act">(미션: ' + esc(d.puzzle.question) + ')</p>' : '') + '<p>대사와 움직임</p><div class="line"></div><div class="line"></div></div>').join('')), '시나리오-' + (b.title || '이야기'));
 }
+
+/* ===================== 네 컷 만화 · 수필 · 기고문 (이 기기 안에만 저장) ===================== */
+const FORMS = {
+  game: ['map', '방탈출 게임', '걸으며 푸는 이야기'], comic: ['brush', '네 컷 만화', '그림과 말풍선 네 장면'],
+  essay: ['pencil', '수필', '본 것에서 내 마음으로'], column: ['script', '기고문', '알리고 싶은 일을 모두에게'] };
+const CUTS = ['시작', '문제', '해결', '결말'];
+/* [이름, 짧은 안내, 막힐 때 하나씩 보여 주는 질문]. 인터넷과 AI 없이도 도와줍니다 */
+const PARTS = {
+  essay: [
+    ['본 것', '눈에 남은 한 장면을 그대로 적어요', ['가장 먼저 눈이 간 것은 무엇이었나요?', '그때 어떤 소리와 냄새가 났나요?', '손끝에 닿은 느낌은 어땠나요?', '움직이는 것이 있었나요?']],
+    ['떠오른 일', '비슷한 날이나 사람을 떠올려요', ['비슷한 것을 전에 본 적이 있나요?', '누가 생각났나요?', '읽은 책이나 들은 노래가 떠올랐나요?', '어릴 때의 어느 날과 닮았나요?']],
+    ['내 생각', '왜 마음에 남았는지 적어요', ['왜 그것이 마음에 남았을까요?', '보기 전과 지금, 생각이 달라졌나요?', '나와 닮은 점이 있나요?', '반대로 생각하면 어떻게 될까요?']],
+    ['남는 한마디', '한두 문장으로 조용히 마쳐요', ['처음 장면으로 돌아가 볼까요?', '읽는 사람이 무엇을 기억하면 좋을까요?', '설명하지 않고 장면 하나로 끝낼 수 있나요?', '내일의 나에게 한 문장을 남긴다면?']]],
+  column: [
+    ['알리고 싶은 일', '무슨 일인지 한눈에 알게 적어요', ['어디에서 무엇을 보았나요?', '언제부터 그랬나요?', '누가 알면 좋을까요?', '한 문장으로 줄이면 무엇인가요?']],
+    ['중요한 까닭', '왜 지금 이야기해야 하는지 적어요', ['그대로 두면 어떻게 될까요?', '누구에게 영향을 주나요?', '왜 지금 이야기해야 하나요?', '나에게는 왜 중요한가요?']],
+    ['근거', '직접 본 것과 찾은 자료를 적어요', ['직접 세거나 재어 본 것이 있나요?', '누구에게 물어보았나요?', '어느 책이나 기관의 자료인가요?', '반대하는 사람은 뭐라고 할까요?']],
+    ['함께 할 일', '읽는 사람이 할 수 있는 일을 적어요', ['오늘 바로 할 수 있는 일은 무엇인가요?', '누가 무엇을 하면 좋을까요?', '한 달 뒤에는 무엇이 달라질까요?', '돈과 시간이 적게 드는 방법이 있나요?']]],
+  comic: [
+    ['시작', '', ['누가 어디에 있나요?', '무엇을 하고 있었나요?', '어떤 날씨인가요?']], ['문제', '', ['무슨 일이 생겼나요?', '무엇이 길을 막았나요?', '누가 놀랐나요?']],
+    ['해결', '', ['누가 도와주었나요?', '무엇을 알아챘나요?', '생각이 어떻게 바뀌었나요?']], ['결말', '', ['무엇이 달라졌나요?', '마지막에 웃음이나 뜻밖의 일이 있나요?', '말없이 그림으로만 끝내 볼까요?']]] };
+const WRITE_EX = {
+  comic: { title: '달고나 나무', faces: ['🐿️', '🐦'], panels: [['왜 이렇게 달콤한 냄새가 나지?', '', '가을 아침, 숲 입구'], ['', '코를 따라가 보자!', '둘은 냄새를 따라 걸었다'], ['잎이 지면서 내는 향이래!', '계수나무였구나.', ''], ['', '떠나면서 선물을 주고 갔네.', '그날부터 둘은 가을을 냄새로 기억했다']] },
+  essay: { title: '모자를 걸어 두는 나무', parts: ['학교 뒤 숲길에 허리가 굽은 소나무가 있다. 오늘도 누군가 그 위에 모자를 걸어 두고 쉬고 있었다.', '할머니 댁 마당의 낮은 의자가 떠올랐다. 다리 하나가 짧았지만 모두 그 의자부터 찾았다.', '반듯한 것은 멀리서 보기 좋고, 굽은 것은 가까이 기대기 좋다. 쓸모는 모양이 아니라 사이에서 생기는지도 모른다.', '나도 누군가 잠시 모자를 걸어 둘 수 있는 사람이면 좋겠다.'] },
+  column: { title: '운동장 나무에게 이름표를 달아 주자', parts: ['우리 학교 운동장에는 나무가 많지만 이름을 아는 친구는 드물다.', '이름을 모르면 자세히 보지 않게 된다. 가지가 꺾여도 모르고 지나간다.', '우리 반 ○○명에게 물어보니, 다섯 그루의 이름을 모두 아는 친구는 ○명이었다. (직접 물어보고 숫자를 채워요)', '학급마다 나무 한 그루를 맡아 이름표를 만들어 달자. 한 달 뒤에는 나무 이름을 부르는 친구가 늘어날 것이다.'] } };
+let wr = null, wdb = null, writes = {}, wtimer = null, wtPic = [], wtTip = [0, 0, 0, 0];
+const WKEY = 'forest-escape.writes.v1';
+const newWrite = kind => ({ id: uid() + uid(), kind, title: '', by: '', seed: 'free', q: '', know: '', two: [], book: '', turn: '', poem: [], cuts: [], img: '', faces: ['🐿️', '🐦'], tall: false,
+  panels: CUTS.map(() => ({ img: '', a: '', b: '', note: '' })), parts: ['', '', '', ''], ai: false, aiNote: '', thumb: '', created: Date.now(), updated: Date.now() });
+async function wtLoad(){
+  wdb = await new Promise(res => { try { const r = indexedDB.open('forest-escape-writes', 1); r.onupgradeneeded = () => r.result.createObjectStore('writes', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = r.onblocked = () => res(null); } catch (e) { res(null); } });
+  let L = [];
+  if (wdb) L = await new Promise(res => { const q = wdb.transaction('writes').objectStore('writes').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); });
+  else try { L = Object.values(JSON.parse(localStorage.getItem(WKEY)) || {}); } catch (e) {}
+  for (const w of L) if (w && FORMS[w.kind] && !writes[w.id]) writes[w.id] = Object.assign(newWrite(w.kind), w);
+  if (L.length && document.getElementById('jlist')) renderHome();
+}
+let wtDirty = new Set();
+function wtFlush(){
+  clearTimeout(wtimer); wtimer = null; if (!wtDirty.size) return; const ids = [...wtDirty]; wtDirty.clear();
+  if (!wdb) { try { localStorage.setItem(WKEY, JSON.stringify(writes)); } catch (e) { jWarn(); } return; }
+  const tx = wdb.transaction('writes', 'readwrite'), st = tx.objectStore('writes'); tx.onabort = tx.onerror = jWarn;
+  for (const id of ids) if (writes[id]) st.put(writes[id]); else st.delete(id);
+}
+function wtSave(w){ w.updated = Date.now(); writes[w.id] = w; wtDirty.add(w.id); if (!wtimer) wtimer = setTimeout(wtFlush, 250); }
+window.addEventListener('pagehide', wtFlush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) wtFlush(); });
+
+/* 고른 글감을 새 작품으로 옮깁니다. 아이가 이미 쓴 말만 가져오고, 나머지는 비워 둡니다 */
+function makeWrite(kind){
+  const b = bk, j = plotJournal(), k = kind || b.kind, w = newWrite(k), t = b.seed === 'think' && thinkOf(b.q), tree = b.seed === 'tree' && HUMAN.find(x => x.key === b.tree), fromGame = b.kind === 'game';
+  const cut = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  Object.assign(w, { seed: b.seed, by: b.by.trim(), q: b.q.trim(), know: t ? t[3] : tree ? tree.text : '', two: hasTwo() ? [b.a.trim(), b.b.trim()] : [], book: b.book.trim(), turn: b.book ? b.turn : '', poem: b.poem.map(x => x.trim()).filter(Boolean), img: b.img || '', title: fromGame ? b.title.trim() : '' });
+  if (fromGame || k === 'comic') { w.faces = [b.hero.icon, b.pal.icon]; if (tree && !fromGame) w.faces[1] = '🌳'; }
+  const cuts = ['start', 'problem', 'solve', 'end'].map(x => cut(b.cuts[x], 60)); if (fromGame) w.cuts = cuts.filter(Boolean);
+  const E = j ? j.order.map(x => j.entries[x]).filter(jHas) : [], say = f => E.map(f).filter(Boolean).join('\n');
+  if (k === 'comic') {
+    const P = w.panels; P.forEach((p, i) => { p.note = cuts[i]; });
+    if (fromGame && b.hero.want) P[0].a = cut(b.hero.want, 45);
+    if (w.poem.length) P.forEach((p, i) => { p.note = w.poem[i] || p.note; });
+    if (w.two.length && !cuts[1]) { P[0].note = cut(w.book ? '「' + w.book + '」을 읽다가' : w.q, 60); P[1].a = cut(w.two[0], 45); P[2].b = cut(w.two[1], 45); }
+    if (w.img) P[0].img = w.img; w.img = '';
+    E.slice(0, 4).forEach((e, i) => { P[i].img = e.img || e.draw; if (!P[i].note) P[i].note = cut(e.see || e.name, 60); });
+  } else {
+    if (E.length) { w.parts[k === 'essay' ? 0 : 2] = say(e => e.see); w.parts[k === 'essay' ? 2 : 1] = [say(e => e.think), j.answer, j.insight].filter(Boolean).join('\n'); const p = E.find(e => e.img || e.draw); if (p) w.img = p.img || p.draw; }
+  }
+  if (b.kind !== 'game') bk = null;
+  wtSave(w); openWrite(w.id);
+}
+function writeFrom(kind){ bk = Object.assign(newPlot('forest'), { kind: 'write' }); useJournal(jn.id); makeWrite(kind); }
+function openWrite(id, done){ const w = writes[id]; if (!w) return; toPage(FORMS[w.kind][1]); wr = w; wtTip = [0, 0, 0, 0]; wtView(done); }
+async function wtView(done, stay){
+  const w = wr, y = window.scrollY; wtPic = await Promise.all(w.kind === 'comic' ? w.panels.map(p => wtImg(p.img)) : []); if (wr !== w) return;
+  if (done) drawDone(); else drawWrite();
+  window.scrollTo(0, stay ? y : 0);
+}
+const wtImg = src => new Promise(res => { if (!cPhoto(src)) { res(null); return; } const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+function wtSet(path, v){ const k = path.split('.'); let o = wr; while (k.length > 1) o = o[k.shift()]; o[k[0]] = v; wtSave(wr); }
+const wtHas = w => w.kind === 'comic' ? w.panels.some(p => p.img || p.a.trim() || p.b.trim() || p.note.trim()) : w.parts.some(x => x.trim());
+const wtName = w => w.title.trim() || '제목 없는 ' + FORMS[w.kind][1];
+function wtNext(){ if (!wtHas(wr)) { toast(wr.kind === 'comic' ? '한 컷이라도 채워 주세요' : '한 문장이라도 적어 주세요'); return; } wtView(true); }
+function wtAsk(i){ const L = PARTS[wr.kind][i][2]; wtTip[i] = (wtTip[i] + 1) % L.length; $id('tip' + i).textContent = L[wtTip[i]]; }
+function wtCount(){ const o = $id('wtcount'); if (!o) return; const n = wr.parts.join('').replace(/\n/g, '').length; o.textContent = n ? n + '자 · 200자 원고지로 약 ' + Math.max(1, Math.ceil(n / 200)) + '장' : ''; }
+function wtExample(){
+  if ((wtHas(wr) || wr.title) && !confirm('적은 것을 지우고 예시로 채울까요?')) return;
+  const x = JSON.parse(JSON.stringify(WRITE_EX[wr.kind])); wr.title = x.title;
+  if (x.parts) wr.parts = x.parts; else { wr.faces = x.faces; wr.panels = x.panels.map(p => ({ img: '', a: p[0], b: p[1], note: p[2] })); }
+  wtSave(wr); wtView(); toast('예시를 채웠어요. 마음대로 바꿔 보세요');
+}
+function wtDel(){ if (!confirm('이 작품을 지울까요? 되돌릴 수 없어요.')) return; const id = wr.id; delete writes[id]; wtDirty.add(id); wtFlush(); renderHome(); }
+
+/* ----- 쓰는 화면 ----- */
+const trail3 = (w, at) => '<div class="ptrail">' + [SEEDS.find(s => s[0] === w.seed)[1] + ' 시작', w.kind === 'comic' ? '네 장면' : '글쓰기', '완성'].map((t, i) => '<span class="' + (i + 1 === at ? 'on' : i + 1 < at ? 'v' : '') + '">' + t + '</span>').join('') + '</div>';
+/* 글감: 누르면 펼쳐지는 한 줄 */
+function wtSource(w){
+  const s = SEEDS.find(x => x[0] === w.seed), head = w.q || (w.book ? '「' + w.book + '」' : '') || w.poem[0] || '';
+  if (!head && !w.cuts.length) return '';
+  return '<details class="card src"><summary>' + s[1] + ' <b>' + esc(head || '정해 둔 이야기') + '</b></summary>' + (w.know ? '<p>' + esc(w.know) + '</p>' : '') +
+    (w.book ? '<p>「' + esc(w.book) + '」' + (w.turn ? ' · ' + esc(w.turn) : '') + '</p>' : '') + (w.two.length ? '<div class="ask">' + esc(w.two[0]) + '</div><div class="ask">' + esc(w.two[1]) + '</div>' : '') +
+    (w.poem.length ? '<p>' + w.poem.map(esc).join('<br>') + '</p>' : '') + (w.cuts.length ? '<p>' + w.cuts.map(esc).join('<br>') + '</p>' : '') + '</details>';
+}
+const tipBtn = (kind, i) => '<button type="button" class="tipq" onclick="wtAsk(' + i + ')" title="다른 질문 보기">' + ic('bulb') + '<span id="tip' + i + '">' + PARTS[kind][i][2][wtTip[i]] + '</span></button>';
+const picBtns = (id, has, put, draw, art) => '<div class="row pics">' + (draw ? '<button onclick="' + draw + '">' + ic('brush') + '그리기</button>' : '') + '<button class="ghost" onclick="pickPhoto(\'' + id + '\')">' + ic('image') + '사진</button>' + artButton(art) + (has ? '<button class="ghost" onclick="' + put('') + '">' + ic('x') + '빼기</button>' : '') + '</div><input type="file" id="' + id + '" accept="image/*" style="display:none" onchange="readImage(this,800,.75,d=>' + put('d') + ')">';
+function aiCard(w){
+  return '<div class="card"><b style="font-size:1.12rem">AI 도움</b><p class="help">먼저 내 말로 적은 뒤에 물어보면 더 좋아요.</p><button onclick="openAid()">' + ic('bulb') + 'AI에게 부탁하기</button>' +
+    (w.aiNote ? '<details class="ainote" open><summary>AI가 남긴 말</summary><p>' + esc(w.aiNote) + '</p></details>' : '') + '</div>';
+}
+function drawWrite(){
+  const w = wr, c = w.kind === 'comic', head = c ? '네 장면으로 그려요' : w.kind === 'essay' ? '네 걸음으로 써요' : '네 문단이면 충분해요';
+  const face = i => '<select class="pface" aria-label="나오는 이 ' + (i + 1) + '" onchange="wtSet(\'faces.' + i + '\',this.value);wtView(false,true)">' + (FACES.includes(w.faces[i]) ? FACES : [w.faces[i], ...FACES]).map(x => '<option' + (x === w.faces[i] ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>';
+  const line = (i, k, icon, ph, max) => '<div class="prow"><em class="who2" aria-hidden="true">' + icon + '</em><input maxlength="' + max + '" value="' + esc(w.panels[i][k]) + '" aria-label="' + (i + 1) + '컷 ' + ph + '" placeholder="' + ph + '" oninput="wtSet(\'panels.' + i + '.' + k + '\',this.value);cutShow(' + i + ')"></div>';
+  $id('home').innerHTML = '<div class="plot' + (c ? ' wide' : '') + '">' + trail3(w, 2) + '<div class="hello"><h2>' + head + '</h2><button class="ghost" onclick="wtExample()">' + ic('bulb') + '예시로 채우기</button></div>' + wtSource(w) +
+    '<div class="card two"><div><label style="margin-top:0">제목</label><input maxlength="40" value="' + esc(w.title) + '" placeholder="다 만든 뒤에 지어도 돼요" oninput="wtSet(\'title\',this.value)"></div><div><label>별명</label><input maxlength="12" value="' + esc(w.by) + '" placeholder="본명은 쓰지 않아요" oninput="wtSet(\'by\',this.value)"></div>' +
+      (c ? '<div><label>나오는 이</label><div class="prow">' + face(0) + face(1) + '</div></div>' : '') + '</div>' +
+    (c ? '<div class="cuts">' + w.panels.map((p, i) => '<div class="card cut"><b><i>' + (i + 1) + '</i>' + CUTS[i] + '</b><canvas id="cut' + i + '" width="800" height="600" role="img"></canvas>' + tipBtn('comic', i) +
+        line(i, 'a', esc(w.faces[0]), '왼쪽 말풍선', 45) + line(i, 'b', esc(w.faces[1]), '오른쪽 말풍선', 45) + line(i, 'note', '📝', '아래 설명', 60) +
+        picBtns('cf' + i, p.img, v => 'cutPut(' + i + ',' + (v || '&quot;&quot;') + ')', 'cutPad(' + i + ')', 'openArt(d=>cutPut(' + i + ',d))') + '</div>').join('') + '</div>'
+      : PARTS[w.kind].map((x, i) => '<div class="card part"><label for="wp' + i + '" style="margin-top:0"><i>' + (i + 1) + '</i>' + x[0] + '</label><textarea id="wp' + i + '" rows="4" maxlength="1500" placeholder="' + x[1] + '" oninput="wtSet(\'parts.' + i + '\',this.value);wtCount()">' + esc(w.parts[i]) + '</textarea>' + tipBtn(w.kind, i) + '</div>').join('') +
+        '<div class="card">' + (w.img ? '<img class="placephoto" src="' + cPhoto(w.img) + '" alt="글에 넣은 그림">' : '<b>그림 한 장</b><p class="help">없어도 괜찮아요.</p>') + picBtns('wf', w.img, v => '(wtSet(\'img\',' + (v || '&quot;&quot;') + '),wtView(false,true))', 'wtPad()', 'openArt(d=>(wtSet(\'img\',d),wtView(false,true)))') + '</div>') +
+    aiCard(w) + '<div class="row"><span id="wtcount" class="muted" role="status"></span><button class="ghost" onclick="wtBlank()">' + ic('print') + '빈 종이로 인쇄</button></div>' +
+    '<div class="shbar"><button class="ghost" onclick="renderHome()">닫기</button><button class="go" onclick="wtNext()">완성 보기</button></div></div>';
+  if (c) for (let i = 0; i < 4; i++) cutShow(i); else wtCount();
+}
+function cutPut(i, d){ wtSet('panels.' + i + '.img', d); wtView(false, true); }
+function cutPad(i){ openPad('', { old: wr.panels[i].img, ask: (i + 1) + '컷 · ' + CUTS[i] + (wr.panels[i].note ? ' · ' + wr.panels[i].note : ''), ok: '만화에 넣기', put: d => cutPut(i, d) }); }
+function wtPad(){ openPad('', { old: wr.img, ask: '글에 어울리는 장면을 그려 보세요.', ok: '글에 넣기', put: d => { wtSet('img', d); wtView(false, true); } }); }
+
+/* ----- 만화 한 컷 그리기 (800 × 600) ----- */
+const CUT_BG = [['#dcf0f3', '#b5d8b6', '#86b67f'], ['#e4e2ee', '#b3b8d0', '#878eac'], ['#fdf1d2', '#e2d08f', '#b3b566'], ['#fbe1d3', '#eeb99c', '#c98d6d']];
+function box(cx, x, y, w, h, r){ cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+function fitText(cx, t, max, lines, big, small){ let n = big, L; for (;; n -= 2) { cx.font = 'bold ' + n + 'px ' + VFONT; L = wrapText(cx, t, max); if (L.length <= lines || n <= small) return [n, L]; } }
+function cutDraw(cx, w, i, im){
+  const p = w.panels[i], a = p.a.trim(), b = p.b.trim(), note = p.note.trim(), T = CUT_BG[i], N = note ? fitText(cx, note, 730, 2, 32, 22) : null, foot = N ? N[1].length * N[0] * 1.35 + 30 : 0, H = 600 - foot;
+  cx.save(); cx.fillStyle = T[0]; cx.fillRect(0, 0, 800, 600);
+  if (im) { const s = Math.max(800 / im.width, H / im.height), W = im.width * s, h = im.height * s; if (W * h > 800 * H * 1.45) { cx.fillStyle = '#fffdf6'; cx.fillRect(0, 0, 800, 600); const z = Math.min(800 / im.width, H / im.height); cx.drawImage(im, 400 - im.width * z / 2, H / 2 - im.height * z / 2, im.width * z, im.height * z); } else cx.drawImage(im, 400 - W / 2, H / 2 - h / 2, W, h); }
+  else {
+    cx.fillStyle = T[1]; cx.beginPath(); cx.moveTo(0, 330); cx.quadraticCurveTo(180, 230 + i * 20, 400, 320); cx.quadraticCurveTo(620, 400 - i * 25, 800, 300); cx.lineTo(800, 600); cx.lineTo(0, 600); cx.fill();
+    for (const [x, y, r] of [[90 + i * 40, 330, 46], [690 - i * 55, 310, 58], [430 + i * 20, 345, 34]]) { cx.fillStyle = '#7a5b41'; cx.fillRect(x - r / 7, y, r / 3.5, r * 1.3); cx.fillStyle = T[2]; cx.beginPath(); cx.arc(x, y - r * .4, r, 0, 7); cx.fill(); }
+    cx.fillStyle = T[2]; cx.beginPath(); cx.moveTo(0, 470); cx.quadraticCurveTo(400, 410, 800, 470); cx.lineTo(800, 600); cx.lineTo(0, 600); cx.fill();
+    cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#14302a';
+    const who = !!a === !!b ? [[w.faces[0], 215, 170], [w.faces[1], 585, 170]] : a ? [[w.faces[0], 300, 250], [w.faces[1], 660, 110]] : [[w.faces[1], 500, 250], [w.faces[0], 140, 110]];
+    for (const [f, x, n] of who) { cx.save(); cx.translate(x, H - 8 - n * .17); if (x < 400) cx.scale(-1, 1); cx.font = n + 'px ' + VFONT; cx.fillText(f, 0, 0); cx.restore(); } // 왼쪽 친구는 오른쪽을 보게 뒤집습니다
+  }
+  const bub = (t, right, wide) => {
+    const [n, L] = fitText(cx, t, wide ? 560 : 312, wide ? 3 : 4, 38, 24), bw = Math.max(110, ...L.map(l => cx.measureText(l).width)) + 48, bh = L.length * n * 1.3 + 34, x = right ? 776 - bw : 24, y = right && !wide ? 44 : 22, tx = right ? x + bw * .62 : x + bw * .38;
+    cx.fillStyle = '#fff'; cx.strokeStyle = '#14302a'; cx.lineWidth = 5; cx.lineJoin = 'round'; box(cx, x, y, bw, bh, 30); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.moveTo(tx - 20, y + bh - 3); cx.lineTo(tx + (right ? 16 : -16), y + bh + 34); cx.lineTo(tx + 20, y + bh - 3); cx.fill(); cx.beginPath(); cx.moveTo(tx - 20, y + bh); cx.lineTo(tx + (right ? 16 : -16), y + bh + 34); cx.lineTo(tx + 20, y + bh); cx.stroke();
+    cx.fillStyle = '#14302a'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold ' + n + 'px ' + VFONT; L.forEach((l, k) => cx.fillText(l, x + bw / 2, y + 17 + n * 1.3 * (k + .5)));
+  };
+  if (a) bub(a, false, !b); if (b) bub(b, true, !a);
+  if (N) { cx.fillStyle = '#fffdf3'; cx.fillRect(0, H, 800, foot); cx.fillStyle = '#14302a'; cx.fillRect(0, H, 800, 5); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold ' + N[0] + 'px ' + VFONT; N[1].forEach((l, k) => cx.fillText(l, 400, H + 17 + N[0] * 1.35 * (k + .5))); }
+  cx.restore();
+}
+const cutText = (p, i) => CUTS[i] + '. ' + [p.note, p.a, p.b].map(x => x.trim()).filter(Boolean).join('. ');
+function cutShow(i){ const c = $id('cut' + i); if (!c) return; cutDraw(c.getContext('2d'), wr, i, wtPic[i]); c.setAttribute('aria-label', (i + 1) + '컷 ' + cutText(wr.panels[i], i)); }
+function comicCanvas(w, pics, blank){
+  const cols = w.tall ? 1 : 2, rows = 4 / cols, m = 40, top = blank ? 150 : 140, W = cols * 800 + (cols + 1) * m, H = top + rows * (600 + m) + (blank ? 0 : 50), c = document.createElement('canvas'), one = document.createElement('canvas');
+  c.width = W; c.height = H; one.width = 800; one.height = 600; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#14302a'; x.textBaseline = 'middle';
+  if (blank) { x.font = '34px ' + VFONT; x.textAlign = 'left'; x.fillText('제목', m, 80); x.fillRect(m + 90, 104, W * .52, 3); x.fillText('별명', W * .66, 80); x.fillRect(W * .66 + 90, 104, W * .34 - 90 - m, 3); }
+  else { const [n, L] = fitText(x, wtName(w), W - 2 * m, 1, 64, 34); x.textAlign = 'center'; x.font = 'bold ' + n + 'px ' + VFONT; x.fillText(L[0] + (L[1] ? '…' : ''), W / 2, 76); }
+  for (let i = 0; i < 4; i++) {
+    const px = m + (i % cols) * (800 + m), py = top + Math.floor(i / cols) * (600 + m);
+    if (blank) { x.font = '30px ' + VFONT; x.textAlign = 'left'; x.fillStyle = '#4b6159'; x.fillText((i + 1) + ' ' + CUTS[i], px + 22, py + 36); } else { cutDraw(one.getContext('2d'), w, i, pics[i]); x.drawImage(one, px, py); }
+    x.strokeStyle = '#14302a'; x.lineWidth = 6; x.strokeRect(px, py, 800, 600);
+  }
+  if (!blank) { x.fillStyle = '#4b6159'; x.font = '28px ' + VFONT; x.textAlign = 'right'; x.fillText([w.by.trim(), w.ai ? AI_LINE : ''].filter(Boolean).join(' · '), W - m, H - 34); }
+  return c;
+}
+
+/* ----- 완성 화면 ----- */
+const AI_LINE = '만드는 동안 AI의 도움을 받았어요';
+const wtParas = w => w.parts.flatMap(x => x.split(/\n+/)).map(x => x.trim()).filter(Boolean);
+const wtPlain = w => [wtName(w), w.by.trim(), '', ...wtParas(w).map(x => x + '\n'), w.ai ? AI_LINE + '.' : ''].join('\n').trim();
+const wtSpeak = () => speakText(wr.kind === 'comic' ? wtName(wr) + '. ' + wr.panels.map(cutText).join('. ') : wtName(wr) + '. ' + wtParas(wr).join(' '));
+let wtOut = null;
+function drawDone(){
+  const w = wr, c = w.kind === 'comic';
+  if (c) { wtOut = comicCanvas(w, wtPic); const s = document.createElement('canvas'), k = 400 / wtOut.width; s.width = 400; s.height = Math.round(Math.min(wtOut.height * k, 460)); s.getContext('2d').drawImage(wtOut, 0, 0, 400, wtOut.height * k); w.thumb = s.toDataURL('image/jpeg', .7); wtSave(w); }
+  $id('home').innerHTML = '<div class="plot">' + trail3(w, 3) + '<div class="hello"><h2>완성했어요</h2>' + (c ? '<div class="seg" role="group" aria-label="모양">' + ['네모로', '길게'].map((t, i) => '<button class="' + (!!i === w.tall ? 'on' : '') + '" aria-pressed="' + (!!i === w.tall) + '" onclick="wtSet(\'tall\',' + !!i + ');wtView(true,true)">' + t + '</button>').join('') + '</div>' : '') + '</div>' +
+    (c ? '<img class="comic" alt="' + esc(wtName(w) + '. ' + w.panels.map(cutText).join('. ')) + '" src="' + wtOut.toDataURL('image/jpeg', .85) + '">'
+      : '<article class="paper art2 ' + w.kind + '">' + (w.kind === 'column' ? '<span class="kick">기고</span>' : '') + '<h1>' + esc(wtName(w)) + '</h1>' + (w.by.trim() ? '<p class="by2">' + esc(w.by) + '</p>' : '') + (cPhoto(w.img) ? '<img src="' + w.img + '" alt="">' : '') + '<div>' + wtParas(w).map(x => '<p>' + esc(x) + '</p>').join('') + '</div>' + (w.ai ? '<p class="by2">' + AI_LINE + '</p>' : '') + '</article>') +
+    '<div class="row"><button onclick="wtSpeak()">' + ic('speaker') + '들어 보기</button>' + (c ? '<button class="ghost" onclick="wtPrint()">' + ic('print') + '인쇄</button>' : '<button class="ghost" onclick="copyText(wtPlain(wr),this)">글 복사</button>') + '</div>' +
+    '<label class="chk"><input type="checkbox"' + (w.ai ? ' checked' : '') + ' onchange="wtSet(\'ai\',this.checked);wtView(true,true)"> AI의 도움을 받았다고 밝히기</label>' +
+    (w.kind === 'column' ? '<div class="card"><b>보내기 전에</b><ul class="checks"><li><span>본 것과 내 생각을 나누어 적었나요?</span></li><li><span>숫자와 남의 말이 어디에서 왔는지 밝혔나요?</span></li><li><span>신문에 보낼 때 이름과 연락처는 어른과 함께 적어요.</span></li></ul></div>' : '') +
+    hangHtml(w) + '<button class="danger" onclick="wtDel()">' + ic('trash') + '이 작품 지우기</button>' +
+    '<div class="shbar"><button class="ghost" onclick="wtView()">고치기</button><button class="go" onclick="' + (c ? 'wtFile()' : 'wtPrint()') + '">' + (c ? '그림으로 저장' : '인쇄하기') + '</button></div></div>';
+}
+function wtFile(){ const n = safeName(wtName(wr)); wtOut.toBlob(b => { saveBlob(b, n + '.jpg'); toast('그림으로 저장했어요'); }, 'image/jpeg', .92); }
+function wtPrint(){
+  const w = wr, col = w.kind === 'column';
+  openPrint(sheetHtml(wtName(w), w.kind === 'comic' ? '<img src="' + wtOut.toDataURL('image/jpeg', .92) + '" style="display:block;margin:auto;max-width:100%;max-height:255mm" alt="">'
+    : (col ? '<p style="margin:0;font-weight:bold;border-bottom:3px solid #222;padding-bottom:4px">기고</p>' : '') + '<h1 style="font-size:' + (col ? 30 : 26) + 'px;margin:18px 0 6px' + (col ? '' : ';text-align:center') + '">' + esc(wtName(w)) + '</h1><p style="text-align:' + (col ? 'left' : 'right') + ';color:#444">' + esc(w.by) + '</p>' +
+      (cPhoto(w.img) ? '<p style="text-align:center"><img src="' + w.img + '" style="max-width:70%;max-height:300px;border-radius:6px" alt=""></p>' : '') + '<div style="line-height:1.95;font-size:17px' + (col ? ';column-count:2;column-gap:28px' : '') + '">' + wtParas(w).map(x => '<p style="margin:0 0 12px;text-indent:1em">' + esc(x) + '</p>').join('') + '</div>' + (w.ai ? '<p style="color:#555;font-size:14px">' + AI_LINE + '</p>' : '')), FORMS[w.kind][1] + '-' + wtName(w));
+}
+function wtBlank(){
+  const w = wr;
+  openPrint(sheetHtml(FORMS[w.kind][1], w.kind === 'comic' ? '<img src="' + comicCanvas(Object.assign({}, w, { tall: false }), [], true).toDataURL('image/png') + '" style="display:block;margin:auto;max-width:100%" alt="빈 네 컷"><p style="text-align:center">' + (w.q ? '글감: ' + esc(w.q) : '누가 · 어디에서 · 무슨 일이 · 어떻게 끝났나요?') + '</p>'
+    : '<h1>' + FORMS[w.kind][1] + '</h1><p>제목 ______________________________ &nbsp; 별명 ______________</p>' + (w.q ? '<div class="box">글감: ' + esc(w.q) + (w.know ? '<br>' + esc(w.know) : '') + '</div>' : '') + PARTS[w.kind].map((x, i) => '<div style="page-break-inside:avoid"><h2>' + (i + 1) + '. ' + x[0] + ' <span style="font-weight:normal;font-size:14px;color:#555">' + x[2][0] + '</span></h2>' + '<div class="line"></div>'.repeat(4) + '</div>').join('')), '빈 ' + FORMS[w.kind][1]);
+}
+/* 전시에 걸 때는 한 컷, 한 문단이 한 장이 됩니다 */
+function wtScenes(w){
+  const c = w.kind === 'comic', one = document.createElement('canvas'); one.width = 800; one.height = 600;
+  const L = c ? w.panels.map((p, i) => { cutDraw(one.getContext('2d'), w, i, wtPic[i]); return { title: (i + 1) + '컷', icon: '🎞️', img: one.toDataURL('image/jpeg', .8), say: [p.note.trim(), p.a.trim() && '“' + p.a.trim() + '”', p.b.trim() && '“' + p.b.trim() + '”'].filter(Boolean).join('\n') }; }) : PARTS[w.kind].map((x, i) => ({ title: x[0], icon: ['👀', '💭', '🌱', '✨'][i], img: '', say: w.parts[i].trim() })).filter(s => s.say);
+  if (!c && L.length && cPhoto(w.img)) L[0].img = w.img; if (w.ai && L.length) L[L.length - 1].say = (L[L.length - 1].say + '\n\n' + AI_LINE + '.').trim();
+  return L;
+}
+const wtFirst = w => { const t = w.kind === 'comic' ? w.panels.map(p => p.note || p.a || p.b).find(Boolean) : wtParas(w)[0]; return (t || w.q || FORMS[w.kind][2]).slice(0, 60); };
+function writeTile(w){
+  const id = w.id, img = cPhoto(w.kind === 'comic' ? w.thumb : w.img);
+  return '<article class="tile"><button class="cover" onclick="openWrite(\'' + id + '\',' + wtHas(w) + ')" aria-label="' + esc(wtName(w)) + ' 보기">' + (img ? '<img src="' + img + '" alt="" style="object-position:top">' : '<span class="wcov"><span>' + esc(wtFirst(w)) + '</span></span>') + '</button><div class="tb"><div><b>' + esc(wtName(w)) + '</b><span class="muted">' + FORMS[w.kind][1] + ' · ' + jDate(w.created) + '</span></div><button onclick="openWrite(\'' + id + '\')">' + ic('pencil') + '고치기</button></div></article>';
+}
+
+/* ----- AI 도움: 부탁하는 글을 만들어 줍니다. 앱이 AI로 직접 보내지는 않습니다 ----- */
+const AI_AGES = ['초등학생', '중고등학생', '어른'], AI_LINKS = [['ChatGPT', 'https://chatgpt.com/'], ['Gemini', 'https://gemini.google.com/app']];
+const AI_ASKS = {
+  ask: ['질문받기', '제 생각을 깊게 해 줄 질문을 한 번에 하나씩, 모두 세 번 해 주세요. 제가 대답하면 다음 질문을 해 주세요.'],
+  fix: ['고칠 곳 찾기', '잘된 점 한 가지와 고치면 좋을 곳 두 군데를 알려 주세요. 왜 그런지도 짧게 말해 주세요. 고친 글은 보여 주지 말아 주세요.'],
+  word: ['낱말 고르기', '제 글에 더 잘 어울릴 낱말이나 비유를 다섯 개 알려 주세요. 어느 문장에 어울리는지도 말해 주세요.'],
+  title: ['제목 떠올리기', '어울리는 제목을 다섯 개 알려 주세요. 왜 어울리는지 한 줄씩 적어 주세요.'],
+  scene: ['장면 떠올리기', '비어 있거나 심심한 컷에 넣을 만한 생각을 컷마다 두 가지씩 짧게 알려 주세요. 고르는 것은 제가 할게요.'],
+  other: ['반대 생각 듣기', '저와 생각이 다른 사람이 할 만한 말을 두 가지 알려 주세요. 제가 어떤 근거를 더 찾으면 좋을지도 말해 주세요.'],
+  proof: ['자료 찾는 길', '제 주장에 도움이 될 자료를 어디에서 찾으면 좋을지 세 곳 알려 주세요. 숫자나 자료 이름을 지어내지 말고, 확인이 필요하면 그렇다고 말해 주세요.'],
+  pic: ['그림 부탁하기', ''] };
+const AI_FOR = { comic: ['scene', 'ask', 'title', 'pic'], essay: ['ask', 'fix', 'word', 'title'], column: ['ask', 'fix', 'other', 'proof', 'title'] };
+let aid = null;
+function aiText(w, how, age, cut){
+  const V = v => v && v.trim() ? v.trim() : '(아직 비어 있어요)', L = [];
+  if (how === 'pic') {
+    const p = w.panels[cut], f = w.faces.map(x => FACE_NAMES[x] || x);
+    return ['네 컷 만화에 넣을 그림 한 장을 그려 주세요.', '', p.note ? '장면: ' + p.note.trim() : '', (p.a || p.b) ? '나누는 말: ' + [p.a, p.b].filter(Boolean).join(' / ') : '', '나오는 이: ' + f.join(', '), '배경: 숲', '모양: 가로 4, 세로 3. 따뜻한 그림책 느낌.', '글자와 말풍선은 넣지 말아 주세요. 실제 사람을 닮게 그리지 말아 주세요.'].filter((x, i) => x || i === 1).join('\n');
+  }
+  L.push('저는 ' + age + '이고 ' + FORMS[w.kind][1] + (w.kind === 'comic' ? '를 만들고 있어요. ' : '을 쓰고 있어요. ') + (age === '어른' ? '짧고 또렷하게 답해 주세요.' : age === '초등학생' ? '아주 쉬운 말로 짧게 답해 주세요.' : '쉬운 말로 짧게 답해 주세요.'));
+  const src = [w.q && '질문: ' + w.q, w.know && '알고 있는 것: ' + w.know, w.two.length && '두 가지 생각: ' + w.two.join(' / '), w.book && '책: ' + w.book, w.poem.length && '시: ' + w.poem.join(' / '), w.cuts.length && '이야기: ' + w.cuts.join(' ')].filter(Boolean);
+  if (src.length) L.push('', '[글감]', ...src);
+  L.push('', '[제가 쓴 것]', '제목: ' + V(w.title));
+  if (w.kind === 'comic') w.panels.forEach((p, i) => L.push((i + 1) + '컷 ' + CUTS[i] + ': ' + V([p.note, p.a && '“' + p.a + '”', p.b && '“' + p.b + '”'].filter(Boolean).join(' ')))); else PARTS[w.kind].forEach((x, i) => L.push((i + 1) + '. ' + x[0] + ': ' + V(w.parts[i])));
+  L.push('', '[부탁]', AI_ASKS[how][1], '', '[지켜 주세요]', '글을 대신 써 주지 마세요. 제가 직접 고칠 거예요.', '확실하지 않은 사실은 모른다고 말해 주세요.', '제 이름, 학교, 사는 곳은 묻지 마세요.');
+  return L.join('\n');
+}
+function openAid(){ let age = ''; try { age = localStorage.getItem('forest-escape.age'); } catch (e) {} aid = { how: AI_FOR[wr.kind][0], age: AI_AGES.includes(age) ? age : AI_AGES[0], cut: Math.max(0, wr.panels.findIndex(p => !p.img)), y: document.activeElement }; $id('aid').style.display = 'flex'; drawAid(); $id('aid').querySelector('button').focus(); }
+function closeAid(){ if (!aid) return; const y = aid.y; aid = null; $id('aid').style.display = 'none'; $id('aid').innerHTML = ''; wtView(false, true).then(() => { if (y && y.isConnected) y.focus(); }); }
+function drawAid(){
+  const w = wr, a = aid, chips = (L, on, f) => '<div class="pchips">' + L.map(([k, t]) => '<button type="button" class="' + (k === on ? 'on' : '') + '" aria-pressed="' + (k === on) + '" onclick="' + f + '\'' + k + '\')">' + t + '</button>').join('') + '</div>';
+  const top = $id('aid').firstChild ? $id('aid').firstChild.scrollTop : 0;
+  $id('aid').innerHTML = '<div class="aidp" role="dialog" aria-modal="true" aria-label="AI 도움"><div class="hpt"><h2>AI에게 부탁하기</h2><button class="ghost" onclick="closeAid()">닫기</button></div>' +
+    '<label style="margin-top:0">무엇을 부탁할까요?</label>' + chips(AI_FOR[w.kind].map(k => [k, AI_ASKS[k][0]]), a.how, 'aidSet(\'how\',') + (a.how === 'pic' ? '<label>몇째 컷인가요?</label>' + chips(CUTS.map((t, i) => [String(i), (i + 1) + ' ' + t]), String(a.cut), 'aidSet(\'cut\',') : '<label>나는</label>' + chips(AI_AGES.map(x => [x, x]), a.age, 'aidSet(\'age\',')) +
+    '<label for="aitext">이 글을 AI에게 보여 줘요</label><textarea id="aitext" rows="8">' + esc(aiText(w, a.how, a.age, a.cut)) + '</textarea>' +
+    '<button class="big-btn gold" onclick="aidCopy(this)">복사하기</button><div class="row">' + AI_LINKS.map(x => '<a class="outlink" href="' + x[1] + '" target="_blank" rel="noopener noreferrer">' + x[0] + ' 열기 ↗</a>').join('') + (navigator.share ? '<button class="ghost" onclick="navigator.share({text:$id(\'aitext\').value}).then(aidUsed,()=>{})">' + ic('send') + '다른 앱으로</button>' : '') + '</div>' +
+    '<p class="help">열린 AI에 붙여 넣어요. 이름, 학교, 얼굴 사진은 넣지 않아요. <b>만 14세가 안 되었으면 선생님이 대신 물어보고, 18세가 안 되었으면 보호자의 허락을 받아요.</b></p>' +
+    (a.how === 'pic' ? '<p class="help">받은 그림은 저장한 뒤 그 컷의 ‘사진’으로 넣어요.</p>' : '<label for="ainote">AI의 답 붙여 두기</label><textarea id="ainote" rows="4" maxlength="4000" placeholder="마음에 드는 생각만 내 말로 바꿔 써요" oninput="wtSet(\'aiNote\',this.value);if(this.value.trim())wr.ai=true">' + esc(w.aiNote) + '</textarea>') + '</div>';
+  $id('aid').firstChild.scrollTop = top;
+}
+function aidSet(k, v){ aid[k] = k === 'cut' ? +v : v; if (k === 'age') try { localStorage.setItem('forest-escape.age', v); } catch (e) {} drawAid(); }
+function aidUsed(){ wtSet('ai', true); }
+async function aidCopy(btn){ await copyText($id('aitext').value, btn); aidUsed(); toast('복사했어요. 이제 AI를 열어 붙여 넣어요'); }
+document.addEventListener('keydown', e => { if (aid && e.key === 'Escape') { e.preventDefault(); closeAid(); } });
 
 /* ===================== 탐방일지 (이 기기 안에만 저장) ===================== */
 let journals = {}, jn = null, jdb = null, jdirty = new Set(), jtimer = null, jwarned = false;
@@ -722,14 +1034,15 @@ function jForm(pid){
 /* ----- 그림판 ----- */
 let pad = null;
 const PAD_COLORS = ['#2a2a2a', '#7a4a24', '#3f7a4f', '#8fbf4d', '#d9a52b', '#c8503c', '#3f78b5', '#ffffff'];
-function openPad(pid){
+function openPad(pid, o2){
+  const put = o2 || { old: jn.entries[pid].draw, ask: (['미술', '음악'].includes(jn.entries[pid].kind) && jn.entries[pid].art) || '이곳에서 본 것이나 떠오른 것을 그려 보세요.', ok: '일지에 붙이기', put: d => { jSet(pid, 'draw', d); jRefresh(); } };
   const o = document.getElementById('pad'); o.style.display = 'flex';
   const cv = document.getElementById('padcv'), cx = cv.getContext('2d');
-  pad = { pid, cv, cx, color: PAD_COLORS[0], size: 10, last: null, undo: [], used: false };
+  pad = { pid, put: put.put, cv, cx, color: PAD_COLORS[0], size: 10, last: null, undo: [], used: false };
   cx.globalCompositeOperation = 'source-over'; cx.fillStyle = '#fffdf6'; cx.fillRect(0, 0, cv.width, cv.height);
-  const old = jn.entries[pid].draw;
+  const old = put.old;
   if (old) { const im = new Image(); im.onload = () => cx.drawImage(im, 0, 0, cv.width, cv.height); im.src = old; }
-  document.getElementById('padask').textContent = (['미술', '음악'].includes(jn.entries[pid].kind) && jn.entries[pid].art) || '이곳에서 본 것이나 떠오른 것을 그려 보세요.';
+  document.getElementById('padask').textContent = put.ask; document.getElementById('padok').textContent = put.ok;
   padBar();
 }
 function padBar(){
@@ -751,12 +1064,12 @@ function padUndo(){ const im = pad.undo.pop(); if (im) pad.cx.putImageData(im, 0
 function closePad(keep){
   const p = pad; pad = null;
   document.getElementById('pad').style.display = 'none';
-  if (keep && p.used) { jSet(p.pid, 'draw', p.cv.toDataURL('image/jpeg', 0.8)); jRefresh(); }
+  if (keep && p.used) p.put(p.cv.toDataURL('image/jpeg', 0.8));
 }
 
 /* ----- 일지 보기 ----- */
 function toPage(title){
-  cur = null; closePlay(); pageOf('page'); setTop(title); $id('hbtn').innerHTML = '';
+  cur = null; wr = null; closePlay(); pageOf('page'); setTop(title); $id('hbtn').innerHTML = '';
   $id('editor').style.display = 'none'; $id('home').style.display = 'block'; window.scrollTo(0, 0);
 }
 function openJournal(id){ if (id) jn = journals[id]; pl = null; toPage('탐방일지'); renderJournal(); window.scrollTo(0, 0); }
@@ -852,7 +1165,8 @@ function renderWork(){
       '<button class="step" onclick="makeVideo()"><b><svg class="i" aria-hidden="true"><use href="#i-film"/></svg>영상</b>장면이 자막과 함께 넘어가는 영상 파일</button>' +
       '<button class="step" onclick="printScript()"><b><svg class="i" aria-hidden="true"><use href="#i-script"/></svg>시나리오</b>연극이나 촬영에 쓰는 대본</button>' +
       '<button class="step" onclick="workToGame()"><b><svg class="i" aria-hidden="true"><use href="#i-board"/></svg>내 방탈출</b>장면이 장소가 되는 새 게임</button>' +
-      '<button class="step" onclick="startPlot(\'forest\',jn.id)"><b><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg>인물 · 배경 · 사건</b>오늘 걸은 숲을 새 이야기로 바꾸는 게임</button></div>' +
+      '<button class="step" onclick="startPlot(\'forest\',jn.id)"><b><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg>인물 · 배경 · 사건</b>오늘 걸은 숲을 새 이야기로 바꾸는 게임</button>' +
+      ['comic', 'essay', 'column'].map(k => '<button class="step" onclick="writeFrom(\'' + k + '\')"><b>' + ic(FORMS[k][0]) + FORMS[k][1] + '</b>' + FORMS[k][2] + '</button>').join('') + '</div>' +
       '<label class="chk"><input type="checkbox"' + (w.music ? ' checked' : '') + ' onchange="wTop(\'music\',this.checked)"> 영상에 잔잔한 음악 넣기</label>' +
       '<p class="help">나누기 전에, 얼굴이나 이름이 나온 사진이 없는지 살펴보세요.</p></div>' +
     hangHtml(w) + '<button class="ghost" onclick="openJournal()">일지로 돌아가기</button>';
@@ -1080,16 +1394,16 @@ function journalTile(j){
 }
 function pageOf(v){ document.body.dataset.v = v; if (v !== 'edit') { $id('editor').innerHTML = ''; bsel = null; } }
 function renderHome(){
-  cur = null; sel = null; closePlay(); jn = null; pl = null; pageOf('home');
+  cur = null; wr = null; sel = null; closePlay(); jn = null; pl = null; pageOf('home');
   setTop('숲 야외 방탈출');
   $id('hbtn').innerHTML = ''; $id('editor').style.display = 'none'; $id('home').style.display = 'block';
-  const list = Object.values(db.games).sort((a, b) => b.updated - a.updated), js = Object.values(journals).sort((a, b) => b.updated - a.updated);
+  const list = Object.values(db.games).sort((a, b) => b.updated - a.updated), js = Object.values(journals).sort((a, b) => b.updated - a.updated), ws = Object.values(writes).sort((a, b) => b.updated - a.updated);
   $id('home').innerHTML =
     '<div class="hello"><h2>' + (list.length ? '오늘은 어느 숲으로 갈까요?' : '숲을 걸으며 이야기를 풀어요') + '</h2>' +
       (NET ? '<div class="joinrow"><input id="gcode" maxlength="6" placeholder="게임 코드" aria-label="게임 코드 6자리" onkeydown="if(event.key===\'Enter\')joinCode(this.value)"><button class="go" onclick="joinCode($id(\'gcode\').value)">들어가기</button></div>' : '') + '</div>' +
     (list.length ? '' : '<div class="sech"><h3>먼저 해 보기</h3></div><div class="tiles">' + STORIES.slice().reverse().map(s => storyTile(s, 'tryStory', '해 보기')).join('') + '</div>') +
-    '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>빈 캔버스나 준비된 이야기로 시작해요</small></button></div>' + list.map(gameTile).join('') + '</div>' +
-    '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div><div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + '</div>' +
+    '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>방탈출, 네 컷 만화, 수필, 기고문을 만들어요</small></button></div>' + list.map(gameTile).join('') + '</div>' +
+    '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div><div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
     '<div class="sech"><h3>더 하기</h3></div><div class="links"><button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button>' +
       (NET ? '<button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 전시와 게임</button><button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button>' : '') +
       '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
@@ -1102,7 +1416,8 @@ function openStoryPick(){
   toPage('새로 만들기');
   $id('home').innerHTML = '<div class="hello"><h2>무엇으로 시작할까요?</h2></div><div class="tiles">' +
     '<div class="tile new"><button onclick="startBlank()">' + ic('board') + '빈 캔버스<small>장소 카드를 놓고 길을 이어 만들어요</small></button></div>' +
-    '<div class="tile new"><button onclick="openPlot()">' + ic('pencil') + '인물 · 배경 · 사건으로<small>이야기를 정하면 게임이 생겨요. 책, 시화, 철학 질문에서도 시작해요</small></button></div></div>' +
+    '<div class="tile new"><button onclick="openPlot()">' + ic('pencil') + '인물 · 배경 · 사건으로<small>이야기를 정하면 게임이 생겨요. 책, 시화, 철학 질문에서도 시작해요</small></button></div>' +
+    '<div class="tile new"><button onclick="openPlot(\'comic\')">' + ic('note') + '만화와 글<small>네 컷 만화, 수필, 기고문을 AI 도움과 함께 만들어요</small></button></div></div>' +
     '<div class="sech"><h3>준비된 이야기</h3></div><div class="tiles">' + STORIES.map(s => storyTile(s, 'makeStory', '이걸로 만들기')).join('') + '</div>';
 }
 function startBlank(){ const g = makeBlank('새 방탈출'); g.map.img = 'maps/hill.jpg'; g.map.style = 'hill'; g.story = { question: '', cuts: {} }; db.games[g.id] = g; save(); openGame(g.id); pickCard(g.order[0]); }
@@ -1126,7 +1441,7 @@ function importFile(input){
 
 /* ===================== 도움 영상 =====================
    지금 화면에 맞는 영상을 앱 위에 겹쳐 연다. 하던 일은 그대로 남는다 */
-const HELP_PAGE = { '새로 만들기': 'plot', '이야기로 만들기': 'plot', '탐방일지': 'note', '작품 만들기': 'share', '우리 반': 'share', '선생님 화면': 'teacher' };
+const HELP_PAGE = { '새로 만들기': 'plot', '이야기로 만들기': 'plot', '탐방일지': 'note', '작품 만들기': 'share', '우리 반': 'share', '선생님 화면': 'teacher', '네 컷 만화': 'write', '수필': 'write', '기고문': 'write' };
 const HELP_TAB = { '장소': 'canvas', '지도': 'print', '활동지': 'print', '배포': 'teacher' };
 let helpList = null, helpOff = null;
 function helpBtn(){ return '<button class="icon" aria-label="도움 영상 보기" onclick="openHelp()">' + ic('help') + '</button>'; }
@@ -1138,6 +1453,7 @@ function helpKey(){
     return p && curStep(p) === 'j' ? 'note' : 'play';
   }
   const v = document.body.dataset.v;
+  if (v === 'page' && $id('ttl').textContent === '이야기로 만들기' && (bk ? bk.kind : plotKind) !== 'game') return 'write';
   return v === 'edit' ? HELP_TAB[editTab] : v === 'page' ? HELP_PAGE[$id('ttl').textContent] || '' : '';
 }
 function closeHelp(){ if (helpOff) helpOff(); }
@@ -2687,26 +3003,32 @@ async function thumbOf(w){
   for (const [n, q] of [[320, 0.6], [280, 0.5], [200, 0.45]]) { const d = toJpeg(im, n, q); if (d.length < 24000) return d; }
   return '';
 }
+/* 지금 화면의 작품: 일지로 만든 작품이거나 만화와 글 */
+function hangAt(){
+  if (wr) { const w = wr; return { w, by: w.by, from: FORMS[w.kind][1], title: wtName(w), question: w.q, scenes: wtScenes(w), save: () => wtSave(w), here: () => wr === w }; }
+  const j = jn, w = j.work;
+  return { w, by: j.nick, from: j.gameTitle, title: w.title, question: w.question, scenes: w.scenes.filter(s => String(s.say).trim() || s.img).map(s => ({ title: s.title, icon: s.icon, img: s.img, say: s.say })), save: () => jSave(j), here: () => jn === j && !wr };
+}
 async function hangWork(){
-  const j = jn, w = j.work, room = $id('hroom').value.trim();
+  const at = hangAt(), w = at.w, room = $id('hroom').value.trim();
   if (!room) { alert('반 코드를 적어 주세요.'); return; }
-  const scenes = w.scenes.filter(s => String(s.say).trim() || s.img).map(s => ({ title: s.title, icon: s.icon, img: s.img, say: s.say }));
+  const scenes = at.scenes;
   if (!scenes.length) { alert('글이나 그림이 있는 장면이 하나는 있어야 해요.'); return; }
   wait('작품을 걸고 있어요…');
-  const thumb = await thumbOf(w);
-  const r = await net(Object.assign({ do: 'hang', room, thumb, work: { title: w.title, by: j.nick, question: w.question, from: j.gameTitle, music: w.music !== false, scenes } }, w.pub ? { id: w.pub.id, key: w.pub.key } : {}), 150);
+  const thumb = await thumbOf({ scenes });
+  const r = await net(Object.assign({ do: 'hang', room, thumb, work: { title: at.title, by: at.by, question: at.question, from: at.from, music: w.music !== false, scenes } }, w.pub ? { id: w.pub.id, key: w.pub.key } : {}), 150);
   wait('');
   if (!r.ok) { alert(why(r)); return; }
   localStorage.setItem('forest-escape.room', room);
-  w.pub = { id: r.id, key: r.key, at: Date.now(), open: !!r.open }; jSave(j);
-  if (jn === j) $id('hang').outerHTML = hangHtml(w);
+  w.pub = { id: r.id, key: r.key, at: Date.now(), open: !!r.open }; at.save();
+  if (at.here() && $id('hang')) $id('hang').outerHTML = hangHtml(w);
   toast(r.open ? '우리 반 전시에 걸었어요' : '올렸어요. 선생님이 확인하면 친구들에게 보여요');
 }
 async function unhang(){
   if (!confirm('전시에서 내릴까요? 친구들이 볼 수 없게 돼요. 내 작품은 이 기기에 그대로 있어요.')) return;
-  const j = jn, w = j.work; wait('내리고 있어요…'); const r = await net({ do: 'down', id: w.pub.id, key: w.pub.key }); wait('');
+  const at = hangAt(), w = at.w; wait('내리고 있어요…'); const r = await net({ do: 'down', id: w.pub.id, key: w.pub.key }); wait('');
   if (!r.ok && r.why !== 'work') { alert(why(r)); return; }
-  delete w.pub; jSave(j); if (jn === j) $id('hang').outerHTML = hangHtml(w); toast('전시에서 내렸어요');
+  delete w.pub; at.save(); if (at.here() && $id('hang')) $id('hang').outerHTML = hangHtml(w); toast('전시에서 내렸어요');
 }
 /* 밖으로 나가는 일지에는 작품을 고칠 수 있는 열쇠를 넣지 않습니다 */
 function noKey(o){ if (o.work) { o.work = Object.assign({}, o.work); delete o.work.pub; } return o; }
@@ -2895,6 +3217,7 @@ function wArt(i){ openArt(d => { wSet(i, 'img', d); renderWork(); }); }
 function artButton(on){ return location.hostname === '80gina.github.io' || window.__artTest ? '<button class="ghost" onclick="' + on + '"><svg class="i" aria-hidden="true"><use href="#i-brush"/></svg>화첩에서</button>' : ''; }
 
 renderHome();
+wtLoad();
 jLoad().then(bootLink).then(syncSoon);
 /* 숲에서 인터넷이 끊겨도 앱이 열리게 합니다 */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
