@@ -229,6 +229,11 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
 .hpw video{display:block;width:calc(100% + 2rem);margin:0 -1rem;aspect-ratio:16/9;background:#e2ebe4}.hpm{margin:.5rem 0 0;font-size:.95rem;color:var(--ink2)}.hpm:empty{display:none}
 .hpw ol{list-style:none;margin:.7rem 0;padding:0;display:grid;gap:.2rem .8rem}.hpw li button{display:grid;grid-template-columns:2rem minmax(0,1fr);justify-items:start;gap:.6rem;width:100%;height:100%;align-items:start;text-align:left;background:transparent;font-weight:400;font-size:.95rem;color:var(--ink2);padding:.5rem}
 .hpw li i{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--moss);color:var(--ink);font-weight:700;font-size:1rem;line-height:1;font-style:normal}.hpw li b{display:block;color:var(--ink);font-size:1.02rem}.hpw li.on button{background:var(--moss)}.hpw li.on i{background:var(--pine);color:#fff}
+#toast{z-index:95!important}#preview{position:fixed;inset:0;z-index:90;background:var(--card);display:flex;flex-direction:column}#preview .hpt{flex:none;padding:max(.5rem,env(safe-area-inset-top)) 1rem .5rem;border-radius:0}
+.pvbox{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:#d5dfd8;display:flex;padding:12px}.pvpaper{position:relative;flex:none;margin:auto;background:#fff;box-shadow:0 2px 14px rgba(20,48,42,.28);overflow:hidden}
+.pvpaper iframe{position:absolute;left:0;top:0;width:210mm;height:297mm;border:0;transform-origin:0 0}.pvpaper img{display:block;width:100%;height:100%;object-fit:contain}.pvtop{position:absolute;inset:0}.pvbox,.pvbox *{touch-action:pan-y pinch-zoom}.pvbox.big,.pvbox.big *{touch-action:auto}.pvsay{position:absolute;inset:0;display:grid;place-items:center;padding:1rem;text-align:center;color:var(--ink2)}
+.pvbar{flex:none;display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;justify-content:space-between;padding:.6rem 1rem max(.6rem,env(safe-area-inset-bottom))}.pvbar>div{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;flex:1 1 auto;min-width:0}#preview [hidden]{display:none}.pvbar>div:last-child{justify-content:flex-end}.pvbar button,.pvbar .btn{white-space:nowrap;min-height:48px}.pvbar .go{flex:0 1 220px}.pvbar output{min-width:4.6em;text-align:center;font-weight:700}.pvbar select{margin:0;width:auto;min-width:0;flex:0 1 250px;min-height:48px}.pvbar .seg{flex:none}.pvbar .seg button{min-height:40px}.pvout{position:fixed;width:0;height:0;border:0}
+@media (max-width:640px){.pvbar>div{flex:1 1 100%;justify-content:space-between}.pvbar>div:first-child{flex-wrap:nowrap}.pvbar select{padding-inline:.5rem .2rem}body.big .pvbar{gap:.35rem;padding:.4rem .5rem}body.big .pvbar button,body.big .pvbar .btn{padding:.25rem .5rem;min-height:44px;font-size:1rem}body.big .pvbar .seg button{min-height:40px}body.big .pvbar output{min-width:3.6em}body.big .pvbar .ghost .i{display:none}.pvbar .go{flex:1 1 auto}.pvbar select{flex:1 1 60px}.pvbar button,.pvbar .btn{padding-inline:.7rem}}
 @media (min-width:760px){.hpw{min-height:0;border-radius:20px;margin:auto;padding:0 1.2rem 1.2rem}#help{padding:1rem}.hpw video{width:100%;margin:0;border-radius:12px}.hpw ol{grid-template-columns:1fr 1fr}}
 #art{position:fixed;inset:0;z-index:30;background:rgba(18,36,31,.7);display:none;align-items:center;justify-content:center;padding:12px}
 
@@ -846,7 +851,7 @@ function drawDone(){
     '<label class="chk"><input type="checkbox"' + (w.ai ? ' checked' : '') + ' onchange="wtSet(\'ai\',this.checked);wtView(true,true)"> AI의 도움을 받았다고 밝히기</label>' +
     (w.kind === 'column' ? '<div class="card"><b>보내기 전에</b><ul class="checks"><li><span>본 것과 내 생각을 나누어 적었나요?</span></li><li><span>숫자와 남의 말이 어디에서 왔는지 밝혔나요?</span></li><li><span>신문에 보낼 때 이름과 연락처는 어른과 함께 적어요.</span></li></ul></div>' : '') +
     hangHtml(w) + '<button class="danger" onclick="wtDel()">' + ic('trash') + '이 작품 지우기</button>' +
-    '<div class="shbar"><button class="ghost" onclick="wtView()">고치기</button><button class="go" onclick="' + (c ? 'wtFile()' : 'wtPrint()') + '">' + (c ? '그림으로 저장' : '인쇄하기') + '</button></div></div>';
+    '<div class="shbar"><button class="ghost" onclick="wtView()">고치기</button><button class="go" onclick="' + (c ? 'wtFile()' : 'wtPrint()') + '">' + (c ? '그림으로 저장' : '인쇄 미리보기') + '</button></div></div>';
 }
 function wtFile(){ const n = safeName(wtName(wr)); wtOut.toBlob(b => { saveBlob(b, n + '.jpg'); toast('그림으로 저장했어요'); }, 'image/jpeg', .92); }
 function wtPrint(){
@@ -2369,14 +2374,15 @@ function qrSvg(text){
 
 /* ===================== 활동지와 카드 인쇄 ===================== */
 function renderSheetTab(){
-  const row = (h, t, on, b) => '<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:1rem"><div><b style="font-size:1.12rem">' + h + '</b><p class="help">' + t + '</p></div><button style="flex:none" onclick="' + on + '">' + ic('print') + (b || '인쇄') + '</button></div></div>';
+  const row = (h, t, on) => '<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:1rem"><div><b style="font-size:1.12rem">' + h + '</b><p class="help">' + t + '</p></div><button style="flex:none" onclick="' + on + '">' + ic('print') + '미리보기</button></div></div>';
   $id('tabbody').innerHTML = '<div class="hello"><h2>종이로도 할 수 있어요</h2></div>' +
     row('탐방 활동지', '장소마다 한 장씩. 관찰, 미션, 숲 이야기, 예술 활동 칸이 있어요.', 'printSheets()') + row('장소 카드', 'QR과 네 글자 코드. 숲의 그 자리에 붙여 두세요.', 'printCard()') +
     row('탐방 지도', '번호와 길이 그려진 지도와 장소별 기록 칸.', 'printTripMap()') + row('빈 활동지', '어떤 방탈출에나 쓸 수 있는 한 장.', 'printBlank()') +
-    row('지도와 활동지 묶음', '빈 지도, 인물 · 배경 · 사건 카드, 시나리오, 책 · 시화 · 철학 활동지 PDF.', 'window.open(\'handout/forest-escape-handout.pdf\')', '열기');
+    row('지도와 활동지 묶음', '빈 지도, 인물 · 배경 · 사건 카드, 시나리오, 책 · 시화 · 철학 활동지 30쪽. 필요한 쪽만 골라요.', 'openHandout()');
 }
 function sheetHtml(title, body){
   return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' +
+    '@page{size:A4;margin:12mm}@media print{body{margin:0!important}}h1,h2{break-after:avoid}.line,.box{break-inside:avoid}' +
     'body{font-family:"Malgun Gothic",sans-serif;color:#222;margin:20px;font-size:16px}' +
     'h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:14px 0 4px}' +
     '.page{page-break-after:always;border-bottom:1px dashed #aaa;padding-bottom:14px;margin-bottom:14px}' +
@@ -2389,23 +2395,83 @@ function sheetHtml(title, body){
     '.pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;line-height:26px;text-align:center;border:2px solid #222;border-radius:50%;background:#fff;color:#222;font-weight:bold;z-index:2;box-sizing:border-box}' +
     '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>' + body + '</body></html>';
 }
-/* 인쇄 미리보기: 앱 안에서 보여 준 뒤 인쇄합니다 */
-function openPrint(html, name){
+/* 인쇄 미리보기: 종이 모양 그대로 한 쪽씩 보여 준 뒤 인쇄합니다 */
+const HANDOUT = ['표지', '어떤 장을 언제 쓰나요?', '지도: 도토리의 먼 길', '장소 카드: 도토리의 먼 길', '탐정 수첩', '숲 일지', '빈 지도: 산길 숲', '빈 지도: 물가 숲', '빈 지도: 학교 숲과 공원', '우리 숲 지도 그리기',
+  '오늘 걸은 숲에서', '책과 동화에서', '시화에서', '철학 질문에서', '나무 이야기에서', '인물 카드', '배경 카드', '사건 네 컷', '시나리오 쓰기', '이야기를 미션으로', '게임 길 그리기', '장소 카드 만들기', '친구 게임 해 보기',
+  '이름표와 초대장', '보기: 깨울까, 지나갈까', '보기: 빈 가지의 별', '보기: 굽은 나무의 재판', '수업 흐름', '함께 읽기 좋은 책과 질문', '답과 준비 확인'];
+const handPic = i => 'handout/p/' + String(i + 1).padStart(2, '0') + '.webp', PVMM = 96 / 25.4;
+let pv = null;
+function openPrint(html, name){ showPaper({ html }); window.__print = { html, name: safeName(name || '활동지') + '.html' }; }
+function openHandout(){ showPaper({ pics: HANDOUT, n: HANDOUT.length }); }
+function showPaper(o){
   closePreview();
-  window.__print = { html, name: safeName(name || '활동지') + '.html' };
-  const ov = document.createElement('div');
-  ov.id = 'preview';
-  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;flex-direction:column;padding:10px;gap:8px';
-  ov.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:#fff;padding:10px;border-radius:10px">' +
-    '<b style="font-size:18px">인쇄 미리보기</b>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="printPreview()"><svg class="i" aria-hidden="true"><use href="#i-print"/></svg>인쇄하기</button>' +
-    '<button class="ghost" onclick="saveHtmlFile()"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg>파일로 저장</button><button class="ghost" onclick="closePreview()">닫기</button></div></div>' +
-    '<iframe id="pvframe" title="인쇄 미리보기" style="flex:1;width:100%;background:#fff;border-radius:10px;border:0"></iframe>';
+  pv = Object.assign({ i: 0, n: 0, big: false, all: false, back: document.activeElement }, o);
+  const ov = document.createElement('div'), b = (t, on, c, x) => '<button class="' + (c || 'ghost') + '" onclick="' + on + '"' + (x || '') + '>' + t + '</button>';
+  ov.id = 'preview'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '인쇄 미리보기');
+  ov.innerHTML = '<div class="hpt"><h2>인쇄 미리보기</h2><button onclick="closePreview()">' + ic('x') + '닫기</button></div>' +
+    '<div class="pvbox"><div class="pvpaper">' + (o.pics ? '<img alt="">' : '<iframe id="pvframe" title="인쇄할 종이" tabindex="-1"></iframe>') + '<p class="pvsay" role="status">종이를 펴고 있어요</p><div class="pvtop"></div></div></div>' +
+    '<div class="pvbar"><div>' + b('이전', 'pvGo(-1)', '', ' data-p') + (o.pics ? '<select aria-label="쪽 고르기" onchange="pvAt(+this.value)">' + o.pics.map((t, i) => '<option value="' + i + '">' + (i + 1) + '. ' + t + '</option>').join('') + '</select>' : '<output aria-live="polite"></output>') + b('다음', 'pvGo(1)', '', ' data-n') + b('크게', 'pvBig()', '', ' data-b aria-pressed="false"') + '</div><div>' +
+    (o.pics ? '<div class="seg" role="group" aria-label="인쇄할 쪽">' + b('이 쪽만', 'pvAll(false)', 'on', ' aria-pressed="true"') + b('모두', 'pvAll(true)', ' ', ' aria-pressed="false"') + '</div><a class="btn ghost" href="handout/forest-escape-handout.pdf" download="숲방탈출_지도와_활동지.pdf">PDF 저장</a>' : b(ic('save') + '파일로 저장', 'saveHtmlFile()')) +
+    b(ic('print') + '<span>인쇄하기</span>', 'printPreview()', 'go', ' data-go disabled') + '</div></div>';
   document.body.appendChild(ov);
-  document.getElementById('pvframe').srcdoc = html;
+  const f = ov.querySelector('iframe'), im = ov.querySelector('.pvpaper img'), top = ov.querySelector('.pvbox'), say = ov.querySelector('.pvsay'), mine = pv; let x0 = null;
+  top.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  top.addEventListener('touchmove', e => { // 옆으로 밀 때는 브라우저의 '뒤로 가기'가 먼저 받지 않게 한다
+    if (x0 && pv && !pv.big && e.cancelable && Math.abs(e.touches[0].clientX - x0[0]) > Math.abs(e.touches[0].clientY - x0[1])) e.preventDefault(); }, { passive: false });
+  top.addEventListener('touchend', e => { if (!x0) return; const t = e.changedTouches[0], dx = t.clientX - x0[0], dy = t.clientY - x0[1]; x0 = null; if (pv && !pv.big && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) pvGo(dx < 0 ? 1 : -1); });
+  document.addEventListener('keydown', pvKey, true); window.addEventListener('resize', pvFit);
+  if (im) {
+    im.onload = () => { say.hidden = true; im.style.visibility = ''; }; im.onerror = () => { say.hidden = false; im.style.visibility = 'hidden'; say.textContent = '인터넷이 되는 곳에서 볼 수 있어요'; };
+    pvDraw();
+  } else {
+    f.onload = () => { // 화면에서만 쓰는 규칙: 종이 한 장을 한 단으로 삼아 옆으로 이어 놓고, 넘길 때마다 한 장씩 민다
+      if (pv !== mine) return; const d = f.contentDocument, s = d.createElement('style'); s.media = 'screen';
+      s.textContent = 'html{width:210mm;height:297mm;overflow:hidden;background:#fff}body{box-sizing:border-box;margin:12mm!important;width:186mm;height:273mm;column-width:186mm;column-gap:24mm;column-fill:auto;transform:translateX(calc(var(--n,0) * -210mm))}.page{break-after:column}';
+      d.head.appendChild(s); pv.n = Math.max(1, Math.round((d.body.scrollWidth / PVMM + 24) / 210)); say.hidden = true; pvDraw();
+    };
+    f.srcdoc = o.html; pvFit();
+  }
+  ov.querySelector('.hpt button').focus({ preventScroll: true });
 }
-function printPreview(){ const f = document.getElementById('pvframe'); if (f) { f.contentWindow.focus(); f.contentWindow.print(); } }
-function closePreview(){ const ov = document.getElementById('preview'); if (ov) ov.remove(); }
+function pvDraw(){
+  const ov = $id('preview'), q = x => ov.querySelector(x); if (!ov || !pv.n) return;
+  if (pv.pics) { q('.pvpaper img').src = handPic(pv.i); q('.pvpaper img').alt = pv.pics[pv.i]; q('select').value = pv.i; if (pv.i + 1 < pv.n) new Image().src = handPic(pv.i + 1); }
+  else { $id('pvframe').contentDocument.body.style.setProperty('--n', pv.i); q('output').textContent = (pv.i + 1) + ' / ' + pv.n + '쪽'; }
+  q('[data-p]').disabled = !pv.i; q('[data-n]').disabled = pv.i >= pv.n - 1; q('[data-p]').hidden = q('[data-n]').hidden = pv.n < 2; q('[data-go]').disabled = false;
+  pvFit();
+}
+function pvFit(){
+  const ov = $id('preview'); if (!ov) return; const box = ov.querySelector('.pvbox'), p = ov.querySelector('.pvpaper'), W = 210 * PVMM, H = 297 * PVMM;
+  const fit = Math.max(.2, Math.min((box.clientWidth - 24) / W, (box.clientHeight - 24) / H)), s = pv.big ? Math.max(1, fit * 1.6) : fit;
+  p.style.width = W * s + 'px'; p.style.height = H * s + 'px'; const f = p.querySelector('iframe'); if (f) f.style.transform = 'scale(' + s + ')';
+}
+function pvAt(i){ if (!pv || i < 0 || i >= pv.n || i === pv.i) return; pv.i = i; pvDraw(); $id('preview').querySelector('.pvbox').scrollTo(0, 0); }
+function pvGo(d){ pvAt(pv.i + d); }
+function pvBig(){ pv.big = !pv.big; const ov = $id('preview'), b = ov.querySelector('[data-b]'); b.textContent = pv.big ? '작게' : '크게'; b.setAttribute('aria-pressed', pv.big); ov.querySelector('.pvbox').classList.toggle('big', pv.big); pvFit(); ov.querySelector('.pvbox').scrollTo(0, 0); }
+function pvAll(on){ pv.all = on; $id('preview').querySelectorAll('.seg button').forEach((b, i) => { b.className = !!i === on ? 'on' : ''; b.setAttribute('aria-pressed', !!i === on); }); }
+function pvKey(e){
+  const ov = $id('preview'); if (!ov) return; const pick = e.target.tagName === 'SELECT';
+  if (e.key === 'Escape') { e.preventDefault(); closePreview(); }
+  else if (!pick && (e.key === 'ArrowRight' || e.key === 'PageDown')) { e.preventDefault(); pvGo(1); }
+  else if (!pick && (e.key === 'ArrowLeft' || e.key === 'PageUp')) { e.preventDefault(); pvGo(-1); }
+  else if (e.key === 'Tab') { const L = [...ov.querySelectorAll('button,select,a')].filter(x => !x.disabled && !x.hidden), i = L.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === L.length - 1 || i < 0) { e.preventDefault(); L[e.shiftKey ? L.length - 1 : 0].focus(); } }
+  e.stopPropagation();
+}
+/* 인쇄 창을 닫은 뒤에도 Esc와 화살표가 듣도록 눌렀던 단추로 돌아온다 */
+function pvBack(){ const b = document.querySelector('#preview [data-go]'); if (b) b.focus({ preventScroll: true }); }
+function printPreview(){
+  if (!pv) return; if (IN_KAKAO) toast('카카오톡 안에서는 인쇄 창이 안 열릴 수 있어요. 크롬이나 사파리로 열어 주세요');
+  if (!pv.pics) { const w = $id('pvframe').contentWindow; w.focus(); w.print(); pvBack(); return; }
+  const ov = $id('preview'), go = ov.querySelector('[data-go]'), t = go.querySelector('span'), old = ov.querySelector('.pvout'), f = document.createElement('iframe'); if (old) old.remove();
+  go.disabled = true; t.textContent = '준비 중'; f.className = 'pvout'; f.title = '인쇄할 활동지';
+  f.onload = () => { go.disabled = false; t.textContent = '인쇄하기'; if ([...f.contentDocument.images].some(x => !x.naturalWidth)) { toast('인터넷이 되는 곳에서 인쇄할 수 있어요'); return; } f.contentWindow.focus(); f.contentWindow.print(); pvBack(); };
+  f.srcdoc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>숲방탈출 활동지</title><style>@page{size:A4;margin:0}html,body{margin:0}img{display:block;width:210mm;height:296mm;object-fit:contain;break-after:page}img:last-child{break-after:auto}</style></head><body>' + (pv.all ? pv.pics.map((x, i) => i) : [pv.i]).map(i => '<img src="' + new URL(handPic(i), location.href).href + '" alt="">').join('') + '</body></html>';
+  ov.appendChild(f);
+}
+function closePreview(){
+  const ov = document.getElementById('preview'); if (!ov) return; ov.remove(); document.removeEventListener('keydown', pvKey, true); window.removeEventListener('resize', pvFit);
+  const b = pv && pv.back; pv = null; if (b && b.isConnected) b.focus({ preventScroll: true });
+}
 function saveHtmlFile(){ saveBlob(new Blob([window.__print.html], { type: 'text/html;charset=utf-8' }), window.__print.name); }
 /* 장소 사진: 안전한 그림 주소만 씁니다 */
 function photoSrc(p){ return (p && p.photo && /^data:image\/(jpeg|png);base64,/.test(p.photo)) ? p.photo : ''; }
@@ -2499,7 +2565,7 @@ function printSheets(){
         (p.human.art ? '<h2>' + kindIcon(p.human.kind) + ' ' + esc(p.human.art) + '</h2><div class="box" style="min-height:180px"></div>' : '') : '') +
       '<h2>④ 느낀 점 한 줄</h2><div class="line"></div></div>';
   }).join('');
-  openPrint(sheetHtml(g.title + ' 활동지', '<h1>' + esc(g.title) + ' · 활동지</h1><p>이름: ____________ 날짜: ________</p>' + storyBlock(g) + body));
+  openPrint(sheetHtml(g.title + ' 활동지', '<h1>' + esc(g.title) + ' · 활동지</h1><p>이름: ____________ 날짜: ________</p>' + (storyBlock(g) ? '<div class="page">' + storyBlock(g) + '</div>' : '') + body));
 }
 function printBlank(){
   const body = '<h1>야외 방탈출 활동지</h1><p>이름: ____________ 날짜: ________ 방탈출 이름: ____________</p>' +
@@ -2515,7 +2581,7 @@ function printTripMap(){
   const map = '<div class="mapbox">' + (g.map.img ? '<img src="' + (/^maps\//.test(g.map.img) ? new URL(g.map.img, location.href).href : g.map.img) + '" alt="지도">' : '') +
     (g.map.draw ? '<img src="' + g.map.draw + '" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%">' : '') +
     routeSvg(g.order.map(id => g.places[id])) + pins + '</div>';
-  const legend = g.order.map((id, i) => { const p = g.places[id]; return '<div class="card" style="margin:8px 0"><b>' + (i + 1) + '. ' + esc(p.name) + '</b>' + (photoSrc(p) ? '<img src="' + photoSrc(p) + '" style="max-width:100%;max-height:200px;border-radius:8px;display:block;margin:6px 0">' : '') + '<p>' + esc(p.text) + '</p><div class="line"></div></div>'; }).join('');
+  const legend = g.order.map((id, i) => { const p = g.places[id]; return '<div class="card" style="margin:8px 8px 8px 0"><b>' + (i + 1) + '. ' + esc(p.name) + '</b>' + (photoSrc(p) ? '<img src="' + photoSrc(p) + '" style="max-width:100%;max-height:200px;border-radius:8px;display:block;margin:6px 0">' : '') + '<p>' + esc(p.text) + '</p><div class="line"></div></div>'; }).join('');
   openPrint(sheetHtml(g.title + ' 탐방 지도', '<h1>' + esc(g.title) + ' · 탐방 지도</h1><p>선을 따라 번호 순서대로 다녀온 곳을 기록해 보세요.</p>' + map + '<h2>장소별 기록</h2>' + legend));
 }
 function printCard(){
