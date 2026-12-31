@@ -50,7 +50,11 @@ header{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:.5rem
 header h1{font-size:1.15rem;margin:0;font-weight:800;white-space:nowrap}
 header #hbtn{display:flex;align-items:center;gap:.5rem;flex:1;min-width:0}
 #hback{display:none}body:not([data-v=home]) #hback{display:inline-flex}
-#hbig{margin-left:auto;font-weight:800}
+#hhelp{margin-left:auto;width:auto;padding:0 .7rem;font-size:.98rem;white-space:nowrap}#hbig{font-weight:800}body:has(#help){overflow:hidden}
+@media (max-width:430px){body.big #hhelp{width:44px;padding:0;font-size:1.15rem}body.big #hhelp span{display:none}body.big[data-v=edit] header{gap:.2rem 0;padding-inline:.4rem}body.big[data-v=edit] header .go{padding-inline:.6rem}body.big #gname{padding-inline:.3rem}}
+@media (min-width:760px) and (max-width:1000px){body[data-v=edit] #hhelp{width:44px;padding:0;font-size:1.15rem}body[data-v=edit] #hhelp span{display:none}}@media (min-width:760px){body[data-v=edit] header .seg{flex:none}#gname{flex:0 1 20rem}}
+@media (max-width:379px){body[data-v=page] #hhelp{width:44px;padding:0;font-size:1.15rem}body[data-v=page] #hhelp span{display:none}}
+body[data-v=edit] #hhelp{margin-left:0}
 body[data-v=edit] header h1,body[data-v=edit] #hbig{display:none}
 #gname{margin:0;font-weight:800;font-size:1.1rem;border-color:transparent;max-width:20rem;min-width:0;letter-spacing:-.02em}#gname:hover{border-color:var(--line)}
 .seg{display:flex;background:var(--moss);border-radius:12px;padding:4px;gap:2px;overflow-x:auto;scrollbar-width:none}
@@ -209,6 +213,13 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
 #padcv{width:100%;max-width:min(720px,calc((100vh - 300px)*4/3));aspect-ratio:4/3;background:#fffdf6;border-radius:14px;touch-action:none}#padask{font-size:1.1rem;text-align:center;max-width:640px}#padbar{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;max-width:640px}#padbar .sw{width:44px;padding:0;border:3px solid #ffffff44;border-radius:50%}#padbar .sw.on{border-color:var(--sun)}
 #mkcv,#mkout{width:100%;max-width:760px;border-radius:14px}#mkmsg{font-size:1.1rem}
 #waiting{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;background:var(--ink);color:#fff;border-radius:18px;padding:1.4rem 1.7rem;font-size:1.15rem;font-weight:700;text-align:center;max-width:88vw}
+#help{position:fixed;inset:0;z-index:40;background:rgba(18,36,31,.72);overflow:auto;overscroll-behavior:contain;display:flex}
+.hpw{background:var(--card);width:min(860px,100%);min-height:100%;height:max-content;margin:auto;padding:0 1rem max(1.2rem,env(safe-area-inset-bottom))}
+.hpt{position:sticky;top:0;z-index:1;background:var(--card);border-radius:inherit;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:max(.6rem,env(safe-area-inset-top)) 0 .5rem}.hpt h2{margin:0;font-size:1.3rem}.hpt button{flex:none}
+.hpw video{display:block;width:calc(100% + 2rem);margin:0 -1rem;aspect-ratio:16/9;background:#e2ebe4}.hpm{margin:.5rem 0 0;font-size:.95rem;color:var(--ink2)}.hpm:empty{display:none}
+.hpw ol{list-style:none;margin:.7rem 0;padding:0;display:grid;gap:.2rem .8rem}.hpw li button{display:grid;grid-template-columns:2rem minmax(0,1fr);justify-items:start;gap:.6rem;width:100%;height:100%;align-items:start;text-align:left;background:transparent;font-weight:400;font-size:.95rem;color:var(--ink2);padding:.5rem}
+.hpw li i{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--moss);color:var(--ink);font-weight:700;font-size:1rem;line-height:1;font-style:normal}.hpw li b{display:block;color:var(--ink);font-size:1.02rem}.hpw li.on button{background:var(--moss)}.hpw li.on i{background:var(--pine);color:#fff}
+@media (min-width:760px){.hpw{min-height:0;border-radius:20px;margin:auto;padding:0 1.2rem 1.2rem}#help{padding:1rem}.hpw video{width:100%;margin:0;border-radius:12px}.hpw ol{grid-template-columns:1fr 1fr}}
 #art{position:fixed;inset:0;z-index:30;background:rgba(18,36,31,.7);display:none;align-items:center;justify-content:center;padding:12px}
 
 @media (min-width:760px){#tabbody:has(#insp.open) .tools,#tabbody:has(#insp.open) .tip{left:calc(50% - 192px)}#tabbody:has(#insp.open) .tip{max-width:calc(100% - 420px)}}
@@ -216,6 +227,7 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
 @media (max-width:759px){
   .wrap{padding:1rem 1rem 4rem}
   body[data-v=edit] header{flex-wrap:wrap;gap:.2rem .3rem;padding-bottom:.4rem}body[data-v=edit] #hbtn{display:contents}#gname{flex:1;width:auto}header .seg{order:9;width:100%;margin:0}header .seg button{flex:1;padding-inline:.3rem}
+  body[data-v=edit] #hhelp{width:44px;padding:0;font-size:1.15rem}body[data-v=edit] #hhelp span{display:none}
   #editor.full{inset:112px 0 0}
   .tile.new{min-height:0}.tile.new>button{display:grid;grid-template-columns:auto 1fr;justify-items:start;gap:0 .8rem;padding:1rem 1.1rem;text-align:left}.tile.new>button .i{grid-row:span 2}
   .tiles{grid-template-columns:1fr}.hello{padding-top:.6rem}.joinrow{width:100%}.joinrow input{width:auto;flex:1;min-width:0}
@@ -232,13 +244,14 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
   <button class="icon" id="hback" aria-label="처음으로" onclick="renderHome()"><svg class="i" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <h1 id="ttl">숲 야외 방탈출</h1>
   <div id="hbtn"></div>
+  <button class="icon" id="hhelp" onclick="openHelp()" aria-label="도움 영상 보기"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span>도움 영상</span></button>
   <button class="icon" id="hbig" onclick="toggleBig()" aria-label="글자 크게 보기">가</button>
 </header>
 
 <div class="wrap" id="home"></div>
 
 <div class="wrap" id="editor" style="display:none"></div>
-<svg style="display:none" aria-hidden="true"><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v10l-6 6H5zM13 20v-6h6"/></symbol><symbol id="i-tidy" viewBox="0 0 24 24"><path d="M4 5h6v5H4zM14 5h6v5h-6zM4 14h6v5H4zM14 14h6v5h-6z"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 5l4 15 4-1-4-15z"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-4"/></symbol><symbol id="i-cut" viewBox="0 0 24 24"><path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M12 3v3M12 18v3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 12h4M16 12h4"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></symbol><symbol id="i-board" viewBox="0 0 24 24"><path d="M3 4h7v6H3zM14 14h7v6h-7zM10 7h4a3 3 0 0 1 3 3v4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12zM12 6.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 9.5a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M16 8h.01"/></symbol><symbol id="i-brush" viewBox="0 0 24 24"><path d="M20 4C14 6 10 10 8 14l2 2c4-2 8-6 10-12zM8 14c-3 0-4 2-4 6 4 0 6-1 6-4"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 18H4V9h16v9h-3M7 14h10v7H7z"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M5.8 14h6.4M19 5v14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 4v4M4 10v4M4 16v4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C4 10 10 4 20 4c0 10-6 16-15 15zM5 19l9-9"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15.5 15.5 21 21"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19zM12 10v4M12 17h.01"/></symbol><symbol id="i-fork" viewBox="0 0 24 24"><path d="M12 21v-6c0-4-6-4-6-10M12 15c0-4 6-4 6-10M3 8l3-4 3 4M15 8l3-4 3 4"/></symbol><symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6-6M8 11l-2 2a4 4 0 0 0 6 6l2-2M16 13l2-2a4 4 0 0 0-6-6l-2 2"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12h.01"/></symbol><symbol id="i-think" viewBox="0 0 24 24"><path d="M5 5h14v10h-7l-4 4v-4H5z"/></symbol><symbol id="i-script" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></symbol></svg>
+<svg style="display:none" aria-hidden="true"><symbol id="i-help" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v10l-6 6H5zM13 20v-6h6"/></symbol><symbol id="i-tidy" viewBox="0 0 24 24"><path d="M4 5h6v5H4zM14 5h6v5h-6zM4 14h6v5H4zM14 14h6v5h-6z"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 5l4 15 4-1-4-15z"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-4"/></symbol><symbol id="i-cut" viewBox="0 0 24 24"><path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M12 3v3M12 18v3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 12h4M16 12h4"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></symbol><symbol id="i-board" viewBox="0 0 24 24"><path d="M3 4h7v6H3zM14 14h7v6h-7zM10 7h4a3 3 0 0 1 3 3v4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12zM12 6.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 9.5a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M16 8h.01"/></symbol><symbol id="i-brush" viewBox="0 0 24 24"><path d="M20 4C14 6 10 10 8 14l2 2c4-2 8-6 10-12zM8 14c-3 0-4 2-4 6 4 0 6-1 6-4"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 18H4V9h16v9h-3M7 14h10v7H7z"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M5.8 14h6.4M19 5v14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 4v4M4 10v4M4 16v4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C4 10 10 4 20 4c0 10-6 16-15 15zM5 19l9-9"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15.5 15.5 21 21"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19zM12 10v4M12 17h.01"/></symbol><symbol id="i-fork" viewBox="0 0 24 24"><path d="M12 21v-6c0-4-6-4-6-10M12 15c0-4 6-4 6-10M3 8l3-4 3 4M15 8l3-4 3 4"/></symbol><symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6-6M8 11l-2 2a4 4 0 0 0 6 6l2-2M16 13l2-2a4 4 0 0 0-6-6l-2 2"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12h.01"/></symbol><symbol id="i-think" viewBox="0 0 24 24"><path d="M5 5h14v10h-7l-4 4v-4H5z"/></symbol><symbol id="i-script" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></symbol></svg>
 
 <div id="play"><div class="inner" id="playbox"></div></div>
 
@@ -1111,6 +1124,65 @@ function importFile(input){
   input.value = '';
 }
 
+/* ===================== 도움 영상 =====================
+   지금 화면에 맞는 영상을 앱 위에 겹쳐 연다. 하던 일은 그대로 남는다 */
+const HELP_PAGE = { '새로 만들기': 'plot', '이야기로 만들기': 'plot', '탐방일지': 'note', '작품 만들기': 'share', '우리 반': 'share', '선생님 화면': 'teacher' };
+const HELP_TAB = { '장소': 'canvas', '지도': 'print', '활동지': 'print', '배포': 'teacher' };
+let helpList = null, helpOff = null;
+function helpBtn(){ return '<button class="icon" aria-label="도움 영상 보기" onclick="openHelp()">' + ic('help') + '</button>'; }
+function helpKey(){
+  if ($id('play').style.display === 'block') {
+    if (sh) return 'share';
+    if (!pl || pl.phase === 'who') return pl && G().from ? 'join' : 'play';
+    const p = pl.at && !(pl.cardIdx >= 0 && pl.cardIdx < pl.cards.length) && G().places[pl.at];
+    return p && curStep(p) === 'j' ? 'note' : 'play';
+  }
+  const v = document.body.dataset.v;
+  return v === 'edit' ? HELP_TAB[editTab] : v === 'page' ? HELP_PAGE[$id('ttl').textContent] || '' : '';
+}
+function closeHelp(){ if (helpOff) helpOff(); }
+async function openHelp(k){
+  k = k || helpKey();
+  if (!k) { if (navigator.onLine === false) alert('도움 영상은 인터넷이 되는 곳에서 볼 수 있어요.'); else location.href = 'help/'; return; }
+  closeHelp(); if ('speechSynthesis' in window) speechSynthesis.cancel(); if (sh && sh.auto) { showStop(); drawShow(); }
+  const back = document.activeElement, box = document.createElement('div'); let blob = '', turn = 0, d = null;
+  box.id = 'help'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '도움 영상');
+  box.innerHTML = '<div class="hpw"><div class="hpt"><h2>도움 영상</h2><button data-off>' + ic('x') + '닫기</button></div>' +
+    '<video controls playsinline preload="metadata" poster="help/img/' + k + '.jpg" src="help/v/' + k + '.mp4"></video><p class="hpm" role="status"></p><ol></ol>' +
+    '<a class="btn" href="help/#' + k + '" target="_blank" rel="noopener">도움 영상 모두 보기</a></div>';
+  document.body.appendChild(box);
+  const v = box.querySelector('video'), say = t => { box.querySelector('.hpm').textContent = t; }, here = () => box.isConnected, ready = () => new Promise(r => v.readyState ? r() : v.addEventListener('loadedmetadata', r, { once: true }));
+  const keys = e => {
+    if (e.key === 'Escape') { e.preventDefault(); closeHelp(); }
+    else if (e.key === 'Tab') { const L = [...box.querySelectorAll('button,video,a')], i = L.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === L.length - 1 || i < 0) { e.preventDefault(); L[e.shiftKey ? L.length - 1 : 0].focus(); } }
+    e.stopPropagation();
+  };
+  document.addEventListener('keydown', keys, true);
+  helpOff = () => { helpOff = null; document.removeEventListener('keydown', keys, true); v.pause(); v.removeAttribute('src'); v.load(); box.remove(); if (blob) URL.revokeObjectURL(blob); if (back && back.isConnected) back.focus({ preventScroll: true }); };
+  const whole = async t => { // 원하는 장면으로 바로 못 가면 영상을 통째로 받는다
+    say('영상을 받고 있어요. 잠시만 기다려 주세요.');
+    const r = await fetch('help/v/' + k + '.mp4'); if (!r.ok) throw new Error('no'); const b = await r.blob(); if (!here()) return;
+    blob = URL.createObjectURL(b); v.src = blob; await ready(); v.currentTime = t; say(''); v.play().catch(() => {});
+  };
+  const noNet = () => { if (here() && !blob) say('영상을 불러오지 못했어요. 인터넷이 되는 곳에서 다시 열어 주세요.'); };
+  v.addEventListener('error', noNet);
+  v.addEventListener('timeupdate', () => { if (!d) return; let n = -1; d.steps.forEach((s, i) => { if (v.currentTime >= s[0] - 0.05) n = i; }); box.querySelectorAll('li').forEach((e, i) => e.classList.toggle('on', i === n)); });
+  box.addEventListener('click', async e => {
+    if (e.target === box || e.target.closest('[data-off]')) { closeHelp(); return; }
+    const b = e.target.closest('[data-i]'); if (!b || !d) return;
+    const t = d.steps[+b.dataset.i][0] + 0.3, my = ++turn; box.scrollTo({ top: 0 });
+    v.play().catch(() => {}); await ready(); if (my !== turn || !here()) return; v.currentTime = t;
+    setTimeout(() => { if (my === turn && here() && !blob && v.currentTime < t - 1) whole(t).catch(noNet); }, 900);
+  });
+  box.querySelector('[data-off]').focus({ preventScroll: true }); v.play().catch(() => {});
+  try {
+    helpList = helpList || await fetch('help/data.json').then(r => { if (!r.ok) throw new Error('no'); return r.json(); });
+    d = here() && helpList.find(x => x.k === k); if (!d) return;
+    box.querySelector('h2').textContent = d.n;
+    box.querySelector('ol').innerHTML = d.steps.map((s, i) => '<li><button data-i="' + i + '"><i>' + (i + 1) + '</i><span><b>' + esc(s[1]) + '</b>' + esc(s[2]) + '</span></button></li>').join('');
+  } catch (e) { helpList = null; }
+}
+
 /* ===================== 편집 (쉬운 순서: 장소 → 지도 → 활동지) ===================== */
 let editTab = '장소';
 let drawMode = 'pin', penColor = '#b5473a', penSize = 8, mapCanvas = null, drawing = false, lastPt = null;
@@ -1457,7 +1529,7 @@ function pickCard(id){
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.etool')) document.activeElement.blur();
   drawBoard(); renderInsp(); if (id) showCard(id);
 }
-function selectPlace(id){ pickCard(id); }
+function selectPlace(id){ if (editTab === '지도') { sel = id; drawMode = 'pin'; renderMapTab(); } else pickCard(id); }
 function pickWire(key){ bsel = { t: 'edge', key }; drawBoard(); renderInsp(); const i = document.querySelector('.etool input'); if (i && matchMedia('(pointer:fine)').matches) i.focus(); }
 function link(from, to){
   const g = G(); mark();
@@ -2153,7 +2225,7 @@ function gameJournals(g){
 }
 function whoHtml(g){
   const old = gameJournals(g).filter(j => j.nick);
-  return '<div class="ptop"><button class="icon" aria-label="나가기" onclick="closePlay()">' + ic('x') + '</button></div><div class="who"><div class="cover">' + coverSvg(g) + '</div><h2>' + esc(g.title) + '</h2>' +
+  return '<div class="ptop"><button class="icon" aria-label="나가기" onclick="closePlay()">' + ic('x') + '</button><span class="trail"></span>' + helpBtn() + '</div><div class="who"><div class="cover">' + coverSvg(g) + '</div><h2>' + esc(g.title) + '</h2>' +
     (g.story && g.story.question ? '<p style="margin:.2rem 0 0;font-size:1.2rem">' + esc(g.story.question) + '</p>' : '') + (g.by ? '<p class="help">' + esc(g.by) + '의 방탈출</p>' : '') +
     (old.length ? '<label>이어서 하기</label><div class="finds">' + old.slice(0, 40).map(j => '<button onclick="startAs(\'' + j.id + '\')">' + esc(j.nick) + (j.prog && !j.prog.done ? ' · ' + Object.keys(j.prog.visited || {}).length + '/' + g.order.length : '') + '</button>').join('') + '</div>' : '') +
     '<label>탐험가 별명<input id="nick" maxlength="12" placeholder="예: 다람쥐 (본명은 쓰지 않아요)" onkeydown="if(event.key===\'Enter\')startAs()"></label>' +
@@ -2193,7 +2265,7 @@ function storyCards(g, when){
 }
 function cardHtml(){
   const c = pl.cards[pl.cardIdx], last = pl.cardIdx === pl.cards.length - 1;
-  return '<div class="ptop"><button class="icon" aria-label="나가기" onclick="leavePlay()">' + ic('x') + '</button><span class="trail"></span><button class="icon" aria-label="읽어 주기" onclick="speakCard()">' + ic('speaker') + '</button></div>' +
+  return '<div class="ptop"><button class="icon" aria-label="나가기" onclick="leavePlay()">' + ic('x') + '</button><span class="trail"></span>' + helpBtn() + '<button class="icon" aria-label="읽어 주기" onclick="speakCard()">' + ic('speaker') + '</button></div>' +
     '<div class="cardview"><div class="cpic">' + c[0] + '</div><div class="cnum">' + esc(c[1]) + '</div><div class="ctext">' + esc(c[2]) + '</div>' +
     '<button class="big-btn gold" onclick="cardNext()">' + (last ? (pl.at ? '숲으로 들어가기' : '마치기') : '다음') + '</button></div>';
 }
@@ -2237,7 +2309,7 @@ function renderPlay(){
   jTouchPlace(p); saveProg();
   const st = curStep(p), open = canLeave(p.id), img = photoSrc(p);
   const tab = (k, t) => '<button class="' + (st === k ? 'on' : '') + '" aria-pressed="' + (st === k) + '"' + (k !== 'm' && !open ? ' disabled' : '') + ' onclick="setStep(\'' + k + '\')">' + t + '</button>';
-  let html = '<div class="ptop"><button class="icon" aria-label="나가기" onclick="leavePlay()">' + ic('x') + '</button>' + trailHtml(g) + '<button class="icon" aria-label="읽어 주기" onclick="speakPlace()">' + ic('speaker') + '</button></div>' +
+  let html = '<div class="ptop"><button class="icon" aria-label="나가기" onclick="leavePlay()">' + ic('x') + '</button>' + trailHtml(g) + helpBtn() + '<button class="icon" aria-label="읽어 주기" onclick="speakPlace()">' + ic('speaker') + '</button></div>' +
     '<div class="phead t' + hashOf(p.icon + p.name) % 5 + (img ? ' ph' : '') + '">' + (img ? '<img src="' + img + '" alt="">' : '<span class="bigicon">' + esc(p.icon || '📍') + '</span>') + '<h2>' + esc(p.name) + '</h2></div>' +
     '<div class="seg">' + tab('m', hasPuzzle(p) ? '미션' : '도착') + (hasStory(p) ? tab('s', '숲 이야기') : '') + tab('j', '일지') + '</div>';
   if (st === 'm') html += missionHtml(g, p);
@@ -2272,10 +2344,10 @@ function nextHtml(g, p){
   return (pl.msg ? '<div class="hint" role="status">' + esc(pl.msg) + '</div>' : '') +
     (fork.length ? '<h3 style="margin:1.4rem 0 .3rem;font-size:1.3rem">어느 길로 갈까요?</h3>' + fork.map(b => '<button class="big-btn gold" onclick="goTo(\'' + b.to + '\')">' + esc(b.t || g.places[b.to].name) + '</button>').join('')
       : n ? '<button class="big-btn gold" style="margin-top:1rem" onclick="goTo(\'' + n.id + '\')">다음은 ' + esc(n.name) + '</button>' : '<button class="big-btn gold" style="margin-top:1rem" onclick="finish()">탐방 마치기</button>') +
-    (n || fork.length ? '<details class="more"><summary>장소에 붙은 카드로 가기</summary><div class="row" style="flex-wrap:nowrap"><button onclick="openCam()">' + ic('camera') + '찍기</button><input id="jumpcode" style="margin:0" maxlength="4" placeholder="코드 4자리" onkeydown="if(event.key===\'Enter\')jumpTo()"><button onclick="jumpTo()">가기</button></div></details>' : '');
+    (n || fork.length ? '<details class="more"><summary>장소에 붙은 카드로 가기</summary><div class="row" style="flex-wrap:nowrap"><button style="flex:none" onclick="openCam()">' + ic('camera') + '찍기</button><input id="jumpcode" style="margin:0;min-width:0" maxlength="4" placeholder="코드 4자리" onkeydown="if(event.key===\'Enter\')jumpTo()"><button style="flex:none" onclick="jumpTo()">가기</button></div></details>' : '');
 }
 function endHtml(g){
-  return '<div class="ptop"><button class="icon" aria-label="나가기" onclick="leavePlay()">' + ic('x') + '</button></div><div class="cover" style="border-radius:20px">' + coverSvg(g) + '</div>' +
+  return '<div class="ptop"><button class="icon" aria-label="나가기" onclick="leavePlay()">' + ic('x') + '</button><span class="trail"></span>' + helpBtn() + '</div><div class="cover" style="border-radius:20px">' + coverSvg(g) + '</div>' +
     '<div class="win"><h2>다 왔어요!</h2>' + (g.end ? '<p style="margin:.3rem 0 0">' + esc(g.end) + '</p>' : '') + '<p class="muted">모은 것 ' + inv.length + '개, 도감 ' + dogamCount(g) + '/' + dogamTotal(g) + '</p></div>' +
     '<div class="paper"><h2 style="margin:0;font-size:1.35rem">마지막으로 적어요</h2>' + finalFields() + '</div>' + sendBox() +
     '<button class="big-btn gold" style="margin-top:1rem" onclick="openWork()">내 일지로 작품 만들기</button>' +
@@ -2694,7 +2766,7 @@ function drawShow(){
   if (!i) { const c = w.scenes.find(x => x.img); body = '<div class="shpic">' + (c ? '<img src="' + c.img + '" alt="">' : pathCover(w.title, n)) + '</div><h2 class="shtitle">' + esc(w.title) + '</h2><p class="muted">' + [w.by, w.from].filter(Boolean).map(esc).join(' · ') + '</p>'; }
   else if (!end) body = '<div class="shpic' + (s.img ? '' : ' none') + '">' + (s.img ? '<img src="' + s.img + '" alt="' + esc(s.title) + '">' : '<span>' + esc(s.icon) + '</span>') + '</div><h2 class="shhead">' + esc(s.title) + '</h2>' + (s.say ? '<p class="shsay">' + esc(s.say) + '</p>' : '');
   else body = endShow();
-  $id('playbox').innerHTML = '<div class="show"><div class="ptop"><button class="icon" aria-label="나가기" onclick="closeShow()">' + ic('x') + '</button><span class="trail" role="img" aria-label="' + (n + 2) + '장 가운데 ' + (i + 1) + '번째">' + (n > 12 ? (i + 1) + ' / ' + (n + 2) : Array.from({ length: n + 2 }, (_, k) => '<i class="' + (k === i ? 'on' : k < i ? 'v' : '') + '"></i>').join('')) + '</span><button class="icon" aria-label="읽어 주기" onclick="speakShow()">' + ic('speaker') + '</button></div>' +
+  $id('playbox').innerHTML = '<div class="show"><div class="ptop"><button class="icon" aria-label="나가기" onclick="closeShow()">' + ic('x') + '</button><span class="trail" role="img" aria-label="' + (n + 2) + '장 가운데 ' + (i + 1) + '번째">' + (n > 12 ? (i + 1) + ' / ' + (n + 2) : Array.from({ length: n + 2 }, (_, k) => '<i class="' + (k === i ? 'on' : k < i ? 'v' : '') + '"></i>').join('')) + '</span>' + helpBtn() + '<button class="icon" aria-label="읽어 주기" onclick="speakShow()">' + ic('speaker') + '</button></div>' +
     '<div class="shbody" aria-live="polite">' + body + '</div>' +
     '<div class="shbar"><button class="ghost" aria-label="이전" onclick="showGo(-1)"' + (i ? '' : ' disabled') + '>이전</button>' + (end ? '<button class="ghost" onclick="sh.i=0;drawShow();playTop()">처음부터</button><button class="ghost" onclick="closeShow()">닫기</button>'
       : '<button class="ghost" aria-pressed="' + sh.auto + '" onclick="showAuto()">' + (sh.auto ? '멈추기' : ic('play') + '저절로') + '</button><button class="go" onclick="showGo(1)">' + (i ? '다음' : '보기') + '</button>') + '</div></div>';
