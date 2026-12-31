@@ -1,11 +1,15 @@
 // 숲 야외 방탈출: 게임을 코드로 배포하고, 참가 현황과 탐방일지를 내 구글 드라이브에 모으기
-// 폴더: 활동 / 숲 야외 방탈출 / 게임, 일지
-// 시트: 숲 야외 방탈출 기록 (반 코드, 게임, 참가 기록)
+// 폴더: 활동 / 숲 야외 방탈출 / 게임, 일지, 작품
+// 시트: 숲 야외 방탈출 기록 (반 코드, 게임, 참가 기록, 그리고 처음 작품이 올라올 때 생기는 작품, 친구의 답)
 // 쓰는 법은 연결방법.md 를 보세요. 처음 한 번만 setup 을 실행합니다.
 
 const TOP = '활동', APP = '숲 야외 방탈출', BOOK = '숲 야외 방탈출 기록';
-const ROOMS = '반 코드', GAMES = '게임', PLAYS = '참가 기록';
-const MB = 1024 * 1024, MAX_GAME = 8 * MB, MAX_JOURNAL = 12 * MB, MAX_GAMES = 500, MAX_PLAYS = 20000;
+const ROOMS = '반 코드', GAMES = '게임', PLAYS = '참가 기록', WORKS = '작품', ANSWERS = '친구의 답';
+const MB = 1024 * 1024, MAX_GAME = 8 * MB, MAX_JOURNAL = 12 * MB, MAX_GAMES = 500, MAX_PLAYS = 20000, MAX_WORK = 10 * MB, MAX_WORKS = 1000, MAX_ANSWERS = 10000;
+const HEADS = {
+  '작품': [['작품 번호', '제목', '별명', '반 코드', '장면 수', '올린 때', '보이기 (예/아니요)', '파일 번호', '고치는 열쇠', '마음에 남아요', '나도 그랬어요', '더 듣고 싶어요', '작품이 던지는 질문', '작은 그림'], '#ecdce8'],
+  '친구의 답': [['답 번호', '작품 번호', '작품 제목', '별명', '답', '적은 때', '보이기 (예/아니요)'], '#f3ebc6']
+};
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 // 처음 한 번 실행: 폴더와 시트를 만든다. 다시 실행해도 있던 것은 그대로 둔다
@@ -32,7 +36,7 @@ function newKey() { const k = pick(10); PropertiesService.getScriptProperties().
 function doGet() { return reply({ ok: true, app: 'forest' }); }
 function doPost(e) {
   try {
-    const d = JSON.parse(e.postData.contents), f = { get: getGame, put: putGame, list: listGames, play: putPlay, journal: putJournal, board: board, read: readJournal, hide: hideGame }[d.do];
+    const d = JSON.parse(e.postData.contents), f = { get: getGame, put: putGame, list: listGames, play: putPlay, journal: putJournal, board: board, read: readJournal, hide: hideGame, hang: hangWork, work: getWork, down: downWork, stamp: stamp, answer: putAnswer, showwork: showWork, showanswer: showAnswer }[d.do];
     return reply(f ? f(d) : { ok: false, why: 'bad' });
   } catch (err) {
     console.error(err);
@@ -55,7 +59,7 @@ function putGame(d) {
   if (text.length > MAX_GAME) return no('big');
   if (over('p' + r.code, 60)) return no('many');
   return locked(function () {
-    const s = sheet(GAMES), v = s.getDataRange().getDisplayValues(), title = tidy(info.title, 60) || '제목 없음', by = tidy(info.by, 20);
+    const s = sheet(GAMES), v = s.getDataRange().getDisplayValues(), title = line(info.title, 60) || '제목 없음', by = tidy(info.by, 20);
     // 전에 올린 게임이면 같은 코드로 새 내용을 덮어쓴다 (고치는 열쇠가 맞을 때만)
     if (d.code && d.key) for (let i = 1; i < v.length; i++) if (v[i][0] === String(d.code) && v[i][8] === String(d.key)) {
       DriveApp.getFileById(v[i][7]).setContent(text);
@@ -64,7 +68,7 @@ function putGame(d) {
     }
     if (v.length > MAX_GAMES) return no('full');
     let code; do code = pick(6); while (v.some(function (x) { return x[0] === code; }));
-    const key = pick(12), file = child(appFolder(), '게임').createFile(Utilities.newBlob(text, 'application/json', code + ' ' + title + '.json'));
+    const key = pick(12), file = child(appFolder(), '게임').createFile(Utilities.newBlob(text, 'application/json', code + ' ' + tidy(title, 60) + '.json'));
     s.appendRow([code, title, by, r.code, info.order.length, now(), '예', file.getId(), key]);
     return { ok: true, code: code, key: key };
   });
@@ -73,7 +77,8 @@ function listGames(d) {
   const r = room(d.room);
   if (r.stop) return no(r.stop);
   const v = sheet(GAMES).getDataRange().getDisplayValues().slice(1);
-  return { ok: true, name: r.name, games: v.filter(function (x) { return x[3] === r.code && x[6] !== '아니요'; }).map(function (x) { return { code: x[0], title: x[1], by: x[2], n: Number(x[4]) || 0 }; }).reverse().slice(0, 100) };
+  return { ok: true, name: r.name, games: v.filter(function (x) { return x[3] === r.code && x[6] !== '아니요'; }).map(function (x) { return { code: x[0], title: x[1], by: x[2], n: Number(x[4]) || 0 }; }).reverse().slice(0, 100),
+    works: works(function (x) { return x[3] === r.code && x[6] === '예'; }, 60, 60).map(brief) };
 }
 function hideGame(d) {
   if (!teacher(d.key)) return no('key');
@@ -119,12 +124,101 @@ function putJournal(d) {
     const at = playRow(g, pid, d);
     if (!at) return no('full');
     // 학생이 쓴 글은 '선생님께 보내기'를 눌렀을 때만 여기에 적힌다
-    sheet(PLAYS).getRange(at, 12, 1, 3).setValues([[tidy(d.journal.answer, 500), tidy(d.journal.insight, 500), tidy(d.journal.toMaker, 500)]]);
+    sheet(PLAYS).getRange(at, 12, 1, 3).setValues([[line(d.journal.answer, 500), line(d.journal.insight, 500), line(d.journal.toMaker, 500)]]);
     const cell = sheet(PLAYS).getRange(at, 15), old = cell.getDisplayValue();
     try { if (old) { DriveApp.getFileById(old).setContent(text); return { ok: true }; } } catch (e) { console.warn(e); }
     const f = child(child(appFolder(), '일지'), g.code + ' ' + g.title).createFile(Utilities.newBlob(text, 'application/json', (tidy(d.nick, 20) || '이름 없음') + ' ' + pid.slice(0, 5) + '.json'));
     cell.setValue(f.getId());
     return { ok: true };
+  });
+}
+
+/* ---------- 우리 반 전시: 학생이 만든 작품 ---------- */
+// 선생님이 '보이기'를 예로 바꾼 작품과 답만 친구들에게 보인다. 반 코드 탭의 '작품 바로 걸기'가 예인 반은 바로 보인다
+function brief(x) { return { id: x[0], title: x[1], by: x[2], n: Number(x[4]) || 0, stamps: [Number(x[9]) || 0, Number(x[10]) || 0, Number(x[11]) || 0], q: x[12], thumb: x[13] }; }
+function hangWork(d) {
+  const r = room(d.room), w = d.work, text = JSON.stringify(w || null);
+  if (r.stop) return no(r.stop);
+  if (!w || !Array.isArray(w.scenes) || !w.scenes.length) return no('bad');
+  if (text.length > MAX_WORK) return no('big');
+  if (over('w' + r.code, 150)) return no('many');
+  const thumb = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{1,24000}$/.test(d.thumb || '') ? d.thumb : '';
+  return locked(function () {
+    const s = tab(WORKS), v = rows(WORKS, 13), title = line(w.title, 60) || '제목 없음';
+    const info = function (state) { return [title, tidy(w.by, 20), r.code, w.scenes.length, now(), state]; };
+    // 전에 건 작품이면 새 내용으로 바꾼다. 선생님이 내린 작품은 다시 확인을 받는다
+    if (d.id && d.key) for (let i = 0; i < v.length; i++) if (v[i][0] === String(d.id) && v[i][8] === String(d.key)) {
+      const state = r.quick && v[i][6] !== '아니요' ? '예' : '확인 전';
+      DriveApp.getFileById(v[i][7]).setContent(text);
+      s.getRange(i + 2, 2, 1, 6).setValues([info(state)]);
+      s.getRange(i + 2, 13, 1, 2).setValues([[line(w.question, 120), thumb]]);
+      return { ok: true, id: v[i][0], key: v[i][8], open: state === '예' };
+    }
+    if (v.length >= MAX_WORKS) return no('full');
+    let id; do id = pick(8); while (v.some(function (x) { return x[0] === id; }));
+    const key = pick(12), state = r.quick ? '예' : '확인 전';
+    const file = child(appFolder(), '작품').createFile(Utilities.newBlob(text, 'application/json', id + ' ' + tidy(title, 60) + '.json'));
+    s.appendRow([id].concat(info(state), [file.getId(), key, 0, 0, 0, line(w.question, 120), thumb]));
+    return { ok: true, id: id, key: key, open: state === '예' };
+  });
+}
+function findWork(id) {
+  if (resting('work', 300)) return { stop: 'wait' };
+  const c = String(id || ''), v = /^[A-Z0-9]{8}$/.test(c) ? rows(WORKS, 13) : [];
+  for (let i = 0; i < v.length; i++) if (v[i][0] === c) return { row: i + 2, x: v[i] };
+  missed('work'); return { stop: 'work' };
+}
+// 친구가 볼 수 있는 작품인지: 반 코드가 맞고, 선생님이 보이기로 한 것만
+function openWork(d) {
+  const r = room(d.room); if (r.stop) return r;
+  const w = findWork(d.w); if (w.stop) return w;
+  return w.x[3] === r.code && w.x[6] === '예' ? { row: w.row, x: w.x, quick: r.quick } : { stop: 'work' };
+}
+function getWork(d) {
+  const boss = d.key ? teacher(d.key) : false;
+  if (d.key && !boss) return no('key');
+  const w = boss ? findWork(d.w) : openWork(d);
+  if (w.stop) return no(w.stop);
+  const b = brief(w.x), id = w.x[0];
+  return { ok: true, id: id, state: w.x[6], stamps: b.stamps, work: JSON.parse(DriveApp.getFileById(w.x[7]).getBlob().getDataAsString('UTF-8')),
+    answers: rows(ANSWERS).filter(function (x) { return x[1] === id && x[6] === '예'; }).map(function (x) { return { nick: x[3], text: x[4] }; }).slice(-60) };
+}
+// 만든 사람이 스스로 내리기
+function downWork(d) {
+  const w = findWork(d.id);
+  if (w.stop) return no(w.stop);
+  if (!d.key || w.x[8] !== String(d.key)) return no('work');
+  return locked(function () { sheet(WORKS).getRange(w.row, 7).setValue('아니요'); return { ok: true }; });
+}
+function stamp(d) {
+  const k = Number(d.k), pid = id(d.pid), w = openWork(d);
+  if (w.stop) return no(w.stop);
+  if (!(k === 0 || k === 1 || k === 2) || !pid) return no('bad');
+  if (over('s' + pid + w.x[0] + k, 1) || over('s' + pid, 200)) return no('many');
+  return locked(function () { const c = sheet(WORKS).getRange(w.row, 10 + k), n = (Number(c.getDisplayValue()) || 0) + 1; c.setValue(n); return { ok: true, n: n }; });
+}
+function putAnswer(d) {
+  const pid = id(d.pid), text = line(d.text, 300), w = openWork(d);
+  if (w.stop) return no(w.stop);
+  if (!pid || !text) return no('bad');
+  if (over('a' + pid, 40)) return no('many');
+  return locked(function () {
+    const s = tab(ANSWERS); if (s.getLastRow() > MAX_ANSWERS) return no('full');
+    s.appendRow([pick(10), w.x[0], w.x[1], tidy(d.nick, 20) || '친구', text, now(), w.quick ? '예' : '확인 전']);
+    return { ok: true, open: !!w.quick };
+  });
+}
+function showWork(d) {
+  if (!teacher(d.key)) return no('key');
+  const w = findWork(d.w); if (w.stop) return no(w.stop);
+  return locked(function () { sheet(WORKS).getRange(w.row, 7).setValue(d.on ? '예' : '아니요'); return { ok: true }; });
+}
+function showAnswer(d) {
+  if (!teacher(d.key)) return no('key');
+  return locked(function () {
+    const v = rows(ANSWERS), ids = [].concat(d.a || []).map(String).slice(0, 300); let n = 0;
+    for (let i = 0; i < v.length; i++) if (ids.indexOf(v[i][0]) >= 0) { sheet(ANSWERS).getRange(i + 2, 7).setValue(d.on ? '예' : '아니요'); n++; }
+    return n ? { ok: true } : no('work');
   });
 }
 
@@ -136,7 +230,9 @@ function board(d) {
   const plays = sheet(PLAYS).getDataRange().getDisplayValues().slice(1).slice(-1000).map(function (x) {
     return { pid: x[0], g: x[1], title: x[2], nick: x[3], start: x[4], last: x[5], seen: Number(x[6]) || 0, total: Number(x[7]) || 0, done: x[8] === '예', mins: Number(x[9]) || 0, hints: Number(x[10]) || 0, answer: x[11], insight: x[12], toMaker: x[13], journal: !!x[14] };
   }).reverse();
-  return { ok: true, games: games, plays: plays, rooms: Object.keys(rooms).map(function (k) { return { code: k, name: rooms[k] }; }) };
+  const shown = works(function () { return true; }, 300, 60).map(function (x) { const b = brief(x); b.room = rooms[x[3]] || x[3]; b.at = x[5]; b.state = x[6]; return b; });
+  const answers = rows(ANSWERS).slice(-400).map(function (x) { return { id: x[0], w: x[1], title: x[2], nick: x[3], text: x[4], at: x[5], state: x[6] }; }).reverse();
+  return { ok: true, games: games, plays: plays, works: shown, answers: answers, rooms: Object.keys(rooms).map(function (k) { return { code: k, name: rooms[k] }; }) };
 }
 function readJournal(d) {
   if (!teacher(d.key)) return no('key');
@@ -158,7 +254,7 @@ function teacher(key) {
 function room(code) {
   if (resting('room', 100)) return { stop: 'wait' };
   const c = String(code || '').replace(/\s/g, '').slice(0, 30), v = sheet(ROOMS).getDataRange().getDisplayValues();
-  for (let i = 1; i < v.length; i++) if (c && v[i][0].replace(/\s/g, '') === c) return v[i][2] === '아니요' ? { stop: 'roomoff' } : { code: v[i][0], name: v[i][1] };
+  for (let i = 1; i < v.length; i++) if (c && v[i][0].replace(/\s/g, '') === c) return v[i][2] === '아니요' ? { stop: 'roomoff' } : { code: v[i][0], name: v[i][1], quick: v[i][3] === '예' };
   missed('room'); return { stop: 'room' };
 }
 function game(code) {
@@ -175,6 +271,25 @@ function locked(f) { const l = LockService.getScriptLock(); l.waitLock(25000); t
 /* ---------- 도구 ---------- */
 let book_ = null;
 function sheet(name) { if (!book_) book_ = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('BOOK')); return book_.getSheetByName(name); }
+function rows(name, cols) { const s = sheet(name), n = s ? s.getLastRow() - 1 : 0; return n > 0 ? s.getRange(2, 1, n, cols || HEADS[name][0].length).getDisplayValues() : []; }
+// 작품 목록. 작은 그림은 무거워서 보여 줄 작품이 있는 줄만 읽는다
+function works(want, max, thumbs) {
+  const v = rows(WORKS, 13), hit = [];
+  for (let i = v.length - 1; i >= 0 && hit.length < max; i--) if (want(v[i])) hit.push(i);
+  const top = hit.slice(0, thumbs), low = top[top.length - 1];
+  const t = top.length ? sheet(WORKS).getRange(low + 2, 14, top[0] - low + 1, 1).getDisplayValues() : [];
+  return hit.map(function (i, k) { v[i][13] = k < top.length ? t[i - low][0] : ''; return v[i]; });
+}
+// 나중에 더한 탭은 처음 쓸 때 만든다. 그래서 setup 을 다시 실행하지 않아도 된다
+function tab(name) {
+  let s = sheet(name);
+  if (!s) {
+    s = book_.insertSheet(name); head(s, HEADS[name][0], HEADS[name][1]);
+    if (name === WORKS) s.hideColumns(14);
+    const c = sheet(ROOMS).getRange(1, 4); if (!c.getDisplayValue()) c.setValue('작품 바로 걸기 (예/아니요)');
+  }
+  return s;
+}
 function head(s, names, color) {
   s.getRange(1, 1, 1000, names.length).setNumberFormat('@'); // 글자로만 담아, 학생이 쓴 글이 수식으로 움직이지 않게 한다
   s.getRange(1, 1, 1, names.length).setValues([names]).setFontWeight('bold').setBackground(color); s.setFrozenRows(1);
@@ -189,6 +304,8 @@ function appFolder() {
 }
 // 시트에서 수식으로 읽히는 첫 글자(= + - @)와 파일 이름에 못 쓰는 글자를 없앤다
 function tidy(s, n) { return String(s || '').replace(/[\u0000-\u001f]+/g, ' ').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s=+\-@]+/, '').trim().slice(0, n); }
+// 사람이 읽을 글: 물음표와 따옴표는 두고, 수식으로 읽히는 첫 글자만 없앤다
+function line(s, n) { return String(s || '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').replace(/^[\s=+\-@]+/, '').trim().slice(0, n); }
 function pick(n) { let s = ''; while (s.length < n) s += ABC[Math.floor(Math.random() * ABC.length)]; return s; }
 function digits(n) { let s = ''; while (s.length < n) s += Math.floor(Math.random() * 10); return s; }
 function now() { return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'); }
