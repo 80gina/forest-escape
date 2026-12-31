@@ -466,6 +466,7 @@ function renderPlaceTab(){
     '<div class="row"><button class="ghost" onclick="pickPhoto(\'drawfile\')">🎨 그림 올리기</button>' + (p.drawing ? '<button class="danger" onclick="removeDrawing()">그림 빼기</button>' : '') + '</div>' +
     '<input type="file" id="drawfile" accept="image/*" style="display:none" onchange="setDrawing(this)"></div>' +
     '<div class="card" style="background:#f4faf2;margin-top:10px"><b>🌿 도감 카드 (선택)</b><p class="help">이 장소에서 만나는 나무나 식물입니다. 참가자가 도착하면 도감에 모입니다.</p>' +
+    '<label>해야 자료에서 고르기 (현장용 37종)</label><select onchange="pickPlant(this.value)"><option value="">직접 입력</option>' + PLANTS.map((x, i) => '<option value="' + i + '"' + (p.species && p.species.name === x.name ? ' selected' : '') + '>' + esc(x.name) + ' (' + esc(x.type) + ')</option>').join('') + '</select>' +
     '<label>이름 (예: 느티나무)</label><input value="' + esc((p.species && p.species.name) || '') + '" oninput="setSp(\'name\',this.value)">' +
     '<label>학명 (선택, 예: Zelkova serrata)</label><input value="' + esc((p.species && p.species.latin) || '') + '" oninput="setSp(\'latin\',this.value)">' +
     '<label>한 줄 설명 (40자 이내)</label><input maxlength="40" value="' + esc((p.species && p.species.line) || '') + '" oninput="setSp(\'line\',this.value)"></div>' +
@@ -949,6 +950,53 @@ function setPlacePhoto(input){
   r.readAsDataURL(f);
   input.value = '';
 }
+/* 해야의 꼬마 생태탐정단 현장용 식물 37종 (출처: 해야 나무 탐방 놀이터, 사진은 넣지 않음) */
+const PLANTS = [
+  {"name": "소나무", "type": "나무", "line": "같은 소나무라도 줄기와 가지의 모양이 다름", "ask": "줄기와 가지는 어느 방향으로 뻗었나요?"},
+  {"name": "은행나무", "type": "나무", "line": "잎의 모양, 계절 변화, 나무가 자리한 공간", "ask": "잎 한 장의 가장자리는 어떤 모양인가요?"},
+  {"name": "느티나무", "type": "나무", "line": "넓게 뻗은 가지, 쉼터와 마을 이야기", "ask": "멀리서 본 나무 전체 모양을 그려볼까요?"},
+  {"name": "팽나무", "type": "나무", "line": "들판과 마을에서 보이는 수형, 뿌리 주변 환경", "ask": "뿌리 주변에 무엇이 놓여 있나요?"},
+  {"name": "푸조나무", "type": "나무", "line": "마을의 당산목 이야기와 숲을 이룬 모습", "ask": "이 나무에 얽힌 마을 이야기는 무엇일까요?"},
+  {"name": "왕버들", "type": "나무", "line": "물가에 선 모습, 굵은 줄기와 주변 공간", "ask": "물가의 나무를 안전한 자리에서 바라볼까요?"},
+  {"name": "털왕버들", "type": "나무", "line": "눈에 보이는 모양과 자라는 자리를 관찰해요.", "ask": "새가지와 잎자루에서 보이는 점을 사진과 말로 남겨요."},
+  {"name": "이팝나무", "type": "나무", "line": "하얀 꽃의 모습과 쌀밥에 빗댄 이야기", "ask": "꽃 사진은 어떤 음식을 떠올리게 하나요?"},
+  {"name": "회화나무", "type": "나무", "line": "서원·마을의 나무, 줄기와 가지의 흔적", "ask": "줄기에는 어떤 흔적과 무늬가 보이나요?"},
+  {"name": "모과나무", "type": "나무", "line": "뒤틀린 줄기와 수피, 열매와 얽힌 이야기", "ask": "수피의 서로 다른 무늬를 찾아볼까요?"},
+  {"name": "무환자나무", "type": "나무", "line": "경사지와 대나무 곁에서 자란 모습, 열매 이야기", "ask": "다른 식물과 함께 자라는 자리를 찾아볼까요?"},
+  {"name": "시무나무", "type": "나무", "line": "가시가 있는 가지와 오래된 줄기", "ask": "사진 속 가시를 찾아 표시해 볼까요?"},
+  {"name": "배롱나무", "type": "나무", "line": "연못가의 나무와 꽃을 다시 피우는 모습", "ask": "다른 계절의 사진 두 장을 비교해 볼까요?"},
+  {"name": "서어나무", "type": "나무", "line": "근육을 닮은 줄기와 드러난 뿌리", "ask": "줄기의 굴곡을 손가락으로 허공에 따라 그려볼까요?"},
+  {"name": "조각자나무", "type": "나무", "line": "줄기의 가시, 꼬투리와 나무의 자리", "ask": "조각자나무와 주엽나무 사진의 차이를 찾아볼까요?"},
+  {"name": "양버즘나무", "type": "나무", "line": "큰 나무들이 이룬 학교숲과 수피 무늬", "ask": "줄기의 여러 색과 무늬를 찾아볼까요?"},
+  {"name": "감나무", "type": "나무", "line": "오래된 줄기와 가지에 남은 감", "ask": "가지에 남은 열매를 누가 이용할까요?"},
+  {"name": "산수유", "type": "나무", "line": "돌담과 어우러진 나무, 붉은 열매", "ask": "사진에서 열매의 색과 모여 있는 모습을 찾아볼까요?"},
+  {"name": "매실나무", "type": "나무", "line": "겨울 꽃눈과 봄꽃을 기다리는 마음", "ask": "겨울 사진과 꽃이 핀 봄 사진은 어떻게 다른가요?"},
+  {"name": "은목서", "type": "나무", "line": "작은 흰 꽃과 향기에 대한 기록", "ask": "작은 꽃을 돋보기 사진으로 살펴볼까요?"},
+  {"name": "호랑가시나무", "type": "나무", "line": "푸른 잎과 붉은 열매", "ask": "사진 속 잎의 가장자리를 따라 그려볼까요?"},
+  {"name": "향나무", "type": "나무", "line": "오래된 수피의 결", "ask": "수피의 선과 결을 한 부분만 그려볼까요?"},
+  {"name": "말채나무", "type": "나무", "line": "잎이 붙은 자리와 열매에 관한 설명", "ask": "잎이 가지에 붙은 자리를 사진에서 찾아볼까요?"},
+  {"name": "쉬나무", "type": "나무", "line": "씨앗과 옛 생활의 연결 이야기", "ask": "나무와 옛 생활을 연결한 이야기를 들어볼까요?"},
+  {"name": "주엽나무", "type": "나무", "line": "조각자나무와 비교한 가시·꼬투리", "ask": "조각자나무 사진과 꼬투리를 비교해 볼까요?"},
+  {"name": "대추나무", "type": "나무", "line": "오래된 줄기와 열매에 관한 기록", "ask": "오래된 줄기를 보면 어떤 생각이 드나요?"},
+  {"name": "모감주나무", "type": "나무", "line": "회화나무 뒤편에서 본 두 그루와 열매 설명", "ask": "열매의 모양을 보고 어떤 여행을 상상하나요?"},
+  {"name": "뽕나무", "type": "나무", "line": "주변에서 함께 살펴본 오래된 나무", "ask": "길옆에서 새롭게 발견한 점은 무엇인가요?"},
+  {"name": "두릅나무", "type": "나무", "line": "다른 나무 위에서 자란 모습", "ask": "다른 나무 위의 식물이 자라는 자리를 찾아볼까요?"},
+  {"name": "섬잣나무", "type": "나무", "line": "줄기와 수피, 단청과 어우러진 모습", "ask": "나무와 건물의 색을 함께 살펴볼까요?"},
+  {"name": "겨우살이", "type": "반기생 목본", "line": "나무 위에서 자란 겨울의 푸른 잎", "ask": "겨울 사진에서 초록색인 부분을 찾아볼까요?"},
+  {"name": "대나무류", "type": "대나무류", "line": "눈에 보이는 모양과 자라는 자리를 관찰해요.", "ask": "줄기의 마디가 어디에 있는지 찾아요."},
+  {"name": "칡", "type": "덩굴식물", "line": "눈에 보이는 모양과 자라는 자리를 관찰해요.", "ask": "다른 식물과 겹쳐 자라는 자리를 찾아요."},
+  {"name": "개망초", "type": "풀·꽃", "line": "눈에 보이는 모양과 자라는 자리를 관찰해요.", "ask": "흰 부분과 가운데 노란 부분의 모양을 비교해요."},
+  {"name": "백합나무", "type": "나무", "line": "눈에 보이는 모양과 자라는 자리를 관찰해요.", "ask": "은행나무와 가까이 자라는 자리를 기록해요."},
+  {"name": "민들레류(흰꽃)", "type": "풀·꽃", "line": "눈에 보이는 모양과 자라는 자리를 관찰해요.", "ask": "흰꽃과 노란꽃 사진에서 같은 점과 다른 점을 찾아요."},
+  {"name": "민들레류(노란꽃)", "type": "풀·꽃", "line": "눈에 보이는 모양과 자라는 자리를 관찰해요.", "ask": "흰꽃과 노란꽃 사진에서 같은 점과 다른 점을 찾아요."}
+];
+function pickPlant(i){
+  const p = PL();
+  if (i === '') return;
+  const r = PLANTS[+i];
+  p.species = { name: r.name, latin: '', line: r.line, ask: r.ask, type: r.type };
+  touch(); renderPlaceTab();
+}
 function setSp(k, v){ const p = PL(); p.species = p.species || { name: '', latin: '', line: '' }; p.species[k] = v; touch(); }
 function setDrawing(input){
   const f = input.files[0]; if (!f) return;
@@ -1078,7 +1126,7 @@ function renderPlay(){
   if (p.species && p.species.name) {
     pl.dogam = pl.dogam || {};
     if (!pl.dogam[p.id]) { pl.dogam[p.id] = true; g.dogamSeen = g.dogamSeen || {}; g.dogamSeen[p.id] = true; save(); }
-    html += '<div class="dogam">🌿 <b>' + esc(p.species.name) + '</b>' + (p.species.latin ? ' <i>' + esc(p.species.latin) + '</i>' : '') + (p.species.line ? '<br>' + esc(p.species.line) : '') + '<br><span class="help">도감에 들어갔습니다</span></div>';
+    html += '<div class="dogam">🌿 <b>' + esc(p.species.name) + '</b>' + (p.species.latin ? ' <i>' + esc(p.species.latin) + '</i>' : '') + (p.species.line ? '<br>' + esc(p.species.line) : '') + (p.species.ask ? '<br>👀 ' + esc(p.species.ask) : '') + '<br><span class="help">도감에 들어갔습니다</span></div>';
   }
   html += '<div class="row"><button class="ghost" onclick="toggleDogam()">📖 내 도감 (' + dogamCount(g) + '/' + dogamTotal(g) + ')</button></div>';
   if (pl.showDogam) html += dogamListHtml(g);
