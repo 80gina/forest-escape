@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숲 야외 방탈출 만들기</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic",sans-serif;background:#f1f5ef;color:#213126;min-height:100vh;font-size:17px}
+body.big{font-size:20px}
+header{background:#2f5a3a;color:#fff;padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0 auto 0 0}
+button{font:inherit;padding:10px 16px;border:0;border-radius:10px;background:#3f7a4f;color:#fff;cursor:pointer;min-height:44px}
+button.ghost{background:#dde9dd;color:#213126}
+button.danger{background:#a4473a}
+button.gold{background:#b98a2c}
+button.big-btn{font-size:20px;padding:16px 20px;width:100%;margin:8px 0}
+button:disabled{opacity:.45}
+input,textarea,select{font:inherit;padding:10px;border:1px solid #bfcfbf;border-radius:10px;width:100%;margin-top:4px;background:#fff}
+textarea{min-height:70px}
+label{display:block;margin-top:12px;font-size:16px;color:#34483a;font-weight:bold}
+.help{font-size:15px;color:#5b6d5f;margin:4px 0 0}
+.wrap{max-width:960px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid #cfdccf;border-radius:14px;padding:14px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:#5b6d5f;font-size:15px}
+.notice{background:#fbf6e7;border:1px solid #e8d9a6;border-radius:12px;padding:12px 14px;margin:12px 0}
+.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.tabs button{flex:1;min-width:150px;background:#dde9dd;color:#213126}
+.tabs button.on{background:#3f7a4f;color:#fff}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.step{background:#fff;border:2px solid #cfdccf;border-radius:14px;padding:16px;text-align:left;color:#213126;font-size:16px}
+.step b{display:block;font-size:20px;margin-bottom:6px}
+.editlayout{display:grid;grid-template-columns:230px 1fr;gap:14px}
+@media (max-width:700px){.editlayout{grid-template-columns:1fr}}
+.placebtn{display:block;width:100%;text-align:left;background:#eef4ee;color:#213126;margin:6px 0;padding:10px}
+.placebtn.on{background:#3f7a4f;color:#fff}
+.codebig{font-size:30px;letter-spacing:6px;font-weight:bold;color:#2f5a3a}
+.mapbox{position:relative;width:100%;aspect-ratio:4/3;background:#eef4ea;border:2px dashed #9fb89f;border-radius:12px;overflow:hidden;touch-action:none}
+.mapbox img,.mapbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);background:#3f7a4f;color:#fff;border-radius:999px;padding:4px 10px;font-size:15px;white-space:nowrap;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pin.on{background:#b98a2c}
+.pin.hidden{background:#777}
+.drawbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.drawbar button.on{background:#b98a2c}
+/* 참가자 화면 */
+#play{position:fixed;inset:0;background:#1f2e22;color:#fff;overflow:auto;display:none;z-index:9}
+#play .inner{max-width:760px;margin:0 auto;padding:16px}
+#play .scene{background:#2c4232;border-radius:16px;padding:18px;margin-top:12px;line-height:1.75;white-space:pre-wrap;font-size:19px}
+#play .clue{display:inline-block;background:#f2d27a;color:#213126;border-radius:999px;padding:6px 12px;margin:4px 4px 0 0}
+#play input{color:#213126;font-size:22px;text-transform:uppercase}
+#play .sec{margin-top:16px}
+#play .sec b{font-size:18px}
+.hint{color:#d6ead6;margin-top:10px;font-size:17px}
+#cam{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:16px}
+#cam video{width:100%;max-width:520px;border-radius:14px;background:#111}
+#cam .msg{margin:14px 0;text-align:center;font-size:18px;max-width:520px}
+.win{text-align:center;padding:30px 10px}
+.kind{font-size:15px;color:#f2d27a;font-weight:bold}
+/* ===== 휴대전화 화면 다듬기 ===== */
+header{padding-top:max(12px, env(safe-area-inset-top))}
+body{padding-bottom:env(safe-area-inset-bottom)}
+input,textarea,select{font-size:17px}
+@media (max-width:640px){
+  body{font-size:18px}
+  body.big{font-size:21px}
+  header{padding:10px 12px;gap:6px}
+  header h1{font-size:18px;width:100%;margin:0}
+  header button{flex:1 1 auto;min-height:44px;font-size:15px}
+  .wrap{padding:10px}
+  .card{padding:12px;border-radius:12px}
+  .row{gap:6px}
+  .notice{font-size:16px}
+  button{min-height:48px;padding:12px 14px}
+  button.big-btn{font-size:19px;padding:16px}
+  .steps{grid-template-columns:1fr}
+  .step{padding:14px;font-size:16px}
+  .step b{font-size:19px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .tabs button{flex:0 0 auto;min-width:0;font-size:15px;padding:10px 12px}
+  .placebtn{padding:12px}
+  .codebig{font-size:26px;letter-spacing:4px}
+  .drawbar{gap:6px}
+  .drawbar button{flex:1 1 30%;min-height:44px;padding:8px 6px;font-size:15px}
+  .drawbar select{flex:1 1 30%;margin:0;min-height:44px}
+  .mapbox{aspect-ratio:1/1}
+  .pin{font-size:13px;padding:3px 7px}
+  #play .inner{padding:12px}
+  #play h2{font-size:22px}
+  #play .scene{font-size:18px;padding:14px}
+  #play input{font-size:20px;max-width:none;width:100%}
+  #play .row>input{flex:1 1 60%}
+  #play .row>button{flex:1 1 30%}
+  #cam .msg{font-size:16px}
+  .win h2{font-size:24px}
+}
+.placephoto{display:block;max-width:100%;max-height:260px;border-radius:10px;margin:8px 0}
+.quest{background:#fff3c4;color:#3a2a00;padding:12px 14px;border-radius:12px;font-size:19px;margin:8px 0;line-height:1.5}
+.placehead{display:flex;align-items:center;gap:10px;margin:6px 0}.placehead h2{margin:0;font-size:26px}
+.bigicon{font-size:44px;line-height:1}
+.scene.big{font-size:22px;line-height:1.6}
+.mission{background:#23392b;border:2px solid #f2d27a;border-radius:14px;padding:14px;margin-top:12px}
+.mission .mq{font-size:22px;line-height:1.5;margin:6px 0 10px}
+.bigin{font-size:22px;padding:14px;width:100%;box-sizing:border-box}
+details.more{margin:10px 0;font-size:18px}details.more summary{padding:10px 0;cursor:pointer;font-weight:bold}
+.storypick{display:grid;grid-template-columns:1fr;gap:10px}
+.cardview{text-align:center;padding:18px 10px;background:#f8f3df;color:#2a2a1a;border-radius:16px;margin-top:10px}
+.cardview .cnum{font-size:18px;color:#6b5a2a}
+.cardview .cpic{font-size:72px;margin:8px 0}
+.cardview .ctext{font-size:26px;line-height:1.6;font-weight:bold;margin:10px 0 18px}
+.env{position:relative;height:120px;background:#f1d9a6;border:2px solid #b98a2c;border-radius:10px;cursor:pointer;margin-top:10px;overflow:hidden}
+.env .flap{position:absolute;left:0;top:0;width:100%;height:60px;background:#d9b46a;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;transition:transform .7s ease;z-index:2}
+.env.open .flap{transform:rotateX(180deg)}
+.env .envhint{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#5a4417;font-weight:bold;font-size:17px}
+.letter{background:#fffdf5;color:#222;border:2px solid #b98a2c;border-radius:10px;padding:12px 14px;margin-top:10px;font-size:19px;line-height:1.5}
+.dogam{background:#21382a;border:2px solid #7fb07a;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:18px;line-height:1.5}
+.dogam i{color:#cfe8c8}
+.dogamlist{margin-top:10px;display:grid;grid-template-columns:1fr;gap:8px}
+.dogamlist div{background:#1b2d22;border-radius:10px;padding:10px 12px;font-size:17px}
+.drawbox{background:#fbf6e6;border-radius:14px;padding:10px;text-align:center;margin:8px 0;overflow:hidden}
+.drawbox img{max-width:100%;max-height:240px;mix-blend-mode:multiply}
+.drawbox.alive img{animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+.drawbox{color:#2a2a1a}
+.drawbox .sparkle{font-size:22px;margin-top:6px;font-weight:bold;color:#5a3d00}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">숲 야외 방탈출</h1>
+  <button class="ghost" onclick="toggleBig()" title="글자를 크게">글자 크게</button>
+  <div id="hbtn" class="row"></div>
+</header>
+
+<div class="wrap" id="home"></div>
+
+<div class="wrap" id="editor" style="display:none"></div>
+
+<div id="play"><div class="inner" id="playbox"></div></div>
+
+<div id="cam">
+  <video id="video" playsinline muted></video>
+  <div class="msg" id="cammsg">코드가 적힌 카드(QR)를 화면 가운데에 비춰 주세요.</div>
+  <div class="row" style="justify-content:center">
+    <button class="ghost" onclick="closeCam()">카메라 끄기</button>
+  </div>
+  <div class="msg" style="font-size:15px">카메라가 안 될 때는 닫은 뒤 카드의 4자리 코드를 입력하세요.</div>
+</div>
+
+<script src="vendor/jsQR.js"></script>
+<script>
+/* ===================== 저장 (이 기기 안, 계정 없음) ===================== */
+const KEY = 'forest-escape.v1';
+let db = load();
+let cur = null, sel = null, inv = [], pl = null, camStream = null, camTimer = null;
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || { games: {} }; } catch (e) { return { games: {} }; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert('저장 공간이 부족합니다. 지도 사진을 줄이거나 일부 방탈출을 지워 주세요.'); } }
+function uid(){ return Math.random().toString(36).slice(2, 9); }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const G = () => db.games[cur];
+const PL = () => G().places[sel];
+function touch(){ G().updated = Date.now(); save(); }
+const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function newCode(g){
+  let c;
+  do { c = ''; for (let i = 0; i < 4; i++) c += CODE_CH[Math.floor(Math.random() * CODE_CH.length)]; }
+  while (Object.values(g.places).some(p => p.code === c));
+  return c;
+}
+function ensureCodes(g){ for (const id of g.order) if (!g.places[id].code) g.places[id].code = newCode(g); }
+function toggleBig(){
+  document.body.classList.toggle('big');
+  localStorage.setItem('forest-escape.big', document.body.classList.contains('big') ? '1' : '');
+}
+if (localStorage.getItem('forest-escape.big') === '1') document.body.classList.add('big');
+function setTop(t){ document.getElementById('ttl').textContent = t; }
+
+/* ===================== 예시 지도 (그림으로 만든 지도, 외부 파일 없음) ===================== */
+function svgMap(kind){
+  const path = '<path d="M60 430 Q200 300 380 320 T720 220" fill="none" stroke="#c8b68a" stroke-width="26"/>';
+  const pond = '<ellipse cx="600" cy="400" rx="90" ry="48" fill="#7fb6c9"/>';
+  const trees = '<circle cx="180" cy="120" r="40" fill="#3f7a4f"/><circle cx="520" cy="150" r="46" fill="#4d8a5a"/><circle cx="700" cy="330" r="38" fill="#3f7a4f"/><circle cx="260" cy="370" r="34" fill="#4d8a5a"/>';
+  const old = '<rect x="350" y="120" width="60" height="90" fill="#6b4a2e"/><circle cx="380" cy="110" r="70" fill="#2f6a3f"/>';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#e7f0dc"/>' + path + pond + trees + (kind === 'oldtree' ? old : '') + '</svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+/* ===================== 예시 만들기 ===================== */
+function examplePlaces(g, list){
+  const ids = list.map(() => uid());
+  list.forEach((d, i) => {
+    g.places[ids[i]] = { id: ids[i], name: d.name, text: d.text, short: d.short || '', icon: d.icon || '📍', species: d.species || null, x: d.x, y: d.y, clues: d.clues || [], puzzle: d.puzzle || null, next: '', sheet: d.sheet || '' };
+    g.order.push(ids[i]);
+  });
+  for (let i = 0; i < ids.length - 1; i++) g.places[ids[i]].next = ids[i + 1];
+  g.start = ids[0];
+}
+function makeExample(kind){
+  const g = { id: uid(), title: '', order: [], places: {}, start: '', end: '완주를 축하합니다! 숲이 여러분의 이야기를 기억할 거예요.', map: { img: svgMap(kind === 'forest' ? 'forest' : 'oldtree'), draw: '' }, updated: Date.now() };
+  if (kind === 'forest') {
+    g.title = '숲 산책 방탈출 (예시)';
+    examplePlaces(g, [
+      { name: '입구 표지판', text: '숲길 입구에 오래된 표지판이 서 있습니다. 글씨가 많이 닳았지만 숫자 세 개가 보입니다.', x: 14, y: 72,
+        clues: [{ name: '숫자 쪽지 (3)', text: '표지판에서 찾은 숫자는 3입니다.' }],
+        sheet: '표지판 글씨: 숫자 세 개 (예: 3)' },
+      { name: '노거수 아래', text: '수백 년 된 나무의 옹이 사이에 작은 상자가 끼어 있습니다. 상자에는 자물쇠가 달려 있습니다.', x: 46, y: 30,
+        puzzle: { kind: '숫자 자물쇠', question: '자물쇠 번호는 무엇일까요? (입구 표지판의 숫자)', answer: '3', hint: '입구에서 찾은 숫자 쪽지를 떠올려 보세요.', reward: { name: '열쇠', text: '상자에서 작은 열쇠가 나왔습니다.' } },
+        sheet: '상자 자물쇠 번호: 3 (입구 숫자)' },
+      { name: '연못가', text: '연못 위로 나무 그림자가 흔들립니다. 물가 돌 위에 쪽지가 있습니다.', x: 70, y: 66,
+        puzzle: { kind: '나무 질문', question: '연못 위에 비친 것은 무엇일까요? (두 글자)', answer: '나무', hint: '쪽지 속 그림을 보세요.', reward: null },
+        sheet: '연못에 비친 것: 나무' }
+    ]);
+  } else {
+    g.title = '노거수 비밀 방탈출 (예시)';
+    examplePlaces(g, [
+      { name: '마을 어귀', text: '마을 어귀에 수백 년 된 노거수가 서 있습니다. 사람들이 이 나무 아래 모였다고 합니다.', x: 20, y: 60,
+        clues: [{ name: '낡은 편지', text: '편지에는 "나무는 모든 것을 기억한다"라고 적혀 있습니다.' }],
+        sheet: '나무 아래 모인 이유: 쉬고 이야기하려고' },
+      { name: '노거수 옹이', text: '나무 옹이 안쪽에 작은 글자 판이 붙어 있습니다. 글자 판에는 두 칸이 있습니다.', x: 38, y: 40,
+        puzzle: { kind: '글자 맞추기', question: '나무가 늘 하는 일을 두 글자로 적어 보세요.', answer: '기억', hint: '편지에 적힌 말을 떠올려 보세요.', reward: { name: '부적 조각', text: '조각에 "정자"라는 글자가 보입니다.' } },
+        sheet: '글자 판 답: 기억 (나무가 하는 일)' },
+      { name: '연못가 정자', text: '연못 옆 정자에 낡은 장부가 놓여 있습니다. 장부 첫 장에는 숫자가 적혀 있습니다.', x: 70, y: 66,
+        puzzle: { kind: '숫자 맞추기', question: '장부 첫 장의 숫자는? (정자에서 얻은 조각의 글자 수)', answer: '2', hint: '조각에 보인 글자를 세어 보세요.', reward: null },
+        sheet: '장부 숫자: 2 (정자 글자 수)' }
+    ]);
+  }
+  ensureCodes(g);
+  return g;
+}
+function makeBlank(title){
+  const g = { id: uid(), title: title || '우리 숲 방탈출', order: [], places: {}, start: '', end: '완주를 축하합니다!', map: { img: '', draw: '' }, updated: Date.now() };
+  const id = uid();
+  g.places[id] = { id, name: '장소 1', text: '', x: 50, y: 50, clues: [], puzzle: null, next: '', sheet: '' };
+  g.order.push(id); g.start = id;
+  ensureCodes(g);
+  return g;
+}
+
+/* ===================== 이야기 (스토리 먼저) ===================== */
+const ICONS = ['📍','🌲','🌳','🪧','🐸','🗝️','📜','✉️','🏠','🌊','⛰️','🍄','🦉','🚪','🔑','❓','🎉'];
+const STORIES = [
+  { key: 'key', icon: '🗝️', title: '숲에서 사라진 열쇠', desc: '3곳 · 찾고 맞히기', question: '상자를 열 열쇠는 어디로 갔을까?',
+    cuts: { start: '숲 입구에서 낡은 상자 이야기를 들었다.', problem: '상자를 열 열쇠가 사라졌다.', solve: '숲 곳곳의 단서를 모아 열쇠를 찾았다.', end: '상자 속에서 숲의 비밀 편지가 나왔다.' },
+    places: [
+      { icon: '🪧', name: '숲 입구', short: '표지판에 숫자가 보여요.', text: '숲길 입구 표지판의 글씨는 닳았지만 숫자 세 개가 남아 있습니다.', x: 14, y: 72, clues: [{ name: '숫자 쪽지 (3)', text: '표지판에서 찾은 숫자는 3입니다.' }] },
+      { icon: '🌳', name: '노거수 아래', short: '상자의 자물쇠를 풀어 보세요.', text: '나무 옹이 사이에 작은 상자가 끼어 있고, 자물쇠가 달려 있습니다.', x: 46, y: 30, species: { name: '느티나무', latin: 'Zelkova serrata', line: '오래 살고 넓게 그늘을 만드는 나무예요.' }, puzzle: { kind: '숫자 자물쇠', question: '자물쇠 번호는 몇 번일까요?', answer: '3', hint: '입구 표지판에서 본 숫자예요.', reward: { name: '열쇠', text: '상자에서 작은 열쇠가 나왔습니다.' } } },
+      { icon: '🐸', name: '연못가', short: '연못에 비친 것을 맞혀 보세요.', text: '연못 위로 나무 그림자가 흔들립니다.', x: 70, y: 66, puzzle: { kind: '그림 맞히기', question: '연못에 비친 것은 무엇일까요? (두 글자)', answer: '나무', hint: '연못 주변에 서 있는 것이에요.', reward: null } }
+    ] },
+  { key: 'letter', icon: '✉️', title: '마을 어귀의 편지', desc: '3곳 · 기억하고 맞히기', question: '나무 아래 숨긴 편지는 누구의 것일까?',
+    cuts: { start: '마을 어귀의 큰 나무 아래 사람들이 모였습니다.', problem: '나무 밑에서 누군가 남긴 편지를 찾았습니다.', solve: '편지의 글자 판을 맞혀 숨은 말을 찾았습니다.', end: '편지는 오래전 할머니가 손자에게 남긴 것이었습니다.' },
+    places: [
+      { icon: '🏠', name: '마을 어귀', short: '오래된 나무 아래 편지가 있어요.', text: '사람들이 이 나무 아래 모여 이야기를 나누었다고 합니다.', x: 20, y: 60, clues: [{ name: '낡은 편지', text: '편지에는 "나무는 모든 것을 기억한다"라고 적혀 있습니다.' }] },
+      { icon: '🌳', name: '노거수 옹이', short: '글자 판의 빈칸을 채워 보세요.', text: '옹이 안쪽에 글자 판이 붙어 있고, 두 칸이 비어 있습니다.', x: 38, y: 40, species: { name: '은행나무', latin: 'Ginkgo biloba', line: '가을이면 부채 모양 잎이 노랗게 물듭니다.' }, puzzle: { kind: '글자 맞히기', question: '나무가 늘 하는 일을 두 글자로 써 보세요.', answer: '기억', hint: '편지에 적힌 말을 떠올려 보세요.', reward: { name: '부적 조각', text: '조각에 "정자"라는 글자가 보입니다.' } } },
+      { icon: '🌊', name: '연못가 정자', short: '장부 첫 장의 숫자를 맞혀 보세요.', text: '정자에 낡은 장부가 놓여 있습니다.', x: 70, y: 66, puzzle: { kind: '숫자 맞히기', question: '장부 첫 장의 숫자는? (조각의 글자 수)', answer: '2', hint: '"정자"는 글자가 몇 개일까요?', reward: null } }
+    ] },
+  { key: 'pond', icon: '🐸', title: '연못의 수수께끼', desc: '3곳 · 생각하고 맞히기', question: '연못가 발자국은 어디로 이어질까?',
+    cuts: { start: '비 온 뒤 연못가에 발자국이 남았습니다.', problem: '발자국이 어디로 이어지는지 알 수 없습니다.', solve: '버섯길과 나무의 힌트를 맞춰 길을 찾았습니다.', end: '길 끝에서 개구리 친구들의 잔치가 열리고 있었습니다.' },
+    places: [
+      { icon: '🍄', name: '버섯길', short: '발자국의 주인을 찾아보세요.', text: '버섯이 줄지어 난 길에 작은 발자국이 있습니다.', x: 16, y: 50, species: { name: '표고버섯', latin: 'Lentinula edodes', line: '나무 그루터기에 자라는 버섯이에요.' }, clues: [{ name: '개구리 발자국', text: '작은 발자국은 개구리의 것입니다.' }] },
+      { icon: '🦉', name: '부엉이 나무', short: '부엉이가 숫자를 물어봐요.', text: '부엉이가 "길은 몇 번 꺾였을까?" 하고 묻습니다.', x: 44, y: 28, puzzle: { kind: '숫자 맞히기', question: '길은 몇 번 꺾였을까요? (숫자로 쓰세요)', answer: '3', hint: '버섯길을 떠올리며 꺾인 곳을 세어 보세요.', reward: { name: '연못 지도', text: '지도에 연못으로 가는 길이 그려져 있습니다.' } } },
+      { icon: '🐸', name: '연못가', short: '연못 위에 떠 있는 것을 맞혀 보세요.', text: '연못 위에 넓은 잎이 떠 있습니다.', x: 72, y: 64, species: { name: '연꽃', latin: 'Nelumbo nucifera', line: '진흙 속에서 자라 물 위에 꽃을 피웁니다.' }, puzzle: { kind: '그림 맞히기', question: '연못 위에 떠 있는 것은 무엇일까요? (두 글자)', answer: '연잎', hint: '개구리가 앉아 쉬는 넓은 잎이에요.', reward: null } }
+    ] }
+];
+function hasPuzzle(p){ return !!(p.puzzle && String(p.puzzle.answer || '').trim()); }
+function sceneLine(p){
+  if (p.short) return p.short;
+  const first = String(p.text || '').trim().split(/[.!?]\s/)[0] || '';
+  return first.length > 40 ? first.slice(0, 40) + '…' : (first || '(설명이 없습니다)');
+}
+function setStory(k, v){
+  const g = G(); g.story = g.story || { question: '', cuts: {} }; g.story.cuts = g.story.cuts || {};
+  if (k === 'question') g.story.question = v; else g.story.cuts[k] = v;
+  touch();
+}
+function storyCard(){
+  const s = G().story || { question: '', cuts: {} }; const c = s.cuts || {};
+  return '<div class="card"><b style="font-size:18px">🎯 이야기 (오늘의 질문과 4컷)</b>' +
+    '<p class="help">질문은 참가자 화면 맨 위에 나옵니다. 4컷은 활동지에도 함께 나옵니다.</p>' +
+    '<label>오늘의 질문</label><input value="' + esc(s.question || '') + '" oninput="setStory(\'question\',this.value)">' +
+    [['start', '① 시작'], ['problem', '② 문제'], ['solve', '③ 해결'], ['end', '④ 결말']].map(k => '<label>' + k[1] + '</label><input value="' + esc(c[k[0]] || '') + '" oninput="setStory(\'' + k[0] + '\',this.value)">').join('') +
+    '</div>';
+}
+function storyBlock(g){
+  if (!g.story || !g.story.question) return '';
+  const c = g.story.cuts || {};
+  return '<div class="box"><b>🎯 오늘의 질문:</b> ' + esc(g.story.question) +
+    '<ol>' + [c.start, c.problem, c.solve, c.end].map(x => '<li>' + esc(x || '') + '</li>').join('') + '</ol></div>';
+}
+function buildGame(title, story, defs){
+  const g = { id: uid(), title, order: [], places: {}, start: '', end: (story.cuts.end || '') + ' 완주를 축하합니다!', map: { img: '', draw: '', blank: false }, story: { question: story.question, cuts: { ...story.cuts } }, updated: Date.now() };
+  examplePlaces(g, defs);
+  ensureCodes(g);
+  return g;
+}
+function openStoryPick(){
+  setTop('이야기 고르기');
+  document.getElementById('editor').style.display = 'none';
+  document.getElementById('home').style.display = 'block';
+  document.getElementById('home').innerHTML =
+    '<button class="ghost" onclick="renderHome()">← 처음으로</button>' +
+    '<div class="card"><h2 style="margin:0 0 6px">어떤 이야기로 만들까요?</h2><p class="help">이야기를 고르면 질문, 장소, 미션이 자동으로 채워집니다. 나중에 고칠 수 있어요.</p>' +
+    '<div class="storypick" style="margin-top:12px">' +
+      STORIES.map(s => '<button class="step" onclick="makeStory(\'' + s.key + '\')"><b>' + s.icon + ' ' + esc(s.title) + '</b>' + esc(s.desc) + ' · 질문: ' + esc(s.question) + '</button>').join('') +
+      '<button class="step" onclick="customForm()"><b>✍️ 내 이야기로</b>질문과 4컷을 직접 씁니다. 장소 4곳이 자동으로 만들어집니다.</button>' +
+    '</div></div>';
+}
+function makeStory(key){
+  const s = STORIES.find(x => x.key === key); if (!s) return;
+  const g = buildGame(s.title, s, JSON.parse(JSON.stringify(s.places)));
+  db.games[g.id] = g; save(); openGame(g.id);
+}
+function customForm(){
+  document.getElementById('home').innerHTML =
+    '<button class="ghost" onclick="openStoryPick()">← 이야기 고르기</button>' +
+    '<div class="card"><h2 style="margin:0 0 6px">내 이야기로 만들기</h2><p class="help">질문과 4컷을 짧게 적으세요. 한 문장이면 충분합니다.</p>' +
+    '<label>오늘의 질문 (예: 언니는 왜 돌아오지 않았을까?)</label><input id="cq" maxlength="60">' +
+    '<label>① 시작</label><input id="c1" maxlength="60"><label>② 문제</label><input id="c2" maxlength="60">' +
+    '<label>③ 해결</label><input id="c3" maxlength="60"><label>④ 결말</label><input id="c4" maxlength="60">' +
+    '<div class="row" style="margin-top:12px"><button class="big-btn" onclick="createCustom()">이 이야기로 만들기</button></div></div>';
+}
+function createCustom(){
+  const q = document.getElementById('cq').value.trim();
+  if (!q) { alert('오늘의 질문을 먼저 적어 주세요.'); return; }
+  const cuts = { start: document.getElementById('c1').value.trim(), problem: document.getElementById('c2').value.trim(), solve: document.getElementById('c3').value.trim(), end: document.getElementById('c4').value.trim() };
+  const names = [['시작 장소', '🚪'], ['문제 장소', '❓'], ['해결 장소', '🔑'], ['결말 장소', '🎉']];
+  const cutKeys = ['start', 'problem', 'solve', 'end'];
+  const xs = [18, 40, 62, 80], ys = [70, 40, 62, 30];
+  const defs = names.map((n, i) => ({ icon: n[1], name: n[0], short: cuts[cutKeys[i]].slice(0, 30), text: cuts[cutKeys[i]] || '(장면을 적어 주세요)', x: xs[i], y: ys[i], clues: [], puzzle: null }));
+  const g = buildGame('내 이야기 방탈출', { question: q, cuts }, defs);
+  db.games[g.id] = g; save(); openGame(g.id);
+}
+function speakPlace(){
+  const g = G(), p = g.places[pl.at];
+  if (!('speechSynthesis' in window)) { alert('이 기기에서는 읽어 주기를 쓸 수 없습니다.'); return; }
+  const parts = [];
+  if (g.story && g.story.question) parts.push('오늘의 질문. ' + g.story.question);
+  parts.push(sceneLine(p)); if (p.text) parts.push(p.text);
+  if (hasPuzzle(p) && !pl.solved[p.id]) parts.push('미션. ' + p.puzzle.question);
+  const u = new SpeechSynthesisUtterance(parts.join(' '));
+  u.lang = 'ko-KR'; u.rate = 0.9;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+/* ===================== 첫 화면 ===================== */
+function renderHome(){
+  cur = null; sel = null; closePlay();
+  setTop('숲 야외 방탈출');
+  document.getElementById('hbtn').innerHTML = '';
+  document.getElementById('editor').style.display = 'none';
+  document.getElementById('home').style.display = 'block';
+  const list = Object.values(db.games).sort((a, b) => b.updated - a.updated);
+  document.getElementById('home').innerHTML =
+    '<div class="card"><h2 style="margin:0 0 6px">무엇을 하시겠어요?</h2><p class="help">처음이라면 <b>예시 해보기</b>부터 눌러 보세요.</p>' +
+    '<div class="steps" style="margin-top:12px">' +
+      '<button class="step" onclick="openStoryPick()"><b>✏️ 새로 만들기</b>이야기를 고르면 장소와 미션이 자동으로 채워집니다.</button>' +
+      '<button class="step" onclick="showExamples()"><b>💡 예시 해보기</b>이미 만들어진 방탈출로 방법을 익힙니다.</button>' +
+      '<button class="step" onclick="document.getElementById(\'imp\').click()"><b>📂 파일 열기</b>받은 방탈출 파일(.json)을 불러옵니다.</button>' +
+      '<input type="file" id="imp" accept=".json" style="display:none" onchange="importFile(this)">' +
+    '</div></div>' +
+    '<h3 style="margin:18px 0 4px">이 기기의 방탈출</h3>' +
+    (list.map(g =>
+      '<div class="card"><div class="row" style="justify-content:space-between"><div><b style="font-size:19px">' + esc(g.title || '(제목 없음)') + '</b>' +
+      '<div class="muted">장소 ' + g.order.length + '곳' + (g.map && (g.map.img || g.map.draw) ? ' · 지도 있음' : '') + '</div></div>' +
+      '<div class="row"><button class="gold" onclick="playGame(\'' + g.id + '\')">▶ 하기</button>' +
+      '<button onclick="openGame(\'' + g.id + '\')">✏️ 고치기</button>' +
+      '<button class="ghost" onclick="exportGame(\'' + g.id + '\')">내보내기</button>' +
+      '<button class="danger" onclick="delGame(\'' + g.id + '\')">삭제</button></div></div></div>').join('') ||
+      '<p class="muted">아직 방탈출이 없습니다. 위에서 예시를 해 보거나 새로 만들어 보세요.</p>');
+}
+function showExamples(){
+  setTop('예시 해보기');
+  document.getElementById('home').innerHTML =
+    '<button class="ghost" onclick="renderHome()">← 처음으로</button>' +
+    '<div class="card"><h2 style="margin:0 0 6px">예시 방탈출</h2><p class="help">예시를 고르면 이 기기에 복사되어, 바로 해 보거나 고칠 수 있습니다.</p>' +
+    '<div class="steps" style="margin-top:12px">' +
+      '<button class="step" onclick="addExample(\'forest\')"><b>🌲 숲 산책 방탈출</b>3곳 · 쉬움 · 입구 표지판 → 노거수 → 연못</button>' +
+      '<button class="step" onclick="addExample(\'oldtree\')"><b>🌳 노거수 비밀 방탈출</b>3곳 · 보통 · 편지, 글자 판, 장부</button>' +
+    '</div></div>' +
+    '<div class="notice">방탈출을 고른 뒤 <b>3. 활동지 인쇄</b> 탭에서 예시 활동지를 인쇄할 수 있습니다.</div>';
+}
+function addExample(kind){ const g = makeExample(kind); db.games[g.id] = g; save(); openGame(g.id); }
+function openGame(id){
+  cur = id; ensureCodes(G());
+  sel = G().order[0] || null;
+  showEditor('장소');
+}
+function delGame(id){ if (!confirm('이 방탈출을 지울까요? 되돌릴 수 없습니다.')) return; delete db.games[id]; save(); renderHome(); }
+function exportGame(id){
+  cur = id;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(G(), null, 2)], { type: 'application/json' }));
+  a.download = (G().title || 'forest-escape') + '.json';
+  a.click();
+}
+function importFile(input){
+  const f = input.files[0]; if (!f) return;
+  f.text().then(t => {
+    const g = JSON.parse(t);
+    if (!g.places || !g.order) throw new Error('bad');
+    g.id = uid(); g.updated = Date.now(); ensureCodes(g);
+    db.games[g.id] = g; save(); renderHome();
+  }).catch(() => alert('이 파일은 방탈출 파일이 아닙니다.'));
+  input.value = '';
+}
+
+/* ===================== 편집 (쉬운 순서: 장소 → 지도 → 활동지) ===================== */
+let editTab = '장소';
+let drawMode = 'pin', penColor = '#b5473a', penSize = 8, mapCanvas = null, drawing = false, lastPt = null;
+function showEditor(tab){
+  editTab = tab || editTab;
+  setTop(G().title || '방탈출 고치기');
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('editor').style.display = 'block';
+  document.getElementById('hbtn').innerHTML =
+    '<button class="ghost" onclick="renderHome()">← 목록</button>' +
+    '<button class="gold" onclick="playGame(cur)">▶ 해 보기</button>';
+  renderEditor();
+}
+function renderEditor(){
+  const g = G();
+  const tabs = [['장소', '1. 장소와 퍼즐'], ['지도', '2. 지도'], ['활동지', '3. 활동지 인쇄']];
+  document.getElementById('editor').innerHTML =
+    '<div class="row" style="align-items:flex-end"><div style="flex:1;min-width:220px"><label style="margin-top:0">방탈출 이름</label>' +
+    '<input value="' + esc(g.title) + '" oninput="setTitle(this.value)"></div></div>' +
+    '<div class="tabs">' + tabs.map(t => '<button class="' + (t[0] === editTab ? 'on' : '') + '" onclick="showEditor(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>' +
+    '<div id="tabbody"></div>';
+  if (editTab === '장소') renderPlaceTab();
+  else if (editTab === '지도') renderMapTab();
+  else renderSheetTab();
+}
+function setTitle(v){ G().title = v; touch(); setTop(v || '방탈출 고치기'); }
+function placeList(){
+  const g = G();
+  return '<div class="card" style="padding:10px"><b>장소 목록</b>' + g.order.map((id, i) => {
+    const p = g.places[id];
+    return '<button class="placebtn' + (id === sel ? ' on' : '') + '" onclick="selectPlace(\'' + id + '\')">' +
+      (id === g.start ? '▶ ' : '') + (i + 1) + '. ' + esc(p.name || '(이름 없음)') + '<br><span style="opacity:.8;font-size:14px">코드 ' + esc(p.code) + '</span></button>';
+  }).join('') + '<button class="gold" style="width:100%;margin-top:8px" onclick="addPlace()">+ 장소 추가</button></div>';
+}
+function renderPlaceTab(){
+  const p = PL(); const g = G();
+  const others = g.order.filter(x => x !== p.id).map(x => '<option value="' + x + '"' + (p.next === x ? ' selected' : '') + '>' + esc(g.places[x].name) + '</option>').join('');
+  const clues = p.clues.map((c, i) =>
+    '<div class="card" style="background:#fafcfa"><label style="margin-top:0">단서 이름 (예: 낡은 편지)</label><input value="' + esc(c.name) + '" oninput="setClue(' + i + ',\'name\',this.value)">' +
+    '<label>단서 내용 (찾으면 보이는 글)</label><textarea oninput="setClue(' + i + ',\'text\',this.value)">' + esc(c.text) + '</textarea>' +
+    '<div class="row" style="margin-top:8px"><button class="danger" onclick="delClue(' + i + ')">이 단서 빼기</button></div></div>').join('');
+  const pz = p.puzzle;
+  document.getElementById('tabbody').innerHTML =
+    '<div class="editlayout"><div>' + placeList() + '</div><div>' + storyCard() +
+    '<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:19px">이 장소: ' + esc(p.name) + '</b>' +
+      '<div class="row">' + (g.start === p.id ? '<span class="muted">✔ 시작 장소</span>' : '<button class="ghost" onclick="setStart()">시작 장소로 정하기</button>') +
+      '<button class="danger" onclick="delPlace()">장소 지우기</button></div></div>' +
+    '<label>장소 이름</label><input value="' + esc(p.name) + '" oninput="setF(\'name\',this.value)">' +
+    '<label>한 줄 장면 (25자 안팎, 가장 먼저 보입니다)</label><input maxlength="40" value="' + esc(p.short || '') + '" oninput="setF(\'short\',this.value)">' +
+    '<label>아이콘</label><select onchange="setF(\'icon\',this.value)">' + ICONS.map(i => '<option' + (i === (p.icon || '📍') ? ' selected' : '') + '>' + i + '</option>').join('') + '</select>' +
+    '<label>자세한 설명 (참가자가 "자세히 읽기"를 누르면 보입니다)</label><textarea oninput="setF(\'text\',this.value)">' + esc(p.text) + '</textarea>' +
+    '<label>이 장소의 사진 (선택)</label>' +
+    (photoSrc(p) ? '<img class="placephoto" src="' + photoSrc(p) + '" alt="장소 사진">' : '<p class="help">사진을 붙이면 장소에 도착했을 때와 활동지에 함께 나옵니다.</p>') +
+    '<div class="row" style="margin-top:6px"><button class="ghost" onclick="pickPhoto(\'placecam\')">📷 사진 찍기</button>' +
+      '<button class="ghost" onclick="pickPhoto(\'placefile\')">🖼️ 사진 고르기</button>' +
+      (photoSrc(p) ? '<button class="danger" onclick="removePlacePhoto()">사진 빼기</button>' : '') + '</div>' +
+    '<input type="file" id="placecam" accept="image/*" capture="environment" style="display:none" onchange="setPlacePhoto(this)">' +
+    '<input type="file" id="placefile" accept="image/*" style="display:none" onchange="setPlacePhoto(this)">' +
+    '<div class="card" style="background:#fbf6e6;margin-top:10px"><b>🎨 아이 그림 (선택)</b><p class="help">흰 종이에 그린 그림을 올리면 흰 배경이 사라지고, 참가자 화면에서 살랑살랑 움직입니다.</p>' +
+    (p.drawing ? '<img class="placephoto" src="' + p.drawing + '" alt="그림" style="mix-blend-mode:multiply;background:#fbf6e6">' : '') +
+    '<div class="row"><button class="ghost" onclick="pickPhoto(\'drawfile\')">🎨 그림 올리기</button>' + (p.drawing ? '<button class="danger" onclick="removeDrawing()">그림 빼기</button>' : '') + '</div>' +
+    '<input type="file" id="drawfile" accept="image/*" style="display:none" onchange="setDrawing(this)"></div>' +
+    '<div class="card" style="background:#f4faf2;margin-top:10px"><b>🌿 도감 카드 (선택)</b><p class="help">이 장소에서 만나는 나무나 식물입니다. 참가자가 도착하면 도감에 모입니다.</p>' +
+    '<label>이름 (예: 느티나무)</label><input value="' + esc((p.species && p.species.name) || '') + '" oninput="setSp(\'name\',this.value)">' +
+    '<label>학명 (선택, 예: Zelkova serrata)</label><input value="' + esc((p.species && p.species.latin) || '') + '" oninput="setSp(\'latin\',this.value)">' +
+    '<label>한 줄 설명 (40자 이내)</label><input maxlength="40" value="' + esc((p.species && p.species.line) || '') + '" oninput="setSp(\'line\',this.value)"></div>' +
+    '<div class="notice" style="margin-top:12px"><b>이 장소의 코드:</b> <span class="codebig">' + esc(p.code) + '</span><br><span class="help">이 4자리를 카드에 적어 장소에 붙이세요. 참가자는 카메라로 찍거나 직접 입력해서 이 장소로 옵니다.</span>' +
+    '<div class="row" style="margin-top:8px"><button class="ghost" onclick="printCard()">장소 카드 인쇄</button></div></div></div>' +
+    '<div class="card"><b style="font-size:18px">단서 (찾을 수 있는 것)</b><p class="help">장소에서 참가자가 누르면 얻는 물건이나 글입니다.</p>' + clues +
+      '<button class="ghost" onclick="addClue()">+ 단서 추가</button></div>' +
+    '<div class="card"><b style="font-size:18px">퍼즐 (정답을 맞혀야 다음 장소로 갈 수 있어요)</b>' +
+    (pz ?
+      '<label>미션 방식</label><select onchange="setPzMode(this.value)"><option value="text"' + (isPhoto(PL()) ? '' : ' selected') + '>글자로 답하기</option><option value="photo"' + (isPhoto(PL()) ? ' selected' : '') + '>사진 찍기 미션 (참가자가 사진을 찍어 확인)</option></select>' +
+      '<label>퍼즐 종류 (예: 숫자 자물쇠, 글자 맞추기)</label><input value="' + esc(pz.kind) + '" oninput="setPz(\'kind\',this.value)">' +
+      '<label>문제</label><textarea oninput="setPz(\'question\',this.value)">' + esc(pz.question) + '</textarea>' +
+      (isPhoto(PL()) ? '' :
+      '<label>정답 (띄어쓰기와 대소문자는 무시합니다)</label><input value="' + esc(pz.answer) + '" oninput="setPz(\'answer\',this.value)">' +
+      '<label>힌트 (힌트 버튼을 누르면 보입니다)</label><input value="' + esc(pz.hint) + '" oninput="setPz(\'hint\',this.value)">') +
+      '<label>정답 후 얻는 단서 이름 (없으면 비워 두세요)</label><input value="' + esc(pz.reward ? pz.reward.name : '') + '" oninput="setReward(\'name\',this.value)">' +
+      '<label>얻는 단서 내용</label><input value="' + esc(pz.reward ? pz.reward.text : '') + '" oninput="setReward(\'text\',this.value)">' +
+      '<div class="row" style="margin-top:8px"><button class="danger" onclick="delPuzzle()">퍼즐 빼기</button></div>'
+      : '<p class="muted">이 장소에는 퍼즐이 없습니다. 퍼즐이 없으면 바로 다음 장소로 갈 수 있습니다.</p><button class="ghost" onclick="addPuzzle()">+ 퍼즐 추가</button>') +
+    '</div>' +
+    '<div class="card"><label style="margin-top:0">다음 장소 (이 장소를 통과하면 갈 곳)</label>' +
+    '<select onchange="setF(\'next\',this.value)"><option value="">(없음 · 여기가 마지막 장소)</option>' + others + '</select>' +
+    '<label>마지막에 나오는 축하 글</label><textarea oninput="setEnd(this.value)">' + esc(g.end) + '</textarea></div>' +
+    '</div></div>';
+}
+function selectPlace(id){ sel = id; renderEditor(); }
+function addPlace(){
+  const g = G(); const id = uid();
+  g.places[id] = { id, name: '장소 ' + (g.order.length + 1), text: '', x: 50, y: 50, clues: [], puzzle: null, next: '', sheet: '' };
+  g.places[id].code = newCode(g);
+  g.order.push(id); if (!g.start) g.start = id;
+  sel = id; touch(); renderEditor();
+}
+function delPlace(){
+  const g = G();
+  if (g.order.length <= 1) { alert('장소는 최소 한 곳 있어야 합니다.'); return; }
+  if (!confirm('이 장소를 지울까요?')) return;
+  delete g.places[sel];
+  g.order = g.order.filter(x => x !== sel);
+  for (const p of Object.values(g.places)) if (p.next === sel) p.next = '';
+  if (g.start === sel) g.start = g.order[0];
+  sel = g.order[0]; touch(); renderEditor();
+}
+function setStart(){ G().start = sel; touch(); renderEditor(); }
+function setEnd(v){ G().end = v; touch(); }
+function setF(k, v){ PL()[k] = v; touch(); if (k === 'name') renderEditor(); }
+function addClue(){ PL().clues.push({ name: '단서 ' + (PL().clues.length + 1), text: '' }); touch(); renderEditor(); }
+function setClue(i, k, v){ PL().clues[i][k] = v; touch(); }
+function delClue(i){ PL().clues.splice(i, 1); touch(); renderEditor(); }
+function addPuzzle(){ PL().puzzle = { kind: '질문', question: '', answer: '', hint: '', reward: null }; touch(); renderEditor(); }
+function delPuzzle(){ PL().puzzle = null; touch(); renderEditor(); }
+function setPz(k, v){ PL().puzzle[k] = v; touch(); }
+const PHOTO_MARK = '__photo__';
+function isPhoto(p){ return !!(p && p.puzzle && p.puzzle.answer === PHOTO_MARK); }
+function setPzMode(v){
+  const pz = PL().puzzle;
+  if (v === 'photo') { pz.answer = PHOTO_MARK; if (!pz.kind || pz.kind === '사진 찍기') pz.kind = '사진 찍기'; }
+  else if (pz.answer === PHOTO_MARK) { pz.answer = ''; }
+  touch(); renderEditor();
+}
+function setReward(k, v){
+  const pz = PL().puzzle;
+  if (!pz.reward) pz.reward = { name: '', text: '' };
+  pz.reward[k] = v;
+  if (!pz.reward.name && !pz.reward.text) pz.reward = null;
+  touch();
+}
+
+/* ===================== 지도 (사진 올리기 또는 직접 그리기, 장소 위치 찍기) ===================== */
+function renderMapTab(){
+  const g = G();
+  if (!g.map) g.map = { img: '', draw: '' };
+  const hasMap = !!(g.map.img || g.map.draw || g.map.blank);
+  let body;
+  if (!hasMap) {
+    body = '<div class="card"><b style="font-size:18px">지도를 만들어 볼까요?</b><p class="help">두 가지 중 하나를 고르세요. 나중에 바꿀 수 있습니다.</p>' +
+      '<p class="help" style="margin-top:10px"><b>미리 만든 그림 지도</b>사진 없이 바로 쓸 수 있는 그림 지도입니다.</p>' +
+      '<div class="drawbar">' + TPL_LIST.map(t => '<button class="ghost" onclick="useTemplate(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>' +
+      styleChooser() +
+      '<div class="steps" style="margin-top:10px">' +
+        '<button class="step" onclick="pickPhoto(\'mapcam\')"><b>📷 사진 찍기</b>휴대전화나 태블릿 카메라로 지도나 공원을 찍습니다.</button>' +
+        '<button class="step" onclick="pickPhoto(\'mapfile\')"><b>🖼️ 사진 고르기</b>저장된 사진이나 손으로 그린 지도 사진을 고릅니다.</button>' +
+        '<button class="step" onclick="startBlankMap()"><b>🖊️ 직접 그리기</b>빈 종이 위에 손가락이나 마우스로 그립니다.</button>' +
+      '</div>' + photoInputs() + '</div>';
+  } else {
+    body = '<div class="drawbar">' +
+        '<button class="' + (drawMode === 'pin' ? 'on' : 'ghost') + '" onclick="setMode(\'pin\')">📍 장소 위치 찍기</button>' +
+        '<button class="' + (drawMode === 'pen' ? 'on' : 'ghost') + '" onclick="setMode(\'pen\')">🖊️ 그리기</button>' +
+        '<button class="' + (drawMode === 'erase' ? 'on' : 'ghost') + '" onclick="setMode(\'erase\')">지우개</button>' +
+        '<select style="width:auto;margin:0" onchange="penColor=this.value">' + [['#b5473a','빨강'],['#213126','검정'],['#2f6fb5','파랑'],['#b98a2c','노랑']].map(c => '<option value="' + c[0] + '"' + (c[0] === penColor ? ' selected' : '') + '>' + c[1] + '</option>').join('') + '</select>' +
+        '<select style="width:auto;margin:0" onchange="penSize=+this.value">' + [[4,'가늘게'],[8,'보통'],[14,'굵게']].map(s => '<option value="' + s[0] + '"' + (s[0] === penSize ? ' selected' : '') + '>' + s[1] + '</option>').join('') + '</select>' +
+      '</div>' +
+      '<p class="help" style="margin-bottom:8px">' +
+        (drawMode === 'pin' ? '<b>장소 위치 찍기:</b> 지도에서 <b>' + esc(PL().name) + '</b>이(가) 있는 곳을 누르세요. 숫자 표시가 그 장소입니다.' :
+         drawMode === 'pen' ? '<b>그리기:</b> 지도 위에 길, 나무, 연못을 그리세요.' : '<b>지우개:</b> 지나간 곳의 그림이 지워집니다.') + '</p>' +
+      '<div class="mapbox" id="mapbox" onpointerdown="mapDown(event)" onpointermove="mapMove(event)" onpointerup="mapUp()" onpointerleave="mapUp()">' +
+        (g.map.img ? '<img src="' + g.map.img + '" alt="지도">' : '') +
+        '<canvas id="mapcan" width="1200" height="900"></canvas>' +
+        routeSvg(g.order.map(id => g.places[id])) +
+        g.order.map((id, i) => { const p = g.places[id]; return '<div class="pin' + (id === sel ? ' on' : '') + '" style="left:' + p.x + '%;top:' + p.y + '%" onpointerdown="event.stopPropagation();selectPlace(\'' + id + '\')">' + (i + 1) + '. ' + esc(p.name) + '</div>'; }).join('') +
+      '</div>' +
+      '<div style="margin-top:12px">' + styleChooser(true) + '</div>' +
+      '<div class="row" style="margin-top:10px"><button class="ghost" onclick="pickPhoto(\'mapcam\')">📷 사진 찍기</button>' +
+        '<button class="ghost" onclick="pickPhoto(\'mapfile\')">🖼️ 사진 고르기</button>' +
+        '<button class="gold" onclick="printTripMap()">🗺️ 탐방 지도 인쇄</button>' +
+        '<button class="danger" onclick="clearMap()">지도 지우기</button></div>' + photoInputs();
+  }
+  document.getElementById('tabbody').innerHTML = '<div class="card">' + body + '</div>';
+  if (hasMap) setupCanvas();
+}
+function setMode(m){ drawMode = m; renderMapTab(); }
+function startBlankMap(){ G().map = { img: '', draw: '', blank: true }; touch(); renderMapTab(); }
+let mapStyle = 'watercolor';
+const MAP_STYLES = [['watercolor', '🎨 수채화'], ['pencil', '✏️ 연필 스케치'], ['storybook', '🧩 동화 지도'], ['original', '원본 사진']];
+function styleChooser(afterMap){
+  const g = G();
+  const cur = (g.map && g.map.style) || mapStyle;
+  const note = afterMap ? (g.map && g.map.orig ? '' : '<p class="help">그림 템플릿, 예시 지도, 직접 그린 지도는 스타일을 바꿀 수 없습니다.</p>') : '<p class="help">사진을 올릴 때 이 스타일로 바꿔 줍니다.</p>';
+  return '<div class="card" style="background:#fafcfa;padding:10px"><b>그림 스타일</b>' + note +
+    '<div class="drawbar">' + MAP_STYLES.map(s => '<button class="' + (s[0] === cur ? 'on' : 'ghost') + '" onclick="chooseStyle(\'' + s[0] + '\')">' + s[1] + '</button>').join('') + '</div>' +
+    (afterMap && g.map && g.map.orig ? '<button class="gold" onclick="restyleMap()">이 스타일로 다시 바꾸기</button>' : '') + '</div>';
+}
+function photoInputs(){
+  return '<input type="file" id="mapcam" accept="image/*" capture="environment" style="display:none" onchange="uploadMap(this)">' +
+         '<input type="file" id="mapfile" accept="image/*" style="display:none" onchange="uploadMap(this)">';
+}
+function pickPhoto(id){ document.getElementById(id).click(); }
+function chooseStyle(k){
+  mapStyle = k;
+  if (G().map) { G().map.style = k; touch(); }
+  renderMapTab();
+}
+function loadImage(src, cb){
+  const im = new Image();
+  im.onload = () => cb(im);
+  im.onerror = () => alert('이 사진을 읽을 수 없습니다. 다른 사진을 골라 주세요.');
+  im.src = src;
+}
+function canvasFromImage(im, max){
+  const sc = Math.min(1, max / Math.max(im.width, im.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc));
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  return c;
+}
+function boxBlur(g, w, h){
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let sum = 0, n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx >= 0 && yy >= 0 && xx < w && yy < h) { sum += g[yy * w + xx]; n++; }
+    }
+    out[y * w + x] = sum / n;
+  }
+  return out;
+}
+function edgeMap(g, w, h){
+  const out = new Float32Array(w * h);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x;
+    const gx = -g[i - w - 1] - 2 * g[i - 1] - g[i + w - 1] + g[i - w + 1] + 2 * g[i + 1] + g[i + w + 1];
+    const gy = -g[i - w - 1] - 2 * g[i - w] - g[i - w + 1] + g[i + w - 1] + 2 * g[i + w] + g[i + w + 1];
+    out[i] = Math.sqrt(gx * gx + gy * gy);
+  }
+  return out;
+}
+/* 사진을 그림 스타일로 바꿉니다. 결과는 JPEG 주소로 돌려줍니다. */
+function styleCanvas(src, style){
+  if (style === 'original') return src.toDataURL('image/jpeg', 0.88);
+  const w = src.width, h = src.height;
+  const work = document.createElement('canvas'); work.width = w; work.height = h;
+  const wx = work.getContext('2d');
+  wx.drawImage(src, 0, 0);
+  const id = wx.getImageData(0, 0, w, h); const d = id.data;
+  const gray = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) gray[i] = 0.3 * d[4 * i] + 0.59 * d[4 * i + 1] + 0.11 * d[4 * i + 2];
+  const edges = edgeMap(gray, w, h);
+  const clamp = v => Math.max(0, Math.min(255, v));
+  if (style === 'watercolor') {
+    const step = 255 / 5;
+    const soft = boxBlur(gray, w, h);
+    for (let i = 0; i < w * h; i++) {
+      for (let k = 0; k < 3; k++) {
+        const j = 4 * i + k;
+        let v = Math.round(d[j] / step) * step;
+        v = v * 0.85 + 255 * 0.15 + (Math.random() * 10 - 5);
+        d[j] = clamp(v);
+      }
+      if (edges[i] > 60) for (let k = 0; k < 3; k++) d[4 * i + k] *= 0.78;
+    }
+    void soft;
+  } else if (style === 'pencil') {
+    const blur = boxBlur(gray, w, h);
+    const paper = [246, 239, 217];
+    for (let i = 0; i < w * h; i++) {
+      const res = Math.min(255, gray[i] * 255 / (blur[i] + 1)) / 255;
+      const ink = edges[i] > 90 ? 0.6 : 1;
+      // 연필 선에 원래 색을 조금 섞어 색연필 느낌을 냅니다
+      for (let k = 0; k < 3; k++) {
+        const colored = d[4 * i + k] * 0.4 + 255 * 0.6 * res;
+        d[4 * i + k] = clamp(colored * (paper[k] / 255) * ink);
+      }
+    }
+  } else if (style === 'storybook') {
+    const step = 255 / 5;
+    for (let i = 0; i < w * h; i++) {
+      const r = d[4 * i], gg = d[4 * i + 1], b = d[4 * i + 2];
+      const avg = (r + gg + b) / 3;
+      const sat = (v) => clamp(avg + (v - avg) * 1.35);
+      const q = (v) => Math.round(sat(v) / step) * step;
+      if (edges[i] > 70) { d[4 * i] = 58; d[4 * i + 1] = 46; d[4 * i + 2] = 37; }
+      else {
+        d[4 * i] = q(r) * 0.92 + 255 * 0.08;
+        d[4 * i + 1] = q(gg) * 0.92 + 250 * 0.08;
+        d[4 * i + 2] = q(b) * 0.92 + 235 * 0.08;
+      }
+    }
+  }
+  wx.putImageData(id, 0, 0);
+  return work.toDataURL('image/jpeg', 0.88);
+}
+const TPL_LIST = [['gouache', '🎨 수채 그림 지도'], ['pencil', '✏️ 색연필 마을 지도'], ['flat', '🧩 동화 평면 지도']];
+const TPL_COLORS = {
+  gouache: { bg: '#f6e9c7', hill: '#8fbf78', hill2: '#5f9e5c', river: '#7fb2d9', road: '#e7c98a', house: '#f3ead6', roof: '#d2644a', tree: '#4f8a4a', line: '#6b4f32', op: '0.92', dash: '' },
+  pencil:  { bg: '#fbf7ea', hill: '#c9dfa8', hill2: '#a9cf8a', river: '#b9d6ea', road: '#f1dfa6', house: '#ffffff', roof: '#e08a6a', tree: '#8ab877', line: '#5b5247', op: '0.85', dash: '6 4' },
+  flat:    { bg: '#fff3d9', hill: '#8ccf9a', hill2: '#5fb377', river: '#88b8e0', road: '#ffd27a', house: '#ffffff', roof: '#f08a7e', tree: '#3f9a63', line: '#3d3a40', op: '1', dash: '' }
+};
+/* 미리 만든 그림 지도 템플릿 (SVG). 외부 서비스나 사진을 쓰지 않습니다. */
+function tplSvg(kind){
+  const c = TPL_COLORS[kind] || TPL_COLORS.flat;
+  const houses = [[140,300],[330,520],[880,600],[1000,300],[620,140]];
+  const trees = [[480,380],[560,600],[740,250],[1080,500],[250,700],[900,760],[400,200],[1130,760]];
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">';
+  s += '<defs>' +
+    '<filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>' +
+    '<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 -1.6 0.9"/></filter>' +
+    '<pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="14" stroke="' + c.line + '" stroke-width="1.6" opacity="0.22"/></pattern>' +
+    '</defs>';
+  s += '<rect width="1200" height="900" fill="' + c.bg + '"/><g filter="url(#hand)">';
+  s += '<ellipse cx="260" cy="860" rx="420" ry="150" fill="' + c.hill + '" opacity="' + c.op + '"/>';
+  s += '<ellipse cx="860" cy="880" rx="480" ry="170" fill="' + c.hill2 + '" opacity="' + c.op + '"/>';
+  s += '<path d="M0 430 C300 380 420 540 620 480 S950 380 1200 450" fill="none" stroke="' + c.river + '" stroke-width="92" stroke-linecap="round" opacity="' + c.op + '"/>';
+  s += '<path d="M0 230 C300 190 500 310 800 262 S1100 240 1200 300" fill="none" stroke="' + c.road + '" stroke-width="44" opacity="' + c.op + '"/>';
+  s += '<path d="M600 900 C560 760 700 640 660 430" fill="none" stroke="' + c.road + '" stroke-width="30" opacity="' + c.op + '"/>';
+  if (c.dash) s += '<path d="M0 230 C300 190 500 310 800 262 S1100 240 1200 300" fill="none" stroke="' + c.line + '" stroke-width="2" stroke-dasharray="' + c.dash + '" opacity="0.5"/>';
+  houses.forEach(([x,y]) => {
+    s += '<rect x="' + x + '" y="' + y + '" width="78" height="62" fill="' + c.house + '" stroke="' + c.line + '" stroke-width="3"/>';
+    s += '<polygon points="' + (x-8) + ',' + y + ' ' + (x+39) + ',' + (y-42) + ' ' + (x+86) + ',' + y + '" fill="' + c.roof + '" stroke="' + c.line + '" stroke-width="3"/>';
+    s += '<rect x="' + (x+30) + '" y="' + (y+30) + '" width="18" height="32" fill="' + c.line + '"/>';
+  });
+  trees.forEach(([x,y]) => {
+    s += '<rect x="' + (x-6) + '" y="' + (y) + '" width="12" height="38" fill="' + c.line + '"/>';
+    s += '<circle cx="' + x + '" cy="' + (y-22) + '" r="36" fill="' + c.tree + '" stroke="' + c.line + '" stroke-width="2.5" opacity="' + c.op + '"/>';
+  });
+  s += '</g>';
+  s += '<rect width="1200" height="900" fill="#000" filter="url(#grain)" opacity="0.22"/>';
+  s += '<rect width="1200" height="900" fill="url(#hatch)"/>';
+  s += '</svg>';
+  return s;
+}
+/* 탐방 경로: 장소를 순서대로 잇는 점선 (퍼센트 좌표) */
+function routeSvg(places){
+  if (places.length < 2) return '';
+  const pts = places.map(p => p.x + ',' + p.y).join(' ');
+  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1"><polyline points="' + pts + '" fill="none" stroke="#c4502f" stroke-width="0.7" stroke-dasharray="2 1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-width:3px"/></svg>';
+}
+function useTemplate(kind){
+  const svg = tplSvg(kind);
+  G().map = { img: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), orig: '', style: kind, draw: (G().map && G().map.draw) || '', blank: false };
+  touch(); renderMapTab();
+}
+function uploadMap(input){
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    loadImage(r.result, im => {
+      const orig = canvasFromImage(im, 1000).toDataURL('image/jpeg', 0.85);
+      loadImage(orig, im2 => {
+        const style = mapStyle;
+        const img = styleCanvas(canvasFromImage(im2, 1200), style);
+        G().map = { img, orig, style, draw: (G().map && G().map.draw) || '', blank: false };
+        touch(); renderMapTab();
+      });
+    });
+  };
+  r.readAsDataURL(f);
+  input.value = '';
+}
+function restyleMap(){
+  const m = G().map;
+  if (!m || !m.orig) return;
+  loadImage(m.orig, im => {
+    m.img = styleCanvas(canvasFromImage(im, 1200), mapStyle);
+    m.style = mapStyle;
+    touch(); renderMapTab();
+  });
+}
+function clearMap(){ if (!confirm('지도를 모두 지울까요? (장소 위치는 남습니다)')) return; G().map = { img: '', draw: '', blank: false }; touch(); renderMapTab(); }
+function setupCanvas(){
+  mapCanvas = document.getElementById('mapcan');
+  const ctx = mapCanvas.getContext('2d');
+  ctx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
+  if (G().map.draw) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, mapCanvas.width, mapCanvas.height); im.src = G().map.draw; }
+}
+function pt(e){ const r = mapCanvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; }
+function mapDown(e){
+  if (!mapCanvas) return;
+  const q = pt(e);
+  if (drawMode === 'pin') {
+    const p = PL(); p.x = Math.round(q.x * 1000) / 10; p.y = Math.round(q.y * 1000) / 10;
+    touch(); renderMapTab(); return;
+  }
+  drawing = true; lastPt = q;
+  mapDraw(q, q);
+}
+function mapMove(e){ if (!drawing || drawMode === 'pin') return; const q = pt(e); mapDraw(lastPt, q); lastPt = q; }
+function mapUp(){
+  if (!drawing) return;
+  drawing = false;
+  G().map.draw = mapCanvas.toDataURL('image/png');
+  touch();
+}
+function mapDraw(a, b){
+  const ctx = mapCanvas.getContext('2d');
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(a.x * mapCanvas.width, a.y * mapCanvas.height);
+  ctx.lineTo(b.x * mapCanvas.width, b.y * mapCanvas.height);
+  if (drawMode === 'erase') { ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = penSize * 4; ctx.strokeStyle = 'rgba(0,0,0,1)'; }
+  else { ctx.globalCompositeOperation = 'source-over'; ctx.lineWidth = penSize * 1.5; ctx.strokeStyle = penColor; }
+  ctx.stroke();
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/* ===================== QR 코드 만들기 (직접 만든 작은 QR 생성기) =====================
+   버전 1 (21×21칸), 오류정정 M, 바이트 방식, 최대 14글자. 장소 코드(4글자)에 충분합니다. */
+const GF_EXP = new Array(512), GF_LOG = new Array(256);
+(function(){
+  let x = 1;
+  for (let i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11D; }
+  for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+})();
+function gfMul(a, b){ return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+function rsEncode(data, n){
+  let gen = [1];
+  for (let i = 0; i < n; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j++) { next[j] ^= gen[j]; next[j + 1] ^= gfMul(gen[j], GF_EXP[i]); }
+    gen = next;
+  }
+  const res = new Array(n).fill(0);
+  for (const d of data) {
+    const factor = d ^ res[0];
+    res.shift(); res.push(0);
+    for (let i = 0; i < n; i++) res[i] ^= gfMul(gen[i + 1], factor);
+  }
+  return res;
+}
+function qrSvg(text){
+  const bytes = Array.from(new TextEncoder().encode(String(text)));
+  if (bytes.length > 14) return null;
+  const bits = [];
+  const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(0b0100, 4); put(bytes.length, 8);
+  bytes.forEach(b => put(b, 8));
+  for (let i = 0; i < 4 && bits.length < 128; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) { let v = 0; for (let j = 0; j < 8; j++) v = v * 2 + bits[i + j]; data.push(v); }
+  for (let pad = 0; data.length < 16; pad++) data.push(pad % 2 ? 0x11 : 0xEC);
+  const all = data.concat(rsEncode(data, 10));
+  const allBits = [];
+  all.forEach(v => { for (let i = 7; i >= 0; i--) allBits.push((v >>> i) & 1); });
+
+  const size = 21;
+  const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+  const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+  const setF = (x, y, v) => { mod[y][x] = !!v; fn[y][x] = true; };
+  const finder = (cx, cy) => {
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const xx = cx + dx, yy = cy + dy;
+      if (xx < 0 || yy < 0 || xx >= size || yy >= size) continue;
+      const d = Math.max(Math.abs(dx), Math.abs(dy));
+      setF(xx, yy, d !== 2 && d !== 4);
+    }
+  };
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  for (let i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+  // 형식 정보 자리 (나중에 채움)
+  for (let i = 0; i <= 8; i++) { if (!fn[8][i]) setF(i, 8, false); if (!fn[i][8]) setF(8, i, false); }
+  for (let i = 0; i < 8; i++) { setF(size - 1 - i, 8, false); setF(8, size - 1 - i, false); }
+  // 형식 정보 값 (오류정정 M, 마스크 0)
+  let rem = 0; for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+  const fmt = ((0 << 10) | rem) ^ 0x5412;
+  const fb = i => (fmt >>> i) & 1;
+  for (let i = 0; i <= 5; i++) setF(8, i, fb(i));
+  setF(8, 7, fb(6)); setF(8, 8, fb(7)); setF(7, 8, fb(8));
+  for (let i = 9; i < 15; i++) setF(14 - i, 8, fb(i));
+  for (let i = 0; i < 8; i++) setF(size - 1 - i, 8, fb(i));
+  for (let i = 8; i < 15; i++) setF(8, size - 15 + i, fb(i));
+  setF(8, size - 8, true);
+  // 데이터 배치 (지그재그), 마스크 0 적용
+  let idx = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+      const x = right - j;
+      const upward = ((right + 1) & 2) === 0;
+      const y = upward ? size - 1 - vert : vert;
+      if (fn[y][x]) continue;
+      let bit = idx < allBits.length ? allBits[idx] : 0;
+      idx++;
+      if ((x + y) % 2 === 0) bit ^= 1;
+      mod[y][x] = !!bit;
+    }
+  }
+  let rects = '';
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (mod[y][x]) rects += '<rect x="' + (x + 4) + '" y="' + (y + 4) + '" width="1" height="1"/>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (size + 8) + ' ' + (size + 8) + '" shape-rendering="crispEdges"><rect width="' + (size + 8) + '" height="' + (size + 8) + '" fill="#fff"/><g fill="#000">' + rects + '</g></svg>';
+}
+
+/* ===================== 활동지와 카드 인쇄 ===================== */
+function renderSheetTab(){
+  document.getElementById('tabbody').innerHTML =
+    '<div class="card"><b style="font-size:18px">활동지 인쇄</b>' +
+    '<p class="help">인쇄 창이 열리면 "인쇄" 또는 "PDF로 저장"을 고르세요. 장소마다 한 장씩 나옵니다.</p>' +
+    '<div class="row" style="margin-top:10px">' +
+      '<button onclick="printSheets()">📝 장소별 활동지 인쇄</button>' +
+      '<button class="ghost" onclick="printBlank()">빈 활동지 (한 장)</button>' +
+      '<button class="ghost" onclick="printCard()">장소 카드 인쇄 (코드)</button></div>' +
+    '<div class="notice" style="margin-top:12px"><b>활동지에는 무엇이 있나요?</b><ul style="margin:6px 0 0 18px;padding:0">' +
+      '<li>장소 이름과 보이는 것 3가지 적는 칸</li><li>찾은 단서와 퍼즐 답 칸</li><li>느낀 점 한 줄</li>' +
+      '<li>예시 방탈출은 채워진 답 예시가 함께 나옵니다</li></ul></div></div>';
+}
+function sheetHtml(title, body){
+  return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' +
+    'body{font-family:"Malgun Gothic",sans-serif;color:#222;margin:20px;font-size:16px}' +
+    'h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:14px 0 4px}' +
+    '.page{page-break-after:always;border-bottom:1px dashed #aaa;padding-bottom:14px;margin-bottom:14px}' +
+    '.line{border-bottom:1px solid #777;height:30px;margin:6px 0}.box{border:1px solid #777;border-radius:8px;padding:8px;min-height:60px;margin:6px 0}' +
+    '.ex{color:#2f6fb5;font-style:italic}.code{font-size:26px;letter-spacing:5px;font-weight:bold}' +
+    '.card{border:2px solid #333;border-radius:10px;padding:12px;margin:10px;width:280px;display:inline-block;vertical-align:top;page-break-inside:avoid;text-align:center}' +
+    '.qr svg{width:170px;height:170px;display:block;margin:6px auto}' +
+    '</style></head><body>' + body + '<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script></body></html>';
+}
+/* 인쇄 미리보기: 앱 안에서 보여 준 뒤 인쇄합니다 */
+function cleanPrintHtml(html){ return html.replace(/<script>[\s\S]*?<\/script>/, ''); }
+function openPrint(html){
+  const clean = cleanPrintHtml(html);
+  window.__printClean = clean;
+  const ov = document.createElement('div');
+  ov.id = 'preview';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;flex-direction:column;padding:10px;gap:8px';
+  ov.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:#fff;padding:10px;border-radius:10px">' +
+    '<b style="font-size:18px">인쇄 미리보기</b>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="printPreview()">🖨️ 인쇄하기</button>' +
+    '<button class="ghost" onclick="saveHtmlFile()">파일로 저장</button><button class="ghost" onclick="closePreview()">닫기</button></div></div>' +
+    '<iframe id="pvframe" style="flex:1;width:100%;background:#fff;border-radius:10px;border:0"></iframe>';
+  document.body.appendChild(ov);
+  document.getElementById('pvframe').srcdoc = clean;
+}
+function printPreview(){ const f = document.getElementById('pvframe'); if (f) { f.contentWindow.focus(); f.contentWindow.print(); } }
+function closePreview(){ const ov = document.getElementById('preview'); if (ov) ov.remove(); }
+function saveHtmlFile(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([window.__printClean || ''], { type: 'text/html;charset=utf-8' }));
+  a.download = '활동지.html';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+/* 장소 사진: 안전한 그림 주소만 씁니다 */
+function photoSrc(p){ return (p && p.photo && /^data:image\/(jpeg|png);base64,/.test(p.photo)) ? p.photo : ''; }
+function photoBlock(p){ const src = photoSrc(p); return src ? '<img class="placephoto" src="' + src + '" alt="' + esc(p.name) + ' 사진">' : ''; }
+function setPlacePhoto(input){
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => loadImage(r.result, im => {
+    PL().photo = canvasFromImage(im, 800).toDataURL('image/jpeg', 0.82);
+    touch(); renderPlaceTab();
+  });
+  r.readAsDataURL(f);
+  input.value = '';
+}
+function setSp(k, v){ const p = PL(); p.species = p.species || { name: '', latin: '', line: '' }; p.species[k] = v; touch(); }
+function setDrawing(input){
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => loadImage(r.result, im => { PL().drawing = canvasFromImage(im, 600).toDataURL('image/jpeg', 0.85); touch(); renderPlaceTab(); });
+  r.readAsDataURL(f); input.value = '';
+}
+function removeDrawing(){ delete PL().drawing; touch(); renderPlaceTab(); }
+function drawBlock(p){
+  const alive = pl.alive && pl.alive[p.id];
+  return '<div class="drawbox' + (alive ? ' alive' : '') + '"><img src="' + p.drawing + '" alt="' + esc(p.name) + ' 그림">' +
+    (alive ? '<div class="sparkle">✨ 그림이 살아났어요!</div>' : '<div class="row" style="justify-content:center"><button class="gold" onclick="makeAlive()">✨ 그림 살리기</button></div>') + '</div>';
+}
+function makeAlive(){ pl.alive = pl.alive || {}; pl.alive[pl.at] = true; renderPlay(); }
+function removePlacePhoto(){ delete PL().photo; touch(); renderPlaceTab(); }
+function printSheets(){
+  const g = G();
+  const body = g.order.map((id, i) => {
+    const p = g.places[id];
+    return '<div class="page"><h1>' + (i + 1) + '. ' + esc(p.name) + '</h1>' +
+      (photoSrc(p) ? '<img src="' + photoSrc(p) + '" style="max-width:100%;max-height:260px;border-radius:8px;margin:6px 0">' : '') +
+      (p.species && p.species.name ? '<p><b>🌿 찾을 나무·식물:</b> ' + esc(p.species.name) + (p.species.latin ? ' (' + esc(p.species.latin) + ')' : '') + '</p>' : '') +
+      '<p>' + esc(p.text) + '</p>' +
+      '<h2>① 보이는 것 3가지</h2><div class="line"></div><div class="line"></div><div class="line"></div>' +
+      '<h2>② 찾은 단서</h2><div class="box">' + (p.sheet ? '<span class="ex">예: ' + esc(p.sheet) + '</span>' : '') + '</div>' +
+      (p.puzzle ? '<h2>③ 퍼즐 답 (' + esc(p.puzzle.kind) + ')</h2><p>' + esc(p.puzzle.question) + '</p><div class="line"></div>' : '') +
+      '<h2>④ 느낀 점 한 줄</h2><div class="line"></div></div>';
+  }).join('');
+  openPrint(sheetHtml(g.title + ' 활동지', '<h1>' + esc(g.title) + ' · 활동지</h1><p>이름: ____________ 날짜: ________</p>' + storyBlock(g) + body));
+}
+function printBlank(){
+  const body = '<h1>야외 방탈출 활동지</h1><p>이름: ____________ 날짜: ________ 방탈출 이름: ____________</p>' +
+    '<h2>① 장소 이름: ____________</h2><h2>② 보이는 것 3가지</h2><div class="line"></div><div class="line"></div><div class="line"></div>' +
+    '<h2>③ 찾은 단서</h2><div class="box"></div><h2>④ 퍼즐 답</h2><div class="line"></div>' +
+    '<h2>⑤ 느낀 점 한 줄</h2><div class="line"></div><div class="line"></div>';
+  openPrint(sheetHtml('빈 활동지', body));
+}
+function printTripMap(){
+  const g = G();
+  if (!g.map || !(g.map.img || g.map.blank)) { alert('먼저 지도를 만들어 주세요.'); return; }
+  const pins = g.order.map((id, i) => '<div class="pin" style="left:' + g.places[id].x + '%;top:' + g.places[id].y + '%">' + (i + 1) + '</div>').join('');
+  const map = '<div class="mapbox">' + (g.map.img ? '<img src="' + g.map.img + '" alt="지도">' : '') +
+    (g.map.draw ? '<img src="' + g.map.draw + '" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%">' : '') +
+    routeSvg(g.order.map(id => g.places[id])) + pins + '</div>';
+  const legend = g.order.map((id, i) => { const p = g.places[id]; return '<div class="card" style="margin:8px 0"><b>' + (i + 1) + '. ' + esc(p.name) + '</b>' + (photoSrc(p) ? '<img src="' + photoSrc(p) + '" style="max-width:100%;max-height:200px;border-radius:8px;display:block;margin:6px 0">' : '') + '<p>' + esc(p.text) + '</p><div class="line"></div></div>'; }).join('');
+  openPrint(sheetHtml(g.title + ' 탐방 지도', '<h1>' + esc(g.title) + ' · 탐방 지도</h1><p>선을 따라 번호 순서대로 다녀온 곳을 기록해 보세요.</p>' + map + '<h2>장소별 기록</h2>' + legend));
+}
+function printCard(){
+  const g = G();
+  const cards = g.order.map((id, i) => { const p = g.places[id]; return '<div class="card"><div style="font-size:18px;font-weight:bold">' + (i + 1) + '. ' + esc(p.name) + '</div><div class="qr">' + (qrSvg(p.code) || '') + '</div><div class="code">' + esc(p.code) + '</div><div style="font-size:13px">' + esc(p.text) + '</div></div>'; }).join('');
+  openPrint(sheetHtml(g.title + ' 장소 카드', '<h1>' + esc(g.title) + ' · 장소 카드</h1><p>참가자는 QR을 카메라로 찍거나, 아래 4글자 코드를 입력합니다.</p>' + cards));
+}
+
+/* ===================== 참가자 화면 ===================== */
+const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+function playGame(id){
+  if (!id || !db.games[id]) return;
+  cur = id; const g = G();
+  if (!g.order.length) { alert('장소가 없습니다.'); return; }
+  inv = []; pl = { at: g.start || g.order[0], solved: {}, visited: {}, msg: '', showMap: false };
+  pl.cards = storyCards(g); pl.cardIdx = pl.cards.length ? 0 : -1;
+  pl.dogam = Object.assign({}, g.dogamSeen || {});
+  pl.visited[pl.at] = true;
+  document.getElementById('play').style.display = 'block';
+  renderPlay();
+}
+function closePlay(){ stopCam(); document.getElementById('play').style.display = 'none'; }
+/* 4컷 그림 카드: 게임 시작 전에 한 장씩 보여 줍니다 */
+function storyCards(g){
+  const c = (g.story && g.story.cuts) || {};
+  return [['🌱', '① 시작', c.start], ['🌧️', '② 문제', c.problem], ['🔑', '③ 해결', c.solve], ['🎉', '④ 결말', c.end]].filter(x => x[2]);
+}
+function cardHtml(){
+  const c = pl.cards[pl.cardIdx];
+  const last = pl.cardIdx === pl.cards.length - 1;
+  return '<div class="cardview"><div class="cnum">' + (pl.cardIdx + 1) + ' / ' + pl.cards.length + '</div>' +
+    '<div class="cpic">' + c[0] + '</div><div class="cnum">' + esc(c[1]) + '</div>' +
+    '<div class="ctext">' + esc(c[2]) + '</div>' +
+    '<div class="row" style="justify-content:center"><button class="ghost" onclick="speakCard()">🔊 읽어 주기</button></div>' +
+    '<div class="row" style="justify-content:center;margin-top:12px"><button class="big-btn" onclick="cardNext()">' + (last ? '게임 시작 ▶' : '다음 →') + '</button>' +
+    '<button class="ghost" onclick="cardSkip()">건너뛰기</button></div></div>';
+}
+function cardNext(){ pl.cardIdx++; renderPlay(); }
+function speakCard(){ speakText(pl.cards[pl.cardIdx][2]); }
+function cardSkip(){ pl.cardIdx = -1; renderPlay(); }
+function speakText(t){
+  if (!('speechSynthesis' in window)) { alert('이 기기에서는 읽어 주기를 쓸 수 없습니다.'); return; }
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 0.9;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+/* 봉투: 누르면 열리고 안의 단서가 나옵니다 */
+function envHtml(r){
+  return '<div class="envwrap"><div class="env" onclick="openEnv(this)"><div class="flap"></div><span class="envhint">📩 눌러서 열어 보세요</span></div>' +
+    '<div class="letter" style="display:none"><b>' + esc(r.name) + '</b><p style="margin:6px 0 0">' + esc(r.text) + '</p></div></div>';
+}
+function openEnv(el){
+  el.classList.add('open');
+  el.querySelector('.envhint').style.display = 'none';
+  el.nextElementSibling.style.display = 'block';
+}
+function renderPlay(){
+  const g = G();
+  const box = document.getElementById('playbox');
+  if (pl.cards && pl.cardIdx >= 0 && pl.cardIdx < pl.cards.length) { box.innerHTML = cardHtml(); return; }
+  if (!pl.at) {
+    box.innerHTML = '<div class="win"><h2 style="font-size:28px">🎉 완주!</h2><p style="font-size:19px">' + esc(g.end) + '</p>' +
+      '<p class="muted">모은 단서 ' + inv.length + '개</p>' +
+      '<div class="row" style="justify-content:center"><button onclick="playGame(cur)">다시 하기</button>' +
+      '<button class="ghost" onclick="closePlay()">닫기</button></div></div>';
+    return;
+  }
+  const p = g.places[pl.at];
+  const num = g.order.indexOf(p.id) + 1;
+  const cluesHere = p.clues.filter(c => !inv.some(x => x.name === c.name && x.text === c.text));
+  let html = '<div class="row" style="justify-content:space-between"><span class="muted">' + num + ' / ' + g.order.length + ' 번째 장소</span>' +
+    '<button class="ghost" onclick="closePlay()">나가기</button></div>';
+  if (g.story && g.story.question) html += '<div class="quest">🎯 오늘의 질문<br><b>' + esc(g.story.question) + '</b></div>';
+  html += '<div class="placehead"><span class="bigicon">' + esc(p.icon || '📍') + '</span><h2>' + esc(p.name) + '</h2></div>';
+  html += '<div class="row"><button class="big-btn" onclick="openCam()">📷 카메라로 장소 코드 찍기</button></div>';
+  html += '<div class="row"><input id="jumpcode" maxlength="4" placeholder="코드 4자리" style="max-width:200px" onkeydown="if(event.key===\'Enter\')jumpTo()"><button onclick="jumpTo()">이동</button></div>';
+  if (g.map && (g.map.img || g.map.draw)) {
+    html += '<div class="sec"><button class="ghost" onclick="togglePlayMap()">' + (pl.showMap ? '지도 접기' : '🗺️ 지도 보기') + '</button>' + (pl.showMap ? playMapHtml() : '') + '</div>';
+  }
+  html += photoBlock(p);
+  if (p.drawing && /^data:image\/(jpeg|png);base64,/.test(p.drawing)) html += drawBlock(p);
+  html += '<div class="scene big">' + esc(sceneLine(p)) + '</div>';
+  if (p.species && p.species.name) {
+    pl.dogam = pl.dogam || {};
+    if (!pl.dogam[p.id]) { pl.dogam[p.id] = true; g.dogamSeen = g.dogamSeen || {}; g.dogamSeen[p.id] = true; save(); }
+    html += '<div class="dogam">🌿 <b>' + esc(p.species.name) + '</b>' + (p.species.latin ? ' <i>' + esc(p.species.latin) + '</i>' : '') + (p.species.line ? '<br>' + esc(p.species.line) : '') + '<br><span class="help">도감에 들어갔습니다</span></div>';
+  }
+  html += '<div class="row"><button class="ghost" onclick="toggleDogam()">📖 내 도감 (' + dogamCount(g) + '/' + dogamTotal(g) + ')</button></div>';
+  if (pl.showDogam) html += dogamListHtml(g);
+  html += '<div class="row"><button class="ghost" onclick="speakPlace()">🔊 읽어 주기</button></div>';
+  if (p.text) html += '<details class="more"><summary>자세히 읽기</summary><p>' + esc(p.text) + '</p></details>';
+  if (cluesHere.length) {
+    html += '<div class="sec"><b>여기서 찾을 수 있는 것</b><br>' +
+      cluesHere.map(c => '<button style="margin:6px 6px 0 0" onclick="takeClue(\'' + p.id + '\',' + p.clues.indexOf(c) + ')">🔍 ' + esc(c.name) + '</button>').join('') + '</div>';
+  }
+  if (inv.length) html += '<div class="sec"><b>내가 모은 것</b><br>' + inv.map(c => '<span class="clue">' + esc(c.name) + '</span>').join('') + '</div>';
+  if (pl.msg) html += '<div class="hint">' + esc(pl.msg) + '</div>';
+  if (hasPuzzle(p) && !pl.solved[p.id] && isPhoto(p)) {
+    const shot = pl.shot && pl.shot[p.id];
+    html += '<div class="mission"><div class="kind">📷 사진 미션</div><div class="mq">' + esc(p.puzzle.question) + '</div>' +
+      (shot ? '<img class="placephoto" src="' + shot + '" alt="찍은 사진">' : '<p class="help">아직 찍은 사진이 없습니다.</p>') +
+      '<input type="file" id="shotcam" accept="image/*" capture="environment" style="display:none" onchange="takeShot(this)">' +
+      '<div class="row" style="margin-top:10px"><button class="big-btn" onclick="pickPhoto(\'shotcam\')">📷 ' + (shot ? '다시 찍기' : '사진 찍기') + '</button>' +
+      (shot ? '<button class="big-btn gold" onclick="completePhoto()">사진 확인 완료 ✔</button>' : '') +
+      '<button class="ghost" onclick="showHint()">💡 힌트</button></div></div>';
+  } else if (hasPuzzle(p) && !pl.solved[p.id]) {
+    html += '<div class="mission"><div class="kind">🧩 미션</div><div class="mq">' + esc(p.puzzle.question) + '</div>' +
+      '<input id="ans" class="bigin" placeholder="답을 여기에 적어 주세요" onkeydown="if(event.key===\'Enter\')tryAnswer()">' +
+      '<div class="row" style="margin-top:10px"><button class="big-btn" onclick="tryAnswer()">정답 확인</button>' +
+      '<button class="ghost" onclick="showHint()">💡 힌트</button></div></div>';
+  } else {
+    const next = p.next;
+    if (pl.reveal && pl.reveal.pid === p.id) html += envHtml(pl.reveal);
+    html += '<div class="sec">' +
+      (next ? '<button class="big-btn gold" onclick="goTo(\'' + next + '\')">다음 장소로 가기 → ' + esc(g.places[next].name) + '</button>'
+            : '<button class="big-btn gold" onclick="finish()">끝내기 🎉</button>') + '</div>';
+  }
+  box.innerHTML = html;
+  const ans = document.getElementById('ans'); if (ans) ans.focus();
+}
+function dogamTotal(g){ return g.order.filter(id => g.places[id].species && g.places[id].species.name).length; }
+function dogamCount(g){ return g.order.filter(id => pl.dogam && pl.dogam[id] && g.places[id].species && g.places[id].species.name).length; }
+function resetDogam(){ if (!confirm('이 방탈출의 도감을 모두 비울까요? 되돌릴 수 없습니다.')) return; G().dogamSeen = {}; pl.dogam = {}; save(); renderPlay(); }
+function toggleDogam(){ pl.showDogam = !pl.showDogam; renderPlay(); }
+function dogamListHtml(g){
+  const items = g.order.filter(id => g.places[id].species && g.places[id].species.name).map(id => {
+    const sp = g.places[id].species;
+    return (pl.dogam && pl.dogam[id])
+      ? '<div><b>🌿 ' + esc(sp.name) + '</b>' + (sp.latin ? ' <i>' + esc(sp.latin) + '</i>' : '') + (sp.line ? '<br>' + esc(sp.line) : '') + '</div>'
+      : '<div class="muted">❔ 아직 만나지 않은 나무·식물</div>';
+  });
+  return '<div class="dogamlist">' + (items.join('') || '<div class="muted">이 방탈출에는 도감 카드가 없습니다.</div>') +
+    '<button class="ghost" onclick="resetDogam()">도감 비우기</button></div>';
+}
+function togglePlayMap(){ pl.showMap = !pl.showMap; renderPlay(); }
+function playMapHtml(){
+  const g = G();
+  return '<div class="mapbox" style="margin-top:10px">' + (g.map.img ? '<img src="' + g.map.img + '" alt="지도">' : '') +
+    (g.map.draw ? '<img src="' + g.map.draw + '" alt="" style="z-index:1">' : '') +
+    routeSvg(g.order.filter(id => pl.visited[id]).map(id => g.places[id])) +
+    g.order.map((id, i) => {
+      const p = g.places[id];
+      const seen = pl.visited[id];
+      return '<div class="pin' + (id === pl.at ? ' on' : '') + (seen ? '' : ' hidden') + '" style="left:' + p.x + '%;top:' + p.y + '%;z-index:2">' + (i + 1) + '</div>';
+    }).join('') + '</div>' +
+    '<ol style="margin:8px 0 0 0;padding-left:22px;color:#e8f3e8;font-size:16px;line-height:1.7">' + g.order.map((id, i) => {
+      const p = g.places[id];
+      const seen = pl.visited[id];
+      return '<li>' + (seen ? esc(p.name) : '아직 가 보지 않은 장소') + (id === pl.at ? ' <b style="color:#f2d27a">← 지금 여기</b>' : '') + '</li>';
+    }).join('') + '</ol>';
+}
+function takeClue(pid, idx){
+  const c = G().places[pid].clues[idx];
+  inv.push({ name: c.name, text: c.text });
+  pl.msg = '🔍 [' + c.name + '] ' + c.text;
+  renderPlay();
+}
+function solveCurrent(p, okMsg){
+  pl.solved[p.id] = true;
+  pl.msg = okMsg || '✅ 정답입니다!';
+  if (p.puzzle.reward && p.puzzle.reward.name) {
+    inv.push({ name: p.puzzle.reward.name, text: p.puzzle.reward.text });
+    pl.reveal = { pid: p.id, name: p.puzzle.reward.name, text: p.puzzle.reward.text };
+    pl.msg += ' [' + p.puzzle.reward.name + '] 을(를) 얻었습니다. ' + (p.puzzle.reward.text || '');
+  }
+}
+function tryAnswer(){
+  const p = G().places[pl.at];
+  const v = document.getElementById('ans').value;
+  if (norm(v) && norm(v) === norm(p.puzzle.answer)) solveCurrent(p);
+  else pl.msg = '❌ 아쉽습니다. 다시 생각해 보세요. 어려우면 힌트를 눌러 보세요.';
+  renderPlay();
+}
+/* 사진 미션: 찍은 사진을 확인하면 완료 (사진은 이 화면에만 남고 저장되지 않습니다) */
+function takeShot(input){
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => loadImage(r.result, im => {
+    pl.shot = pl.shot || {};
+    pl.shot[pl.at] = canvasFromImage(im, 600).toDataURL('image/jpeg', 0.8);
+    renderPlay();
+  });
+  r.readAsDataURL(f);
+  input.value = '';
+}
+function completePhoto(){
+  const p = G().places[pl.at];
+  if (!pl.shot || !pl.shot[p.id]) { alert('먼저 사진을 찍어 주세요.'); return; }
+  solveCurrent(p, '✅ 사진을 확인했습니다!');
+  renderPlay();
+}
+function showHint(){
+  const p = G().places[pl.at];
+  pl.msg = '💡 힌트: ' + (p.puzzle.hint || '(힌트가 없습니다)');
+  renderPlay();
+}
+function goTo(id){ pl.at = id; pl.visited[id] = true; pl.msg = ''; pl.reveal = null; renderPlay(); }
+function finish(){ pl.at = null; renderPlay(); }
+/* 코드로 이동: 순서대로만 갈 수 있습니다 */
+function canLeave(id){ const p = G().places[id]; return !hasPuzzle(p) || !!pl.solved[id]; }
+function jumpTo(){
+  const el = document.getElementById('jumpcode');
+  const code = ((el && el.value) || '').trim().toUpperCase();
+  if (!code) return;
+  moveByCode(code);
+}
+function moveByCode(code){
+  const g = G();
+  const id = g.order.find(x => g.places[x].code === code);
+  if (!id) { pl.msg = '그 코드의 장소를 찾지 못했습니다. 카드의 글자를 다시 확인해 주세요.'; renderPlay(); return; }
+  if (id === pl.at) { pl.msg = '지금 있는 장소입니다.'; renderPlay(); return; }
+  const nextOk = canLeave(pl.at) && g.places[pl.at].next === id;
+  if (!pl.visited[id] && !nextOk) {
+    pl.msg = '아직 그 장소로 갈 수 없습니다. 지금 장소의 퍼즐을 먼저 풀어 보세요.';
+    renderPlay(); return;
+  }
+  closeCam();
+  goTo(id);
+}
+
+/* ===================== 카메라로 코드 찍기 (QR) ===================== */
+function openCam(){
+  const cam = document.getElementById('cam');
+  cam.style.display = 'flex';
+  const msg = document.getElementById('cammsg');
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msg.textContent = '카메라는 https 주소(또는 이 파일을 직접 연 상태)에서만 켤 수 있습니다. 지금은 카메라를 쓸 수 없으니, 카드의 4자리 코드를 입력해 주세요.';
+    return;
+  }
+  msg.textContent = '코드가 적힌 카드(QR)를 화면 가운데에 비춰 주세요. 잘 안 읽히면 조금 가까이, 또는 조금 멀리 해 보세요.';
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(stream => {
+    camStream = stream;
+    const v = document.getElementById('video');
+    v.setAttribute('playsinline', '');
+    v.srcObject = stream;
+    v.play().catch(() => {});
+    const native = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+    const cv = document.createElement('canvas');
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    let lastRaw = '', lastAt = 0;
+    camTimer = setInterval(async () => {
+      if (v.readyState < 2 || !v.videoWidth) return;
+      let raw = null;
+      if (native) {
+        try { const found = await native.detect(v); if (found.length) raw = found[0].rawValue; } catch (e) {}
+      }
+      if (!raw && typeof jsQR === 'function') {
+        cv.width = v.videoWidth; cv.height = v.videoHeight;
+        cx.drawImage(v, 0, 0, cv.width, cv.height);
+        const im = cx.getImageData(0, 0, cv.width, cv.height);
+        const q = jsQR(im.data, im.width, im.height, { inversionAttempts: 'attemptBoth' });
+        if (q && q.data) raw = q.data;
+      }
+      if (!raw) return;
+      // 같은 카드를 계속 비추면 여러 번 처리하지 않도록 잠깐 기다립니다
+      const now = Date.now();
+      if (raw === lastRaw && now - lastAt < 3000) return;
+      lastRaw = raw; lastAt = now;
+      const m = String(raw).trim().toUpperCase().match(/[A-Z0-9]{4}$/);
+      if (m) moveByCode(m[0]);
+    }, 250);
+  }).catch(err => {
+    msg.textContent = '카메라를 켤 수 없습니다 (' + (err && err.name ? err.name : '오류') + '). 브라우저에서 카메라 권한을 허용하거나 코드를 직접 입력해 주세요.';
+  });
+}
+function stopCam(){
+  if (camTimer) { clearInterval(camTimer); camTimer = null; }
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  const v = document.getElementById('video'); if (v) v.srcObject = null;
+}
+function closeCam(){ stopCam(); document.getElementById('cam').style.display = 'none'; }
+
+renderHome();
+</script>
+</body>
+</html>
