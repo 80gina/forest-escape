@@ -116,7 +116,7 @@ header>#hbtn>button{white-space:nowrap;flex:none}
 .etool{display:flex;gap:.3rem;background:#fff;padding:.35rem;border-radius:13px;box-shadow:0 8px 26px rgba(20,48,42,.25);z-index:4;cursor:default}.etool input{margin:0;width:200px}.etool button{white-space:nowrap}
 .tools{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:#fff;border-radius:16px;box-shadow:0 6px 26px rgba(20,48,42,.2);padding:6px;cursor:default;max-width:calc(100% - 16px)}
 .tools button{background:none;min-height:46px;padding:.3rem .75rem;white-space:nowrap}.tools button:hover{background:var(--moss)}.tools .main{background:var(--pine);color:#fff}.tools .main:hover{background:var(--pine2)}.tools hr{width:1px;height:26px;border:0;background:var(--line);margin:0 4px}
-.tip{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:.6rem .7rem .6rem 1.1rem;font-size:.95rem;display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .45rem;max-width:calc(100% - 24px);width:max-content;cursor:default}.tip button{color:#fff;min-height:38px;margin-left:auto}
+.tip{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:.6rem .7rem .6rem 1.1rem;font-size:.95rem;display:flex;align-items:center;gap:.6rem;max-width:calc(100% - 24px);width:max-content;cursor:default}.tip button{color:#fff;min-height:38px;flex:none}
 #insp{position:absolute;right:0;top:0;bottom:0;width:384px;background:#fff;box-shadow:-6px 0 26px rgba(20,48,42,.12);transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column;z-index:4;visibility:hidden}
 #insp.open{transform:none;visibility:visible}
 .ih{display:flex;gap:.5rem;align-items:center;padding:.8rem .8rem .5rem 1.1rem}.ih h2{flex:1;margin:0;font-size:1.2rem;font-weight:800}
@@ -1124,7 +1124,7 @@ function autoLayout(g, tall){
   for (const id of g.order) if (depth[id] === undefined) lone.push(id); else (cols[depth[id]] = cols[depth[id]] || []).push(id);
   const C = cols.filter(Boolean), DX = 330, DY = 230, HX = 270, HY = 230; let low = 0;
   // 갈림길 다음에는 길 이름표가 들어갈 자리를 더 둡니다
-  const at = [0]; C.forEach((ids, d) => at.push(at[d] + (tall ? HY : DX) + (ids.some(id => branchOf(g, g.places[id]).length) ? (tall ? 40 : 170) : 0)));
+  const at = [0]; C.forEach((ids, d) => at.push(at[d] + (tall ? HY : DX) + (ids.some(id => branchOf(g, g.places[id]).length) ? (tall ? 60 : 170) : 0)));
   C.forEach((ids, d) => ids.forEach((id, i) => { const p = g.places[id], off = i - (ids.length - 1) / 2; p.cx = Math.round(tall ? off * HX : at[d]); p.cy = Math.round(tall ? at[d] : off * DY); low = Math.max(low, p.cy); }));
   const last = at[C.length];
   lone.forEach((id, i) => { const p = g.places[id]; p.cx = tall ? i * HX : i * DX; p.cy = tall ? last + HY : low + DY + 60; });
@@ -1142,7 +1142,7 @@ function renderBoardView(){
   const g = G(); ensurePos(g);
   $id('tabbody').innerHTML = '<div id="board" role="application" aria-label="장소 카드와 길을 놓는 캔버스" onpointerdown="bDown(event)" onpointermove="bMove(event)" onpointerup="bUp(event)" onpointercancel="bUp(event,true)" onkeydown="bKey(event)">' +
     '<div id="world"><svg id="wires" aria-hidden="true"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z"/></marker><marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z"/></marker></defs><g id="wireg"></g><path id="wiret"/></svg><div id="nodes"></div><div id="tags"></div></div>' +
-    (localStorage.getItem('forest-escape.tip') ? '' : '<div class="tip nb" id="tip">카드 옆 <i class="port"></i> 를 끌어 다른 카드에 놓으면 길이 이어져요. 두 번 이으면 갈림길이 돼요. <button class="ghost" onclick="localStorage.setItem(\'forest-escape.tip\',1);this.parentNode.remove()">알겠어요</button></div>') +
+    (localStorage.getItem('forest-escape.tip') ? '' : '<div class="tip nb" id="tip"><span>카드 옆 <i class="port"></i>를 끌어 다른 카드에 이어 보세요.</span><button class="ghost" onclick="localStorage.setItem(\'forest-escape.tip\',1);this.parentNode.remove();fitBoard(true)">알겠어요</button></div>') +
     '<div class="tools nb" role="toolbar" aria-label="캔버스 도구"><button class="main" onclick="addPlace()">' + ic('plus') + '장소</button><button onclick="addNote()">' + ic('note') + '<span>메모</span></button><hr><button onclick="tidyBoard()">' + ic('tidy') + '<span>정렬</span></button><button onclick="fitBoard(true)">' + ic('fit') + '<span>전체</span></button><button class="wide" aria-label="작게 보기" onclick="zoomBy(.8)">' + ic('minus') + '</button><button class="wide" aria-label="크게 보기" onclick="zoomBy(1.25)">' + ic('plus') + '</button><hr><button onclick="undo()">' + ic('undo') + '<span>되돌리기</span></button></div></div><aside id="insp" class="nb" aria-label="고른 카드 고치기"></aside>';
   $id('board').addEventListener('wheel', bWheel, { passive: false });
   drawBoard(); renderInsp();
@@ -1181,7 +1181,7 @@ function curve(a, b){
   const ac = [a.x + a.w / 2, a.y + a.h / 2], bc = [b.x + b.w / 2, b.y + b.h / 2], dx = bc[0] - ac[0], dy = bc[1] - ac[1], flat = Math.abs(dx) / (a.w + b.w) >= 0.55 * Math.abs(dy) / (a.h + b.h);
   const s = flat ? [ac[0] + Math.sign(dx || 1) * a.w / 2, ac[1]] : [ac[0], ac[1] + Math.sign(dy || 1) * a.h / 2], e = flat ? [bc[0] - Math.sign(dx || 1) * (b.w / 2 + 4), bc[1]] : [bc[0], bc[1] - Math.sign(dy || 1) * (b.h / 2 + 4)];
   const r = Math.max(36, Math.hypot(e[0] - s[0], e[1] - s[1]) * 0.42), c1 = flat ? [s[0] + Math.sign(dx || 1) * r, s[1]] : [s[0], s[1] + Math.sign(dy || 1) * r], c2 = flat ? [e[0] - Math.sign(dx || 1) * r, e[1]] : [e[0], e[1] - Math.sign(dy || 1) * r];
-  return { d: 'M' + s + 'C' + c1 + ' ' + c2 + ' ' + e, m: [(s[0] + 3 * c1[0] + 3 * c2[0] + e[0]) / 8, (s[1] + 3 * c1[1] + 3 * c2[1] + e[1]) / 8] };
+  return { d: 'M' + s + 'C' + c1 + ' ' + c2 + ' ' + e, m: [0, 1].map(k => { const t = flat ? 0.5 : 0.68, u = 1 - t; return u * u * u * s[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t * t * t * e[k]; }) }; // 아래로 갈라질 때는 이름표를 도착하는 카드 쪽에 달아 서로 겹치지 않게 합니다
 }
 function drawWires(){
   const g = G(), W = wiresOf(g), box = {}; const b = id => box[id] || (box[id] = boxOf(g, id));
@@ -1202,7 +1202,7 @@ function applyView(glide){
   w.classList.toggle('glide', !!glide); w.style.transform = 'translate(' + bv.x + 'px,' + bv.y + 'px) scale(' + bv.k + ')';
   b.style.backgroundSize = 24 * bv.k + 'px ' + 24 * bv.k + 'px'; b.style.backgroundPosition = bv.x + 'px ' + bv.y + 'px';
 }
-function freeArea(){ const r = $id('board').getBoundingClientRect(), open = !!bsel && bsel.t !== 'edge'; return { l: 20, t: 20, r: r.width - (open && !isPhone() ? 404 : 20), b: open && isPhone() ? Math.max(170, r.height * 0.36) : r.height - 92 }; }
+function freeArea(){ const r = $id('board').getBoundingClientRect(), open = !!bsel && bsel.t !== 'edge'; const tip = $id('tip'); return { l: 20, t: tip ? tip.offsetTop + tip.offsetHeight + 14 : 20, r: r.width - (open && !isPhone() ? 404 : 20), b: open && isPhone() ? Math.max(170, r.height * 0.36) : r.height - 92 }; }
 function fitBoard(glide){
   const g = G(), ids = ['story', 'end', ...g.order, ...(g.notes || []).map(n => n.id)], B = ids.map(id => boxOf(g, id)), a = freeArea();
   const x0 = Math.min(...B.map(b => b.x)), y0 = Math.min(...B.map(b => b.y)), x1 = Math.max(...B.map(b => b.x + b.w)), y1 = Math.max(...B.map(b => b.y + b.h));
