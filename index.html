@@ -188,6 +188,14 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
 .outlink{display:inline-block;background:var(--sun);color:#3c2a00;border-radius:11px;padding:.6rem 1rem;font-weight:800;text-decoration:none}
 .who{padding-top:.5rem}.who .cover{border-radius:20px;margin-bottom:1.1rem}.who h2{font-size:1.9rem;margin:0 0 .3rem;font-weight:800;letter-spacing:-.04em}
 
+/* 인물 · 배경 · 사건 */
+.seeds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;margin:.8rem 0}.seeds button{flex-direction:column;gap:.15rem;background:#fff;box-shadow:var(--sh);border-radius:18px;padding:1.1rem .7rem;text-align:center}.seeds span{font-size:2.6rem;line-height:1.2}.seeds b{font-size:1.12rem;font-weight:800;letter-spacing:-.02em}.seeds small{font-weight:400;color:var(--ink2);font-size:.88rem}.seeds .on{box-shadow:0 0 0 3px var(--pine)}
+.seeds.maps button{padding:0 0 .6rem;overflow:hidden}.seeds.maps img{width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:.4rem}
+.plot{max-width:680px;margin:0 auto}.ptrail{display:flex;gap:.3rem;margin-top:.2rem}.ptrail span{flex:1;text-align:center;font-size:.88rem;font-weight:700;color:var(--ink2);border-top:5px solid var(--line);padding-top:.35rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptrail .v{border-color:var(--pine)}.ptrail .on{border-color:var(--rib);color:var(--ink)}
+.pchips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}.pchips button{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:999px;font-weight:500;padding:.35rem .9rem;text-align:left}.pchips .on{background:var(--pine);color:#fff;box-shadow:none}.pchips.col{flex-direction:column}.pchips.col button{border-radius:13px;justify-content:flex-start;padding:.7rem 1rem;font-weight:700}
+.prow{display:flex;gap:.5rem;align-items:center;margin-top:.45rem}.prow input{margin:0}.prow em{font-style:normal;font-weight:800;color:var(--rib);width:1rem;text-align:center;flex:none}.pface{width:4.4rem;flex:none;margin:0;font-size:1.5rem;padding:.15rem .4rem;min-height:48px}
+.pline{list-style:none;margin:0;padding:0}.pline li{display:flex;gap:.8rem;padding:.7rem 0;border-top:1px solid var(--line)}.pline li:first-child{border:0}.pline li>span{font-size:2rem;line-height:1.2}.pline .fork{margin-left:2rem}.pline b{font-weight:800;margin-right:.5rem}.pline small{display:block;font-size:.95rem;color:var(--ink2)}.pline i{font-style:normal}
+
 /* 작품 보기: 그림책처럼 */
 .show{touch-action:pan-y pinch-zoom;display:flex;flex-direction:column;min-height:calc(100vh - 2rem);min-height:calc(100dvh - 2rem)}.shbody{flex:1;animation:pop .35s both}
 .shpic{border-radius:18px;overflow:hidden;background:#fff;box-shadow:var(--sh);line-height:0;text-align:center}.shpic img{max-width:100%;max-height:52vh;object-fit:contain}.shpic>svg{width:100%}.shpic.none{background:#cfe3d4;line-height:1.2;padding:2.2rem 0;font-size:5.5rem;box-shadow:none}
@@ -397,7 +405,7 @@ function storyBlock(g){
     '<li>해결 (다녀와서 적어요)<div class="line"></div></li><li>결말 (다녀와서 적어요)<div class="line"></div></li></ol></div>';
 }
 function buildGame(title, story, defs){
-  const g = { id: uid(), title, order: [], places: {}, start: '', end: '숲이 여러분의 이야기를 기억할 거예요.', map: { img: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(tplSvg('gouache')), draw: '', blank: false }, story: { question: story.question, cuts: { ...story.cuts } }, updated: Date.now() };
+  const g = { id: uid(), title, order: [], places: {}, start: '', end: '숲이 여러분의 이야기를 기억할 거예요.', map: { img: 'maps/hill.jpg', style: 'hill', draw: '', blank: false }, story: { question: story.question, cuts: { ...story.cuts } }, updated: Date.now() };
   examplePlaces(g, defs);
   ensureCodes(g);
   return g;
@@ -406,25 +414,185 @@ function makeStory(key){
   const s = STORIES.find(x => x.key === key); if (!s) return;
   const g = storyGame(s); db.games[g.id] = g; save(); openGame(g.id);
 }
-function customForm(){
-  document.getElementById('home').innerHTML =
-    '<div class="hello"><h2>내 이야기를 적어 주세요</h2></div><div class="card" style="max-width:640px"><p class="help" style="margin-top:0">한 문장씩이면 충분해요.</p>' +
-    '<label>오늘의 질문 (예: 언니는 왜 돌아오지 않았을까?)</label><input id="cq" maxlength="60">' +
-    '<label>① 시작</label><input id="c1" maxlength="60"><label>② 문제</label><input id="c2" maxlength="60">' +
-    '<label>③ 해결</label><input id="c3" maxlength="60"><label>④ 결말</label><input id="c4" maxlength="60">' +
-    '<div class="row" style="margin-top:12px"><button class="big-btn" onclick="createCustom()">이 이야기로 만들기</button></div></div>';
+
+/* ===================== 인물 · 배경 · 사건으로 게임 만들기 ===================== */
+const PLOT_KEY = 'forest-escape.plot';
+const SEEDS = [
+  ['forest', '🌲', '오늘 걸은 숲', '탐방일지의 장소와 만난 나무로'], ['book', '📖', '책 · 동화', '읽은 이야기를 바꾸어'], ['poem', '🖼️', '시화', '시 네 줄을 숲에 숨겨서'],
+  ['think', '💭', '철학 질문', '두 가지 생각을 두 갈래 길로'], ['tree', '🌳', '나무 이야기', '나무에 얽힌 옛이야기로'], ['free', '✨', '내 상상', '처음부터 내 마음대로']];
+const FACES = ['🐿️','🐦','🦉','🐸','🐢','🐇','🦊','🐜','🦋','🌳','🌲','🌱','🌰','🍄','🍂','⭐','👧','👦','👩','👨','👵','👴','📜','👻'];
+const SPOTS = ['🪧','🌳','🌲','🌊','⛰️','🍄','🌱','🏠','🚪','🪨','🌉','🪑','🚩','🌷','📍','✉️','🔑'];
+const WANTS = ['친구를 찾고 싶다', '집에 돌아가고 싶다', '비밀을 알고 싶다', '누군가를 돕고 싶다', '약속을 지키고 싶다'];
+const FEARS = ['혼자 남는 것', '잊히는 것', '어두운 곳', '틀리는 것', '말하지 못하는 것'];
+const SEASONS = ['봄', '여름', '가을', '겨울'], TIMES = ['이른 아침', '한낮', '해 질 무렵', '깊은 밤', '비 온 뒤'];
+const PLACE_IDEAS = ['숲 입구', '큰 나무 아래', '연못가', '바위 앞', '꽃길', '긴 의자', '다리 위', '작은 빈터'];
+const TURNS = ['작은 인물을 주인공으로', '배경을 우리 숲으로', '사건을 뒤집어서', '끝난 다음 이야기를'];
+const THINKS = [['쓸모없는 것은 정말 쓸모가 없을까?', '쓸 데가 없으면 없어도 된다', '쓸모는 보는 사람에 따라 다르다'], ['자라는 것은 얻는 일일까, 잃는 일일까?', '자라면 할 수 있는 일이 늘어난다', '자라면 두고 와야 하는 것이 있다'],
+  ['나무에게도 권리가 있을까?', '나무도 살아 있으니 권리가 있다', '권리는 사람이 정한 약속이다'], ['다르면 친구가 될 수 없을까?', '비슷해야 마음이 통한다', '달라야 서로 채워 준다']];
+const PLOT_EX = {
+  forest: { title: '도토의 겨울 준비', q: '함께 산다는 것은 무엇일까?', season: '가을', time: '이른 아침', hero: { icon: '🐿️', name: '도토', want: '친구를 찾고 싶다', fear: '혼자 남는 것' }, pal: { icon: '🐦', name: '어치' }, spots: [['🪧', '숲 입구'], ['🌳', '굽은 소나무'], ['🌊', '개울 징검다리'], ['🌱', '햇빛 드는 빈터']],
+    cuts: { start: '가을 이른 아침, 숲 입구에서 다람쥐 도토를 만났다.', problem: '도토리를 묻은 자리를 잊어버려 겨울이 걱정이었다.', solve: '어치가 묻어 둔 도토리를 나누어 주었다.', end: '둘이 잊은 도토리 하나가 봄에 새싹이 되었다.' } },
+  book: { title: '깨울까, 지나갈까', book: '토끼와 거북', turn: '작은 인물을 주인공으로', a: '잠든 토끼를 두고 지나간다', b: '토끼를 깨워 함께 간다', q: '이긴다는 것은 무엇일까?', season: '여름', time: '한낮', hero: { icon: '🌳', name: '그늘나무', want: '둘 다 웃는 경주를 보고 싶다', fear: '말하지 못하는 것' }, pal: { icon: '🐢', name: '거북' }, spots: [['🚩', '출발선'], ['🌳', '낮잠 나무 아래'], ['🌿', '오솔길'], ['⛰️', '결승 언덕']],
+    cuts: { start: '한낮의 숲에서 토끼와 거북의 경주가 시작되었다.', problem: '앞서가던 토끼가 그늘나무 아래에서 잠들었다.', solve: '거북은 나무 아래에 멈춰 서서 생각했다.', end: '결승 언덕에는 발자국 두 줄이 나란히 남았다.' } },
+  poem: { title: '빈 가지의 별', poem: ['잎이 지고 나니', '나무는 하늘이 넓어졌다', '빈 가지 끝마다', '별이 하나씩 앉았다'], q: '비워야 보이는 것은 무엇일까?', season: '겨울', time: '해 질 무렵', hero: { icon: '🍂', name: '막내 잎', want: '하늘을 더 보고 싶다', fear: '떨어지는 것' }, pal: { icon: '⭐', name: '첫 별' }, spots: [['🌳', '잎 진 나무'], ['🪑', '긴 의자'], ['🌲', '빈 가지 아래'], ['⛰️', '하늘이 넓은 곳']],
+    cuts: { start: '겨울 해 질 무렵, 나무에 잎 하나가 남아 있었다.', problem: '막내 잎은 떨어지는 것이 무서워 꼭 매달렸다.', solve: '첫 별이 내려다보며 이름을 불러 주었다.', end: '잎이 떠난 자리에 별이 하나 앉았다.' } },
+  think: { title: '굽은 나무의 재판', q: '쓸모없는 것은 정말 쓸모가 없을까?', a: '쓸 데가 없으면 없어도 된다', b: '쓸모는 보는 사람에 따라 다르다', season: '여름', time: '한낮', hero: { icon: '🌳', name: '굽은 나무', want: '이 자리를 지키고 싶다', fear: '베어지는 것' }, pal: { icon: '👵', name: '쉬어 가는 할머니' }, spots: [['🪧', '이름표 앞'], ['🌳', '굽은 나무 아래'], ['🪨', '바위 옆길'], ['🌱', '넓은 그늘']],
+    cuts: { start: '숲에 가장 많이 굽은 나무가 한 그루 있었다.', problem: '목수가 쓸모없는 나무라며 베자고 했다.', solve: '그늘에서 쉬던 사람들이 하나둘 입을 열었다.', end: '나무 앞에 새 이름표가 달렸다.' } },
+  tree: { title: '추운 날의 편지', tree: 'pine', q: '내가 힘들 때도 변함없이 곁에 있어 준 것은 무엇인가요?', season: '겨울', time: '이른 아침', hero: { icon: '📜', name: '편지 든 제자', want: '스승에게 책을 전하고 싶다', fear: '길이 끊기는 것' }, pal: { icon: '🌲', name: '늙은 소나무' }, spots: [['🌊', '바닷가 나루'], ['🪨', '눈 덮인 길'], ['🌲', '소나무 숲'], ['🏠', '작은 집']],
+    cuts: { start: '겨울 이른 아침, 제자가 책을 안고 나루에 섰다.', problem: '눈이 내려 길이 보이지 않았다.', solve: '푸른 소나무가 길을 알려 주었다.', end: '스승은 고마움을 담아 추운 날의 나무를 그렸다.' } },
+  free: { title: '이름을 잃은 바람', q: '이름은 누가 지어 주는 것일까?', season: '봄', time: '비 온 뒤', hero: { icon: '👻', name: '이름 없는 바람', want: '이름을 갖고 싶다', fear: '잊히는 것' }, pal: { icon: '🦉', name: '부엉이' }, spots: [['🚪', '숲의 문'], ['🌳', '소리 나는 나무'], ['🌉', '흔들다리'], ['🌷', '꽃 핀 언덕']],
+    cuts: { start: '비 온 뒤, 숲의 문 앞에서 작은 목소리를 들었다.', problem: '바람은 자기 이름을 잃어버렸다고 했다.', solve: '숲의 소리를 모아 이름을 지어 주었다.', end: '그날부터 언덕의 꽃이 바람의 이름을 불렀다.' } }
+};
+let bk = null;
+/* 받침에 맞는 조사 */
+function jo(w, a, b){ const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); }
+const newPlot = seed => ({ seed, step: 1, title: '', q: '', book: '', turn: '', a: '', b: '', poem: ['', '', '', ''], img: '', tree: '', jid: '', season: '', time: '', hero: { icon: '🐿️', name: '', want: '', fear: '' }, pal: { icon: '🐦', name: '' }, spots: [['🪧', ''], ['🌳', ''], ['🌊', ''], ['🌱', '']], cuts: { start: '', problem: '', solve: '', end: '' }, by: '' });
+function plotSave(){ try { localStorage.setItem(PLOT_KEY, JSON.stringify(bk)); } catch (e) {} }
+function plotLoad(){ try { const o = JSON.parse(localStorage.getItem(PLOT_KEY)); return o && SEEDS.some(s => s[0] === o.seed) && Array.isArray(o.spots) && o.hero && o.pal && o.cuts ? Object.assign(newPlot(o.seed), o) : null; } catch (e) { return null; } }
+function pSet(path, v){ const k = path.split('.'); let o = bk; while (k.length > 1) o = o[k.shift()]; o[k[0]] = v; plotSave(); }
+const plotJournal = () => (bk && bk.seed === 'forest' && journals[bk.jid]) || null;
+const hasTwo = () => !!(bk.a.trim() && bk.b.trim() && (bk.seed === 'book' || bk.seed === 'think'));
+
+function openPlot(){
+  toPage('이야기로 만들기'); const old = plotLoad(); bk = null;
+  $id('home').innerHTML = '<div class="hello"><h2>이야기는 어디에서 시작할까요?</h2></div>' +
+    (old ? '<div class="notice row"><span style="flex:1">쓰던 이야기가 있어요: <b>' + esc(old.title || old.hero.name || SEEDS.find(s => s[0] === old.seed)[2]) + '</b></span><button onclick="plotAgain()">이어서 쓰기</button></div>' : '') +
+    '<div class="seeds">' + SEEDS.map(s => '<button onclick="startPlot(\'' + s[0] + '\')"><span>' + s[1] + '</span><b>' + s[2] + '</b><small>' + s[3] + '</small></button>').join('') + '</div>';
 }
-function createCustom(){
-  const q = document.getElementById('cq').value.trim();
-  if (!q) { alert('오늘의 질문을 먼저 적어 주세요.'); return; }
-  const cuts = { start: document.getElementById('c1').value.trim(), problem: document.getElementById('c2').value.trim(), solve: document.getElementById('c3').value.trim(), end: document.getElementById('c4').value.trim() };
-  const names = [['시작 장소', '🚪'], ['문제 장소', '❓'], ['해결 장소', '🔑'], ['결말 장소', '🎉']];
-  const cutKeys = ['start', 'problem', 'solve', 'end'];
-  const xs = [18, 40, 62, 80], ys = [70, 40, 62, 30];
-  const defs = names.map((n, i) => ({ icon: n[1], name: n[0], short: cuts[cutKeys[i]].slice(0, 30), text: cuts[cutKeys[i]] || '(장면을 적어 주세요)', x: xs[i], y: ys[i], clues: [], puzzle: null }));
-  const g = buildGame('내 이야기 방탈출', { question: q, cuts }, defs);
-  db.games[g.id] = g; save(); openGame(g.id);
+function plotAgain(){ bk = plotLoad(); if (bk) drawPlot(); }
+function startPlot(seed, jid){
+  const old = plotLoad();
+  if (old && (old.hero.name || old.cuts.start || old.book || old.poem.some(Boolean)) && !confirm('쓰던 이야기를 지우고 새로 시작할까요?')) return;
+  bk = newPlot(seed);
+  if (seed === 'forest') { const L = Object.values(journals).sort((a, b) => b.updated - a.updated); bk.jid = jid || (L.length === 1 ? L[0].id : ''); if (bk.jid) useJournal(bk.jid); if (jid || L.length < 2) bk.step = 2; }
+  if (seed === 'free') bk.step = 2;
+  toPage('이야기로 만들기'); plotSave(); drawPlot();
 }
+function useJournal(id){
+  const j = journals[id]; if (!j) return; bk.jid = id; bk.by = j.nick || ''; bk.q = j.question || '';
+  const L = j.order.filter(x => jHas(j.entries[x])).concat(j.order.filter(x => !jHas(j.entries[x]))).slice(0, 4).map(x => j.entries[x]);
+  const rest = PLACE_IDEAS.filter(x => !L.some(e => e.name === x)).reverse();
+  bk.spots = bk.spots.map((s, i) => L[i] ? [L[i].icon || '📍', L[i].name] : [s[0], rest[i]]);
+}
+function plotGo(d){
+  const first = bk.seed === 'free' || (bk.seed === 'forest' && Object.keys(journals).length < 2) ? 2 : 1;
+  if (d > 0) {
+    if (bk.step === 1 && bk.seed === 'forest' && !bk.jid) { alert('일지를 하나 골라 주세요.'); return; }
+    if (bk.step === 1 && bk.seed === 'book' && !bk.book.trim()) { alert('책 제목을 적어 주세요.'); return; }
+    if (bk.step === 1 && bk.seed === 'poem' && bk.poem.filter(x => x.trim()).length < 2) { alert('시를 두 줄 이상 적어 주세요.'); return; }
+    if (bk.step === 1 && bk.seed === 'think' && !(bk.q.trim() && bk.a.trim() && bk.b.trim())) { alert('질문과 두 가지 생각을 적어 주세요.'); return; }
+    if (bk.step === 1 && bk.seed === 'tree' && !bk.tree) { alert('나무 이야기를 하나 골라 주세요.'); return; }
+    if (bk.step === 2 && !bk.hero.name.trim()) { alert('주인공의 이름을 지어 주세요.'); return; }
+    if (bk.step === 3 && bk.spots.some(s => !s[1].trim())) { alert('장소 네 곳의 이름을 모두 적어 주세요.'); return; }
+    if (bk.step === 4 && !(bk.cuts.start.trim() && bk.cuts.problem.trim())) { alert('시작과 문제는 꼭 적어 주세요.'); return; }
+    if (bk.step === 3) draftCuts();
+  }
+  if (bk.step + d < first) { openStoryPick(); return; }
+  bk.step = Math.min(5, bk.step + d); plotSave(); drawPlot();
+}
+/* 고른 인물과 배경으로 문장 네 개를 미리 적어 둡니다. 아이가 고쳐 씁니다 */
+function draftCuts(){
+  const h = bk.hero, H = h.name.trim(), P = bk.pal.name.trim() || '숲 친구', s = bk.spots.map(x => x[1].trim()), c = bk.cuts, when = [bk.season, bk.time].filter(Boolean).join(' ');
+  if (!c.start) c.start = (when ? when + ', ' : '') + s[0] + '에서 ' + jo(H, '을', '를') + ' 만났다.';
+  if (!c.problem) c.problem = jo(H, '은', '는') + ' ' + s[1] + '에서 길이 막혔다.' + (h.fear ? ' ' + jo(h.fear, '이', '가') + ' 두려웠다.' : '');
+  if (!c.solve) c.solve = P + '의 도움으로 ' + s[2] + '에서 방법을 찾았다.';
+  if (!c.end) c.end = jo(H, '은', '는') + ' ' + s[3] + '에서 바라던 것을 만났다.';
+  if (!bk.title) bk.title = H + '의 ' + (bk.seed === 'poem' ? '시' : '숲');
+}
+function plotExample(){
+  if ((bk.hero.name || bk.cuts.start || bk.book || bk.poem.some(Boolean)) && !confirm('적은 것을 지우고 예시로 채울까요?')) return;
+  const keep = { seed: bk.seed, jid: bk.jid, by: bk.by, step: bk.step };
+  bk = Object.assign(newPlot(bk.seed), JSON.parse(JSON.stringify(PLOT_EX[bk.seed])), keep); plotSave(); drawPlot(); toast('예시를 채웠어요. 마음대로 바꿔 보세요');
+}
+function pickChip(path, el){ pSet(path, el.textContent); drawPlot(true); }
+function pickSpot(el){ const i = bk.spots.findIndex(s => !s[1].trim()); if (i < 0) { toast('장소 네 곳이 다 찼어요'); return; } bk.spots[i] = [el.dataset.i || bk.spots[i][0], el.dataset.n]; plotSave(); drawPlot(true); }
+function pickTree(k){ const h = HUMAN.find(x => x.key === k); bk.tree = k; bk.q = h.ask; if (h.plant && !bk.pal.name) bk.pal = { icon: '🌳', name: h.plant }; plotSave(); drawPlot(true); }
+function pickThink(i){ [bk.q, bk.a, bk.b] = THINKS[i]; plotSave(); drawPlot(true); }
+
+function drawPlot(stay){
+  const b = bk, h = b.hero, y = window.scrollY, seed = SEEDS.find(s => s[0] === b.seed), j = plotJournal();
+  const inp = (path, v, ph, max) => '<input maxlength="' + (max || 40) + '" value="' + esc(v) + '" placeholder="' + esc(ph) + '" oninput="pSet(\'' + path + '\',this.value)">';
+  const area = (path, v, ph) => '<textarea rows="2" maxlength="120" placeholder="' + esc(ph) + '" oninput="pSet(\'' + path + '\',this.value)">' + esc(v) + '</textarea>';
+  const pick = (path, v, L, label) => '<select class="pface" aria-label="' + label + '" onchange="pSet(\'' + path + '\',this.value)">' + (L.includes(v) ? L : [v, ...L]).map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>';
+  const chips = (path, v, L) => '<div class="pchips">' + L.map(x => '<button type="button" class="' + (x === v ? 'on' : '') + '" aria-pressed="' + (x === v) + '" onclick="pickChip(\'' + path + '\',this)">' + esc(x) + '</button>').join('') + '</div>';
+  let head, body;
+  if (b.step === 1) {
+    head = { forest: '어느 날의 숲인가요?', book: '어떤 책인가요?', poem: '시를 네 줄로 적어요', think: '무엇을 물어볼까요?', tree: '어떤 나무 이야기인가요?' }[b.seed];
+    if (b.seed === 'forest') body = '<div class="seeds">' + Object.values(journals).sort((x, z) => z.updated - x.updated).map(x => '<button class="' + (x.id === b.jid ? 'on' : '') + '" onclick="useJournal(\'' + x.id + '\');plotSave();drawPlot(true)"><span>📔</span><b>' + esc(x.gameTitle) + '</b><small>' + esc(jNick(x)) + ' · ' + jDate(x.created) + '</small></button>').join('') + '</div>';
+    if (b.seed === 'book') body = '<div class="card"><label style="margin-top:0">책이나 동화 제목</label>' + inp('book', b.book, '예: 토끼와 거북') + '<label>어떻게 바꿔 볼까요?</label>' + chips('turn', b.turn, TURNS) +
+      '<label>책에서는 어떻게 했나요?</label>' + inp('a', b.a, '예: 잠든 토끼를 두고 지나간다') + '<label>나라면 어떻게 할까요?</label>' + inp('b', b.b, '예: 토끼를 깨워 함께 간다') + '<p class="help">두 가지를 적으면 게임에 갈림길이 생겨요.</p></div>';
+    if (b.seed === 'poem') body = '<div class="card">' + b.poem.map((x, i) => '<label' + (i ? '' : ' style="margin-top:0"') + '>' + (i + 1) + '번째 줄</label>' + inp('poem.' + i, x, ['예: 잎이 지고 나니', '예: 나무는 하늘이 넓어졌다', '예: 빈 가지 끝마다', '예: 별이 하나씩 앉았다'][i])).join('') +
+      '<label>시에 어울리는 그림 (없어도 돼요)</label>' + (b.img ? '<img class="placephoto" src="' + b.img + '" alt="시화 그림">' : '') + '<div class="row"><button class="ghost" onclick="pickPhoto(\'pimg\')">' + ic('image') + '그림 ' + (b.img ? '바꾸기' : '넣기') + '</button></div><input type="file" id="pimg" accept="image/*" style="display:none" onchange="readImage(this,800,.75,d=>{pSet(\'img\',d);drawPlot(true)})"><p class="help">한 줄이 장소 한 곳에 숨어요.</p></div>';
+    if (b.seed === 'think') body = '<div class="pchips col">' + THINKS.map((t, i) => '<button type="button" class="' + (t[0] === b.q ? 'on' : '') + '" onclick="pickThink(' + i + ')">' + esc(t[0]) + '</button>').join('') + '</div><div class="card"><label style="margin-top:0">질문</label>' + inp('q', b.q, '예: 쓸모없는 것은 정말 쓸모가 없을까?', 60) + '<label>한 가지 생각</label>' + inp('a', b.a, '이렇게 생각하는 사람도 있어요') + '<label>다른 생각</label>' + inp('b', b.b, '저렇게 생각하는 사람도 있어요') + '<p class="help">두 생각이 두 갈래 길이 돼요.</p></div>';
+    if (b.seed === 'tree') { const t = HUMAN.find(x => x.key === b.tree); body = '<div class="pchips">' + HUMAN.map(x => '<button type="button" class="' + (x.key === b.tree ? 'on' : '') + '" onclick="pickTree(\'' + x.key + '\')">' + esc(x.plant || x.title) + '</button>').join('') + '</div>' + (t ? '<div class="card"><b style="font-size:1.12rem">' + esc(t.title) + '</b><p>' + esc(t.text) + '</p><div class="ask" style="margin:0">' + esc(t.ask) + '</div></div>' : ''); }
+  } else if (b.step === 2) {
+    head = '인물: 누가 나오나요?';
+    const met = j ? [...new Set(j.order.map(x => j.entries[x].species).filter(Boolean))].slice(0, 6) : b.seed === 'tree' ? [(HUMAN.find(x => x.key === b.tree) || {}).plant].filter(Boolean) : [];
+    body = '<div class="card"><label style="margin-top:0">주인공</label><div class="prow">' + pick('hero.icon', h.icon, FACES, '주인공 그림') + inp('hero.name', h.name, '예: 다람쥐 도토', 14) + '</div>' + (met.length ? chips('hero.name', h.name, met) : '') +
+      '<label>무엇을 바라나요?</label>' + inp('hero.want', h.want, '예: 친구를 찾고 싶다', 30) + chips('hero.want', h.want, WANTS) + '<label>무엇을 두려워하나요?</label>' + inp('hero.fear', h.fear, '예: 혼자 남는 것', 30) + chips('hero.fear', h.fear, FEARS) +
+      '<label>누가 도와주나요?</label><div class="prow">' + pick('pal.icon', b.pal.icon, FACES, '돕는 이 그림') + inp('pal.name', b.pal.name, '예: 어치', 14) + '</div></div>';
+  } else if (b.step === 3) {
+    head = '배경: 언제, 어디인가요?';
+    const seen = j ? j.order.map(x => [j.entries[x].icon, j.entries[x].name]) : PLACE_IDEAS.map(x => ['', x]);
+    body = '<div class="card"><label style="margin-top:0">언제</label>' + chips('season', b.season, SEASONS) + chips('time', b.time, TIMES) + '<label>장소 네 곳</label>' +
+      b.spots.map((s, i) => '<div class="prow"><em>' + (i + 1) + '</em>' + pick('spots.' + i + '.0', s[0], SPOTS, (i + 1) + '번 장소 그림') + inp('spots.' + i + '.1', s[1], ['처음 만나는 곳', '길이 막히는 곳', '방법을 찾는 곳', '이야기가 끝나는 곳'][i], 20) + '</div>').join('') +
+      '<div class="pchips">' + seen.filter(x => !b.spots.some(s => s[1] === x[1])).slice(0, 8).map(x => '<button type="button" data-i="' + esc(x[0]) + '" data-n="' + esc(x[1]) + '" onclick="pickSpot(this)">+ ' + esc(x[1]) + '</button>').join('') + '</div><p class="help">걸어갈 순서대로 적어요. 실제로 갈 수 있는 곳이면 더 좋아요.</p></div>';
+  } else if (b.step === 4) {
+    head = '사건: 무슨 일이 일어나나요?';
+    const L = [['start', '시작'], ['problem', '문제'], ['solve', '해결'], ['end', '결말']];
+    body = '<div class="card">' + L.map(([k, t], i) => '<label' + (i ? '' : ' style="margin-top:0"') + '>' + t + ' <span class="muted">' + esc(b.spots[i][0] + ' ' + b.spots[i][1]) + '</span></label>' + area('cuts.' + k, b.cuts[k], '한 문장이면 충분해요')).join('') + '<label>이야기가 던지는 질문</label>' + inp('q', b.q, '예: 함께 산다는 것은 무엇일까?', 60) + '</div>';
+  } else {
+    head = '이런 게임이 돼요'; const D = plotDefs();
+    body = '<div class="card"><label style="margin-top:0">게임 제목</label>' + inp('title', b.title, '제목을 지어 주세요', 40) + '<label>만든 사람 별명</label>' + inp('by', b.by, '본명은 쓰지 않아요', 12) + '</div>' +
+      '<div class="card"><ol class="pline">' + D.map(d => '<li' + (d.fork ? ' class="fork"' : '') + '><span>' + esc(d.icon) + '</span><div><b>' + esc(d.name) + '</b>' + (d.puzzle ? '<i class="kind">' + esc(d.puzzle.kind) + '</i><small>' + esc(d.puzzle.question) + '</small>' : '<small>' + esc(d.fork ? '“' + d.fork + '”' : '이야기를 듣고 단서를 받아요') + '</small>') + '</div></li>').join('') + '</ol></div>' +
+      '<div class="row"><button class="ghost" onclick="plotScript()">' + ic('script') + '시나리오로 인쇄</button></div>';
+  }
+  $id('home').innerHTML = '<div class="plot"><div class="ptrail">' + [seed[1] + ' 시작', '인물', '배경', '사건', '완성'].map((t, i) => '<span class="' + (i + 1 === b.step ? 'on' : i + 1 < b.step ? 'v' : '') + '">' + esc(t) + '</span>').join('') + '</div>' +
+    '<div class="hello"><h2>' + head + '</h2>' + (b.step < 5 ? '<button class="ghost" onclick="plotExample()">' + ic('bulb') + '예시로 채우기</button>' : '') + '</div>' + body +
+    '<div class="shbar"><button class="ghost" onclick="plotGo(-1)">이전</button><button class="go" onclick="' + (b.step < 5 ? 'plotGo(1)' : 'makePlot()') + '">' + (b.step < 5 ? '다음' : '게임으로 만들기') + '</button></div></div>';
+  window.scrollTo(0, stay ? y : 0);
+}
+/* 인물은 대화와 자물쇠로, 배경은 장소로, 사건은 순서 맞추기로, 두 가지 생각은 갈림길로 바뀝니다 */
+function plotDefs(){
+  const b = bk, H = b.hero.name.trim() || '주인공', P = b.pal.name.trim() || '숲 친구', c = b.cuts, s = b.spots.map(x => [x[0], x[1].trim() || '장소']), j = plotJournal();
+  const cut = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+  const want = b.hero.want.trim() || '이야기를 끝까지 듣고 싶다', poem = b.seed === 'poem' ? b.poem.map(x => x.trim()) : [], tree = b.seed === 'tree' ? humanOf(b.tree) : null, two = hasTwo();
+  const from = n => { const e = j && j.order.map(x => j.entries[x]).find(e => e.name === n); return e || null; };
+  const xs = [16, 38, 62, 84], ys = [68, 34, 66, 32];
+  const D = s.map((x, i) => { const e = from(x[1]); return { icon: x[0], name: x[1], text: [c.start, c.problem, c.solve, c.end][i], x: xs[i], y: ys[i], clues: poem[i] ? [{ name: x[1] + '에서 찾은 시', text: poem[i] }] : [], puzzle: null, photo: e ? e.img || e.draw : '', species: e && e.species ? { name: e.species, latin: '', line: '' } : null }; });
+  D[0].talk = H + ': ' + (want.match(/[.!?]$/) ? want : want + '.') + '\n나: 내가 함께 갈게!';
+  D[0].clues.unshift({ name: H + '의 쪽지', text: '나는 ' + H + '. 내 이름의 글자 수가 자물쇠를 열 거야.' });
+  if (b.img) D[0].photo = b.img;
+  if (tree) { D[0].humanRaw = tree; const t = HUMAN.find(x => x.key === b.tree); if (t.plant && !D[0].species) D[0].species = { name: t.plant, latin: '', line: '' }; }
+  D[1].puzzle = { mode: 'lock', opts: [], kind: '자물쇠', question: '자물쇠 번호는 몇 번일까요?', answer: String(H.replace(/\s/g, '').length), hint: H + '의 쪽지를 다시 읽고, 이름의 글자를 세어 보세요.', reward: { name: P + '의 귓속말', text: two ? '길이 두 갈래야. 네 생각대로 골라 봐.' : s[2][1] + ' 쪽으로 가 봐.' } };
+  D[2].puzzle = { mode: 'choice', opts: [want, ...WANTS.filter(x => x !== want).slice(0, 2)], kind: '인물의 마음', question: jo(H, '이', '가') + ' 바란 것은 무엇이었을까요?', answer: '', hint: s[0][1] + '에서 ' + jo(H, '이', '가') + ' 한 말을 떠올려 보세요.', reward: null };
+  const ev = [c.start, c.problem, c.solve].map(x => cut(x, 60)).filter(Boolean), lines = poem.filter(Boolean);
+  const seq = lines.length >= 2 ? { q: '흩어진 시를 차례대로 이어 보세요.', o: lines, k: '시 잇기', h: '찾은 시를 장소 순서대로 읽어 보세요.' } : { q: '사건이 일어난 순서대로 눌러 보세요.', o: ev, k: '사건 순서', h: '맨 처음 ' + jo(H, '을', '를') + ' 만난 때를 떠올려 보세요.' };
+  if (new Set(seq.o).size === seq.o.length && seq.o.length >= 2) D[3].puzzle = { mode: 'order', opts: seq.o, kind: seq.k, question: seq.q, answer: '', hint: seq.h, reward: null };
+  D[3].humanRaw = { key: '', title: '함께 생각해요', text: '', ask: b.q.trim() || '이 이야기가 나에게 묻는 것은 무엇일까요?', kind: '글', art: lines.length >= 2 ? '이 시에 한 줄을 더해 보세요.' : '이 이야기의 다음 장면을 한 문장으로 써 보세요.' };
+  if (!two) return D;
+  /* 갈림길: 세 번째 장소가 왼쪽 길과 오른쪽 길로 나뉩니다 */
+  const side = (t, k, n, text, ask) => ({ icon: D[2].icon, name: n, text, x: 62, y: k ? 76 : 24, clues: [], puzzle: null, photo: k ? '' : D[2].photo, species: null, fork: t, go: 4, humanRaw: { key: '', title: '이 길의 생각', text: '', ask, kind: '글', art: '이 생각을 돕는 까닭을 숲에서 하나 찾아 적어 보세요.' } });
+  const isBook = b.seed === 'book', A = b.a.trim(), B = b.b.trim(), left = '왼쪽 ' + s[2][1], right = '오른쪽 ' + s[2][1];
+  const L = side(A, 0, left, (isBook ? '책 속의 길이에요. ' : '이렇게 생각하는 길이에요. ') + '“' + A + '”\n' + c.solve, isBook ? '책에서는 그다음에 어떻게 되었나요?' : '이 생각대로라면 숲은 어떻게 달라질까요?');
+  const R = side(B, 1, right, (isBook ? '내가 새로 낸 길이에요. ' : '다르게 생각하는 길이에요. ') + '“' + B + '”\n' + c.solve, isBook ? '이렇게 하면 이야기가 어떻게 달라질까요?' : '이 생각대로라면 숲은 어떻게 달라질까요?');
+  D[1].go = [[A, 2], [B, 3]]; D[3].x = 86; D[3].y = 50; D[1].x = 36; D[1].y = 50; D[0].x = 14; D[0].y = 50;
+  D[3].humanRaw.art = '두 길을 다 생각해 본 지금, 내 생각을 한 문장으로 써 보세요.';
+  return [D[0], D[1], L, R, D[3]];
+}
+function makePlot(){
+  const b = bk, c = b.cuts, g = buildGame(b.title.trim() || b.hero.name.trim() + '의 숲', { question: b.q.trim(), cuts: { start: c.start.trim(), problem: c.problem.trim(), solve: c.solve.trim(), end: c.end.trim() } }, plotDefs());
+  g.by = b.by.trim(); if (b.seed === 'poem') g.end = b.poem.map(x => x.trim()).filter(Boolean).join(' / ');
+  if (b.seed === 'book') g.notes = [{ id: 'n' + uid(), x: isPhone() ? -225 : 60, y: isPhone() ? -250 : -170, t: '시작한 책: ' + b.book.trim() + (b.turn ? '\n바꾼 것: ' + b.turn : '') }];
+  db.games[g.id] = g; save(); localStorage.removeItem(PLOT_KEY); bk = null; openGame(g.id); toast('게임이 되었어요. 해 보기로 먼저 풀어 보세요');
+}
+function plotScript(){
+  const b = bk, D = plotDefs(), h = b.hero, row = (t, v) => v ? '<p><b>' + t + '</b> ' + para(v) + '</p>' : '';
+  openPrint(sheetHtml(b.title || '시나리오', '<h1>📝 ' + esc(b.title || '제목 없음') + '</h1>' + row('글', b.by) + row('시작한 곳', b.seed === 'book' ? '책 「' + b.book + '」' + (b.turn ? ', ' + b.turn : '') : SEEDS.find(s => s[0] === b.seed)[2]) +
+    '<div class="box"><p><b>인물</b> ' + esc(h.icon + ' ' + h.name) + (h.want ? ' · 바라는 것: ' + esc(h.want) : '') + (h.fear ? ' · 두려운 것: ' + esc(h.fear) : '') + (b.pal.name ? '<br>' + esc(b.pal.icon + ' ' + b.pal.name) + ' · 돕는 이' : '') + '</p><p><b>배경</b> ' + esc([b.season, b.time].filter(Boolean).join(' ')) + ' · ' + b.spots.map(s => esc(s[0] + ' ' + s[1])).join(' → ') + '</p>' + (b.q ? '<p><b>질문</b> ' + esc(b.q) + '</p>' : '') + '</div>' +
+    D.map((d, i) => '<div class="keep"><h2>S#' + (i + 1) + '. ' + esc(d.name) + '</h2><p>' + para(d.text) + '</p>' + (d.talk ? '<p>' + para(d.talk) + '</p>' : '') + (d.clues.length ? '<p class="act">(단서: ' + d.clues.map(x => esc(x.name)).join(', ') + ')</p>' : '') + (d.puzzle ? '<p class="act">(미션: ' + esc(d.puzzle.question) + ')</p>' : '') + '<p>대사와 움직임</p><div class="line"></div><div class="line"></div></div>').join('')), '시나리오-' + (b.title || '이야기'));
+}
+
 /* ===================== 탐방일지 (이 기기 안에만 저장) ===================== */
 let journals = {}, jn = null, jdb = null, jdirty = new Set(), jtimer = null, jwarned = false;
 const JKEY = 'forest-escape.journals.v1';
@@ -670,7 +838,8 @@ function renderWork(){
     '<div class="card"><b style="font-size:18px">무엇으로 만들까요?</b><div class="steps" style="margin-top:10px">' +
       '<button class="step" onclick="makeVideo()"><b><svg class="i" aria-hidden="true"><use href="#i-film"/></svg>영상</b>장면이 자막과 함께 넘어가는 영상 파일</button>' +
       '<button class="step" onclick="printScript()"><b><svg class="i" aria-hidden="true"><use href="#i-script"/></svg>시나리오</b>연극이나 촬영에 쓰는 대본</button>' +
-      '<button class="step" onclick="workToGame()"><b><svg class="i" aria-hidden="true"><use href="#i-board"/></svg>내 방탈출</b>장면이 장소가 되는 새 게임</button></div>' +
+      '<button class="step" onclick="workToGame()"><b><svg class="i" aria-hidden="true"><use href="#i-board"/></svg>내 방탈출</b>장면이 장소가 되는 새 게임</button>' +
+      '<button class="step" onclick="startPlot(\'forest\',jn.id)"><b><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg>인물 · 배경 · 사건</b>오늘 걸은 숲을 새 이야기로 바꾸는 게임</button></div>' +
       '<label class="chk"><input type="checkbox"' + (w.music ? ' checked' : '') + ' onchange="wTop(\'music\',this.checked)"> 영상에 잔잔한 음악 넣기</label>' +
       '<p class="help">나누기 전에, 얼굴이나 이름이 나온 사진이 없는지 살펴보세요.</p></div>' +
     hangHtml(w) + '<button class="ghost" onclick="openJournal()">일지로 돌아가기</button>';
@@ -823,7 +992,7 @@ const cStr = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String
 const cNum = v => { v = Number(v); return isFinite(v) ? Math.max(0, Math.min(100, v)) : 50; };
 const cGeo = (v, max) => typeof v === 'number' && Math.abs(v) <= max ? v : null;
 const cId = v => /^[A-Za-z0-9_-]{1,40}$/.test(v) && !['__proto__', 'constructor', 'prototype', 'story', 'end'].includes(v) ? v : '';
-const cImg = v => typeof v === 'string' && (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) || /^data:image\/svg\+xml;charset=utf-8,[^"<>\s]+$/.test(v)) ? v : '';
+const cImg = v => typeof v === 'string' && (/^maps\/(hill|water|park)\.jpg$/.test(v) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) || /^data:image\/svg\+xml;charset=utf-8,[^"<>\s]+$/.test(v)) ? v : '';
 const cPhoto = v => typeof v === 'string' && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : '';
 const cPos = v => typeof v === 'number' && isFinite(v) ? Math.max(-20000, Math.min(20000, Math.round(v))) : undefined;
 const cXY = v => Array.isArray(v) && cPos(v[0]) !== undefined && cPos(v[1]) !== undefined ? [cPos(v[0]), cPos(v[1])] : null;
@@ -913,17 +1082,17 @@ function renderHome(){
       '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
 }
 document.addEventListener('click', e => { document.querySelectorAll('.menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; }); });
-function storyGame(s){ return buildGame(s.title, s, JSON.parse(JSON.stringify(s.places))); }
+function storyGame(s){ const g = buildGame(s.title, s, JSON.parse(JSON.stringify(s.places))); if (s.key === 'pond') { g.map.img = 'maps/water.jpg'; g.map.style = 'water'; } return g; }
 function storyTile(s, fn, label){ return '<article class="tile"><button class="cover" onclick="' + fn + '(\'' + s.key + '\')" aria-label="' + esc(s.title) + ' ' + label + '">' + coverSvg(storyGame(s)) + '<span class="go">' + ic(fn === 'tryStory' ? 'play' : 'plus') + label + '</span></button><div class="tb"><div><b>' + esc(s.title) + '</b><span class="muted">' + esc(s.desc) + '</span></div></div></article>'; }
 function tryStory(key){ const g = storyGame(STORIES.find(x => x.key === key)); db.games[g.id] = g; save(); playGame(g.id); }
 function openStoryPick(){
   toPage('새로 만들기');
   $id('home').innerHTML = '<div class="hello"><h2>무엇으로 시작할까요?</h2></div><div class="tiles">' +
     '<div class="tile new"><button onclick="startBlank()">' + ic('board') + '빈 캔버스<small>장소 카드를 놓고 길을 이어 만들어요</small></button></div>' +
-    '<div class="tile new"><button onclick="customForm()">' + ic('pencil') + '내 이야기로<small>질문과 네 문장을 쓰면 장소 네 곳이 생겨요</small></button></div></div>' +
+    '<div class="tile new"><button onclick="openPlot()">' + ic('pencil') + '인물 · 배경 · 사건으로<small>이야기를 정하면 게임이 생겨요. 책, 시화, 철학 질문에서도 시작해요</small></button></div></div>' +
     '<div class="sech"><h3>준비된 이야기</h3></div><div class="tiles">' + STORIES.map(s => storyTile(s, 'makeStory', '이걸로 만들기')).join('') + '</div>';
 }
-function startBlank(){ const g = makeBlank('새 방탈출'); g.map.img = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(tplSvg('gouache')); g.story = { question: '', cuts: {} }; db.games[g.id] = g; save(); openGame(g.id); pickCard(g.order[0]); }
+function startBlank(){ const g = makeBlank('새 방탈출'); g.map.img = 'maps/hill.jpg'; g.map.style = 'hill'; g.story = { question: '', cuts: {} }; db.games[g.id] = g; save(); openGame(g.id); pickCard(g.order[0]); }
 
 
 function delGame(id){ if (!confirm('이 방탈출을 지울까요? 되돌릴 수 없습니다.')) return; delete db.games[id]; save(); renderHome(); }
@@ -1483,8 +1652,9 @@ function renderMapTab(){
   const hasMap = !!(g.map.img || g.map.draw || g.map.blank);
   let body;
   if (!hasMap) {
-    body = '<div class="card"><b style="font-size:18px">지도를 만들어 볼까요?</b><p class="help">두 가지 중 하나를 고르세요. 나중에 바꿀 수 있습니다.</p>' +
-      '<p class="help" style="margin-top:10px"><b>미리 만든 그림 지도</b>사진 없이 바로 쓸 수 있는 그림 지도입니다.</p>' +
+    body = '<div class="card"><b style="font-size:18px">어떤 지도를 쓸까요?</b>' +
+      '<div class="seeds maps">' + MAP_FILES.map(t => '<button onclick="useMapFile(\'' + t[0] + '\')"><img src="maps/' + t[0] + '.jpg" alt="" loading="lazy"><b>' + t[1] + '</b></button>').join('') + '</div>' +
+      '<p class="help" style="margin-top:10px">다른 그림 지도</p>' +
       '<div class="drawbar">' + TPL_LIST.map(t => '<button class="ghost" onclick="useTemplate(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>' +
       styleChooser() +
       '<div class="steps" style="margin-top:10px">' +
@@ -1630,6 +1800,8 @@ function styleCanvas(src, style){
   wx.putImageData(id, 0, 0);
   return work.toDataURL('image/jpeg', 0.88);
 }
+const MAP_FILES = [['hill', '산길 숲'], ['water', '물가 숲'], ['park', '학교 숲과 공원']];
+function useMapFile(k){ G().map = { img: 'maps/' + k + '.jpg', orig: '', style: k, draw: (G().map && G().map.draw) || '', blank: false }; touch(); renderMapTab(); }
 const TPL_LIST = [['gouache', '수채 그림 지도'], ['pencil', '색연필 마을 지도'], ['flat', '동화 평면 지도']];
 const TPL_COLORS = {
   gouache: { bg: '#f6e9c7', hill: '#8fbf78', hill2: '#5f9e5c', river: '#7fb2d9', road: '#e7c98a', house: '#f3ead6', roof: '#d2644a', tree: '#4f8a4a', line: '#6b4f32', op: '0.92', dash: '' },
@@ -1672,8 +1844,9 @@ function tplSvg(kind){
 /* 탐방 경로: 장소를 순서대로 잇는 점선 (퍼센트 좌표) */
 function routeSvg(places){
   if (places.length < 2) return '';
-  const pts = places.map(p => p.x + ',' + p.y).join(' ');
-  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1"><polyline points="' + pts + '" fill="none" stroke="#c4502f" stroke-width="0.7" stroke-dasharray="2 1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-width:3px"/></svg>';
+  const at = Object.fromEntries(places.map(p => [p.id, p])), edges = places.flatMap(p => [...new Set([...(p.branch || []).map(b => b.to), (p.branch || []).filter(b => b.to).length >= 2 ? '' : p.next])].filter(id => at[id]).map(id => p.x + ',' + p.y + ' ' + at[id].x + ',' + at[id].y));
+  const line = edges.length ? edges : [places.map(p => p.x + ',' + p.y).join(' ')];
+  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1">' + line.map(pts => '<polyline points="' + pts + '" fill="none" stroke="#c4502f" stroke-width="0.7" stroke-dasharray="2 1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-width:3px"/>').join('') + '</svg>';
 }
 function useTemplate(kind){
   const svg = tplSvg(kind);
@@ -1811,7 +1984,8 @@ function renderSheetTab(){
   const row = (h, t, on, b) => '<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:1rem"><div><b style="font-size:1.12rem">' + h + '</b><p class="help">' + t + '</p></div><button style="flex:none" onclick="' + on + '">' + ic('print') + (b || '인쇄') + '</button></div></div>';
   $id('tabbody').innerHTML = '<div class="hello"><h2>종이로도 할 수 있어요</h2></div>' +
     row('탐방 활동지', '장소마다 한 장씩. 관찰, 미션, 숲 이야기, 예술 활동 칸이 있어요.', 'printSheets()') + row('장소 카드', 'QR과 네 글자 코드. 숲의 그 자리에 붙여 두세요.', 'printCard()') +
-    row('탐방 지도', '번호와 길이 그려진 지도와 장소별 기록 칸.', 'printTripMap()') + row('빈 활동지', '어떤 방탈출에나 쓸 수 있는 한 장.', 'printBlank()');
+    row('탐방 지도', '번호와 길이 그려진 지도와 장소별 기록 칸.', 'printTripMap()') + row('빈 활동지', '어떤 방탈출에나 쓸 수 있는 한 장.', 'printBlank()') +
+    row('지도와 활동지 묶음', '빈 지도, 인물 · 배경 · 사건 카드, 시나리오, 책 · 시화 · 철학 활동지 PDF.', 'window.open(\'handout/forest-escape-handout.pdf\')', '열기');
 }
 function sheetHtml(title, body){
   return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' +
@@ -1950,7 +2124,7 @@ function printTripMap(){
   const g = G();
   if (!g.map || !(g.map.img || g.map.blank)) { alert('먼저 지도를 만들어 주세요.'); return; }
   const pins = g.order.map((id, i) => '<div class="pin" style="left:' + g.places[id].x + '%;top:' + g.places[id].y + '%">' + (i + 1) + '</div>').join('');
-  const map = '<div class="mapbox">' + (g.map.img ? '<img src="' + g.map.img + '" alt="지도">' : '') +
+  const map = '<div class="mapbox">' + (g.map.img ? '<img src="' + (/^maps\//.test(g.map.img) ? new URL(g.map.img, location.href).href : g.map.img) + '" alt="지도">' : '') +
     (g.map.draw ? '<img src="' + g.map.draw + '" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%">' : '') +
     routeSvg(g.order.map(id => g.places[id])) + pins + '</div>';
   const legend = g.order.map((id, i) => { const p = g.places[id]; return '<div class="card" style="margin:8px 0"><b>' + (i + 1) + '. ' + esc(p.name) + '</b>' + (photoSrc(p) ? '<img src="' + photoSrc(p) + '" style="max-width:100%;max-height:200px;border-radius:8px;display:block;margin:6px 0">' : '') + '<p>' + esc(p.text) + '</p><div class="line"></div></div>'; }).join('');
@@ -2105,9 +2279,10 @@ function endHtml(g){
     '<div class="win"><h2>다 왔어요!</h2>' + (g.end ? '<p style="margin:.3rem 0 0">' + esc(g.end) + '</p>' : '') + '<p class="muted">모은 것 ' + inv.length + '개, 도감 ' + dogamCount(g) + '/' + dogamTotal(g) + '</p></div>' +
     '<div class="paper"><h2 style="margin:0;font-size:1.35rem">마지막으로 적어요</h2>' + finalFields() + '</div>' + sendBox() +
     '<button class="big-btn gold" style="margin-top:1rem" onclick="openWork()">내 일지로 작품 만들기</button>' +
-    '<div class="row" style="justify-content:center"><button onclick="openJournalFromPlay()">일지 보기</button><button class="ghost" onclick="playGame(cur)">다시 하기</button></div>';
+    '<div class="row" style="justify-content:center"><button onclick="plotFromPlay()">' + ic('pencil') + '이 숲으로 게임 만들기</button><button onclick="openJournalFromPlay()">일지 보기</button><button class="ghost" onclick="playGame(cur)">다시 하기</button></div>';
 }
 function openJournalFromPlay(){ jSave(jn); openJournal(); }
+function plotFromPlay(){ jSave(jn); startPlot('forest', jn.id); }
 function dogamTotal(g){ return g.order.filter(id => g.places[id].species && g.places[id].species.name).length; }
 function dogamCount(g){ return g.order.filter(id => jn.dogam[id] && hasSpecies(g.places[id])).length; }
 function resetDogam(){ if (!confirm('모은 도감을 비울까요? 되돌릴 수 없습니다.')) return; jn.dogam = {}; if (!jn.nick) { delete G().dogamSeen; save(); } else jSave(jn); renderPlay(); }
@@ -2283,7 +2458,7 @@ const through = async (bytes, tr) => new Uint8Array(await new Response(new Blob(
 function forShare(g){ const o = JSON.parse(JSON.stringify(g)); for (const k of ['pub', 'from', 'dogamSeen', 'updated']) delete o[k]; if (o.map) delete o.map.orig; return o; }
 async function packGame(g){
   const o = forShare(g);
-  o.mapTpl = g.map && g.map.img ? (TPL_COLORS[g.map.style] ? g.map.style : 'gouache') : ''; delete o.map;
+  o.mapTpl = g.map && g.map.img ? (TPL_COLORS[g.map.style] || /^maps\//.test(g.map.img) ? g.map.style : 'gouache') : ''; delete o.map;
   for (const p of Object.values(o.places)) {
     delete p.photo; delete p.drawing; delete p.sheet;
     if (p.human && p.human.key && humanOf(p.human.key)) p.human = { key: p.human.key };
@@ -2297,6 +2472,7 @@ async function unpackGame(s){
   if (s[0] === '1') bytes = await through(bytes, new DecompressionStream('deflate-raw'));
   const o = JSON.parse(new TextDecoder().decode(bytes));
   for (const p of Object.values(cObj(o.places))) if (p && p.human && !p.human.text && humanOf(p.human.key)) p.human = humanOf(p.human.key);
+  if (MAP_FILES.some(m => m[0] === o.mapTpl)) o.map = { img: 'maps/' + o.mapTpl + '.jpg', style: o.mapTpl };
   if (TPL_COLORS[o.mapTpl]) o.map = { img: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(tplSvg(o.mapTpl)), style: o.mapTpl };
   return cleanGame(o);
 }
