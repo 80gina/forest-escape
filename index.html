@@ -123,6 +123,44 @@ details.more{margin:10px 0;font-size:18px}details.more summary{padding:10px 0;cu
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
 .drawbox{color:#2a2a1a}
 .drawbox .sparkle{font-size:22px;margin-top:6px;font-weight:bold;color:#5a3d00}
+.flow{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;font-size:16px;color:#34483a;margin:4px 0 10px;font-weight:bold}
+body{word-break:keep-all;overflow-wrap:anywhere}
+#play .row>button.out{flex:none}
+#play input{text-transform:none}
+#jumpcode{text-transform:uppercase}
+#play .help,#play .muted{color:#b9cdbb}
+.paper{background:#fbf7ea;color:#2a2a1a;border-radius:16px;padding:16px;margin-top:12px;line-height:1.6}
+#play .paper .help{color:#5b5a45}
+.paper label{color:#3a3a22;font-size:18px;line-height:1.45}
+.paper textarea,.paper input{font-size:18px}
+.ask{background:#fff3c4;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:20px;font-weight:bold}
+.ask.art{background:#e4f0df;font-weight:normal}
+.steps3{display:flex;gap:6px;margin:10px 0}
+.steps3 button{flex:1;background:#2c4232;color:#dbe8db;padding:10px 4px;font-size:17px}
+.steps3 button.on{background:#f2d27a;color:#213126;font-weight:bold}
+.feel{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.feel button{min-width:0;background:#efe8d0;color:#2a2a1a;font-size:14px;padding:6px 2px;line-height:1.25}
+.feel button span{display:block;font-size:26px}
+.feel button.on{background:#3f7a4f;color:#fff}
+details.ed{background:#fff;border:1px solid #cfdccf;border-radius:14px;margin:10px 0}
+details.ed>summary{padding:14px;font-weight:bold;font-size:18px;cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}
+details.ed>summary::-webkit-details-marker{display:none}
+details.ed>summary::after{content:'▾';color:#5b6d5f}
+details.ed[open]>summary::after{content:'▴'}
+details.ed>.in{padding:0 14px 16px}
+details.ed hr{border:0;border-top:1px solid #dfe8df;margin:16px 0 0}
+.st{margin-left:auto;font-weight:normal;font-size:14px;color:#5b6d5f;text-align:right}
+.st.ok{color:#2a7040}.st.warn{color:#a4473a}
+label.chk{display:flex;gap:8px;align-items:center;font-weight:normal}label.chk input{width:22px;height:22px;margin:0;flex:none}
+#pad,#maker{position:fixed;inset:0;z-index:30;background:#1f2e22;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;overflow:auto}
+#padcv{width:100%;max-width:min(720px,calc((100vh - 300px)*4/3));aspect-ratio:4/3;background:#fffdf6;border-radius:12px;touch-action:none}
+#padask{font-size:18px;text-align:center;max-width:640px}
+#padbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:640px}
+#padbar .sw{width:44px;min-height:44px;padding:0;border:3px solid #ffffff55;border-radius:50%}
+#padbar .sw.on{border-color:#f2d27a}
+#mkcv{width:100%;max-width:760px;border-radius:12px}
+#mkout{width:100%;max-width:760px}
+@media (max-width:640px){#padbar button:not(.sw){min-height:44px;padding:8px 10px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -145,6 +183,20 @@ details.more{margin:10px 0;font-size:18px}details.more summary{padding:10px 0;cu
     <button class="ghost" onclick="closeCam()">카메라 끄기</button>
   </div>
   <div class="msg" style="font-size:15px">카메라가 안 될 때는 닫은 뒤 카드의 4자리 코드를 입력하세요.</div>
+</div>
+
+<div id="pad">
+  <div id="padask"></div>
+  <canvas id="padcv" width="800" height="600" onpointerdown="padDown(event)" onpointermove="padMove(event)" onpointerup="padUp()" onpointercancel="padUp()"></canvas>
+  <div id="padbar"></div>
+  <div class="row"><button class="gold" onclick="closePad(true)">✔ 일지에 붙이기</button><button class="ghost" onclick="closePad(false)">그만두기</button></div>
+</div>
+
+<div id="maker">
+  <div id="mkmsg" role="status" style="font-size:18px;text-align:center"></div>
+  <canvas id="mkcv" width="1280" height="720"></canvas>
+  <div id="mkout"></div>
+  <button class="ghost" onclick="closeMaker()">닫기</button>
 </div>
 
 <script src="vendor/jsQR.js"></script>
@@ -185,11 +237,44 @@ function svgMap(kind){
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
+/* ===================== 숲 이야기 카드 (생태 + 인문학 + 예술) ===================== */
+const KIND_ICON = { '미술': '🎨', '음악': '🎵', '글': '📝', '몸짓': '🤸', '사진': '📷' };
+const HUMAN = [
+  { key: 'zelkova', plant: '느티나무', title: '마을이 모이던 그늘', text: '느티나무는 마을 어귀에 많이 심었어요. 사람들은 그 그늘에서 쉬고, 마을 일을 함께 의논했어요.', ask: '우리 동네에서 사람들이 저절로 모이는 곳은 어디일까요? 왜 그곳일까요?', kind: '미술', art: '나무 그늘 모양을 그리고, 함께 쉬고 싶은 사람을 그 안에 그려 보세요.' },
+  { key: 'ginkgo', plant: '은행나무', title: '공룡 시대부터 온 나무', text: '은행나무 무리는 공룡이 살던 때에도 있었어요. 지금은 한 종만 남아, 옛 서원과 향교 마당을 지키고 있어요.', ask: '오래 남는다는 것은 변하지 않는 것일까요, 잘 변하는 것일까요?', kind: '글', art: '은행나무가 되어, 백 년 뒤 사람에게 한 줄 편지를 써 보세요.' },
+  { key: 'pine', plant: '소나무', title: '추운 날에 알게 되는 것', text: '김정희는 제주로 유배를 갔을 때 변함없이 책을 보내 준 제자에게 〈세한도〉를 그려 주었어요. 추워진 뒤에야 소나무의 푸름을 알게 된다는 뜻을 담았어요.', ask: '내가 힘들 때도 변함없이 곁에 있어 준 것은 무엇인가요?', kind: '미술', art: '연필 하나로만 소나무를 그리고, 고마운 사람 이름을 옆에 적어 보세요.' },
+  { key: 'plum', plant: '매실나무', title: '추위 속에 먼저 피는 꽃', text: '매화는 추위가 남은 이른 봄, 잎보다 먼저 꽃을 피워요. 퇴계 이황은 매화를 무척 아껴 매화 시를 많이 남겼어요.', ask: '아직 준비가 덜 되었어도 먼저 시작해 본 일이 있나요?', kind: '글', art: '꽃눈을 하나 골라 세 줄짜리 시를 지어 보세요.' },
+  { key: 'crape', plant: '배롱나무', title: '이어 피는 백 일', text: '배롱나무는 꽃 한 송이가 오래 가는 게 아니에요. 새 꽃이 계속 이어 피어서 여름 내내 붉게 보여요.', ask: '오래 계속하는 힘은 어디에서 올까요?', kind: '음악', art: '한 사람씩 손뼉 가락을 이어 받아, 끊기지 않게 한 바퀴 돌려 보세요.' },
+  { key: 'pagoda', plant: '회화나무', title: '선비의 나무', text: '옛사람들은 회화나무를 공부하는 사람의 나무로 여겼어요. 그래서 서원이나 집 가까이에 심었어요.', ask: '나를 닮은 나무를 한 그루 심는다면 어떤 나무일까요?', kind: '미술', art: '나를 닮은 나무를 그리고 이름을 지어 주세요.' },
+  { key: 'fringe', plant: '이팝나무', title: '밥그릇 같은 꽃', text: '이팝나무 꽃은 하얀 쌀밥을 수북이 담은 것 같아요. 옛사람들은 이 꽃이 잘 피면 풍년이 든다고 여겼어요.', ask: '배고픈 시절의 사람은 이 꽃을 보며 무슨 생각을 했을까요?', kind: '몸짓', art: '꽃을 본 옛사람의 마음을 말없이 몸짓으로 보여 주세요.' },
+  { key: 'willow', plant: '왕버들', title: '물가의 약나무', text: '버드나무 무리는 물가를 좋아해요. 옛사람들은 버드나무 껍질을 아픈 데 썼고, 이것이 아스피린 연구로 이어졌어요.', ask: '내 곁에 있지만 고마움을 잊고 지낸 것은 무엇인가요?', kind: '몸짓', art: '버들가지가 되어 바람이 약할 때와 셀 때의 움직임을 해 보세요.' },
+  { key: 'bamboo', plant: '대나무류', title: '다섯 벗 가운데 하나', text: '윤선도는 〈오우가〉에서 물, 돌, 소나무, 대나무, 달을 다섯 벗이라고 노래했어요. 대나무는 대금과 단소 같은 악기도 돼요.', ask: '자연에서 나의 벗 셋을 고른다면 무엇인가요?', kind: '음악', art: '눈을 감고 1분 동안 들리는 소리를 모아, 입으로 흉내 내 보세요.' },
+  { key: 'lotus', plant: '연꽃', title: '진흙에서 핀 꽃', text: '연잎에는 아주 작은 돌기가 있어 물방울이 또르르 굴러요. 옛글 〈애련설〉은 연꽃이 진흙에서 나도 물들지 않는다고 칭찬했어요.', ask: '어려운 곳에서도 지키고 싶은 내 모습은 무엇인가요?', kind: '미술', art: '둥근 잎을 그리고, 굴려 보내고 싶은 걱정을 물방울 안에 적어 보세요.' },
+  { key: 'persimmon', plant: '감나무', title: '까치밥', text: '감을 딸 때 몇 개는 남겨 두었어요. 겨울에 먹이를 찾는 새의 몫이에요. 이것을 까치밥이라고 해요.', ask: '내가 가진 것 가운데 조금 남겨 나눌 수 있는 것은 무엇인가요?', kind: '글', art: '까치가 되어 감나무 주인에게 고맙다는 말을 써 보세요.' },
+  { key: 'mulberry', plant: '뽕나무', title: '잎이 비단이 되기까지', text: '누에는 뽕잎을 먹고 실을 뽑아 집을 지어요. 그 실로 비단을 짰어요. 옷 한 벌에 잎과 벌레와 사람의 일이 들어 있어요.', ask: '지금 입은 옷은 어디에서 와서 누구의 손을 거쳤을까요?', kind: '미술', art: '잎이 비단이 되는 길을 네 칸 그림으로 그려 보세요.' },
+  { key: 'kudzu', plant: '칡', title: '갈등이라는 말', text: '‘갈등’은 칡(葛)과 등나무(藤)에서 온 말이에요. 두 덩굴이 얽힌 모습이 풀기 어려운 마음 같았던 거예요.', ask: '얽힌 마음을 풀어 본 적이 있나요? 무엇이 도움이 되었나요?', kind: '몸짓', art: '모둠이 손을 엇갈려 잡고, 손을 놓지 않은 채 매듭을 풀어 보세요.' },
+  { key: 'mistletoe', plant: '겨우살이', title: '기대어 사는 초록', text: '겨우살이는 햇빛으로 양분을 만들면서, 물과 양분은 다른 나무에게서도 얻어요. 겨울에도 푸른 까닭이에요.', ask: '도움을 받는 것과 기대기만 하는 것은 무엇이 다를까요?', kind: '글', art: '겨우살이와 큰 나무가 나누는 대화를 네 줄로 써 보세요.' },
+  { key: 'fleabane', plant: '개망초', title: '멀리서 온 꽃', text: '개망초는 북아메리카에서 들어온 풀이에요. 지금은 길가와 빈터 어디에서나 하얀 꽃을 피워요.', ask: '낯선 곳에서 자리를 잡으려면 무엇이 필요할까요?', kind: '사진', art: '아무도 눈여겨보지 않는 작은 풀을 찾아 주인공처럼 찍어 보세요.' },
+  { key: 'mushroom', title: '끝을 시작으로 바꾸는 일', text: '버섯은 식물이 아니라 균류예요. 많은 버섯이 낙엽과 죽은 나무를 분해해서, 다시 숲의 흙으로 돌려보내요.', ask: '끝난 줄 알았는데 새로운 시작이 된 일이 있나요?', kind: '사진', art: '숲 바닥에서 사라져 가는 것 하나를 찾아 가까이에서 찍어 보세요.' },
+  { key: 'frog', title: '물과 뭍 사이', text: '개구리는 물과 뭍을 오가며 살고, 살갗으로도 숨을 쉬어요. 그래서 물이 더러워지면 먼저 힘들어져요.', ask: '우리 곁에서 가장 먼저 힘들어지는 생명은 누구일까요?', kind: '음악', art: '빗소리와 개구리 소리를 손과 입으로 나누어 함께 연주해 보세요.' },
+  { key: 'owl', title: '조용한 날개', text: '부엉이는 깃털 가장자리가 부드러워서 거의 소리 없이 날아요. 어두운 밤에는 귀로 먹이를 찾아요.', ask: '조용히 있어야만 들리는 것은 무엇일까요?', kind: '음악', art: '1분 동안 눈을 감고, 들린 소리를 종이 위에 점과 선으로 그려 보세요.' },
+  { key: 'mirror', title: '물에 비친 나', text: '잔잔한 물은 거울이 돼요. 바람이 불면 그림자가 흩어지고, 멈추면 다시 모여요.', ask: '내 마음이 잔잔할 때와 흔들릴 때, 세상은 어떻게 달라 보이나요?', kind: '미술', art: '물에 비친 풍경을 거꾸로 그려 보세요.' },
+  { key: 'road', title: '길을 알려 주던 얼굴', text: '옛 마을 길에는 장승이 서 있었어요. 장승은 마을을 지키는 뜻도 있었고, 거리와 방향을 알려 주기도 했어요.', ask: '처음 온 사람에게 우리 동네의 무엇을 가장 먼저 알려 주고 싶나요?', kind: '미술', art: '우리 숲을 지키는 장승의 얼굴을 그려 보세요.' }
+];
+function humanOf(key){
+  const h = HUMAN.find(x => x.key === key);
+  return h ? { key: h.key, title: h.title, text: h.text, ask: h.ask, kind: h.kind, art: h.art } : null;
+}
+function hasHuman(p){ return !!(p.human && (p.human.text || p.human.ask || p.human.art)); }
+function hasSpecies(p){ return !!(p.species && p.species.name); }
+function hasStory(p){ return hasHuman(p) || hasSpecies(p); }
+function kindIcon(k){ return KIND_ICON[k] || '🎨'; }
+
 /* ===================== 예시 만들기 ===================== */
 function examplePlaces(g, list){
   const ids = list.map(() => uid());
   list.forEach((d, i) => {
-    g.places[ids[i]] = { id: ids[i], name: d.name, text: d.text, short: d.short || '', icon: d.icon || '📍', species: d.species || null, x: d.x, y: d.y, clues: d.clues || [], puzzle: d.puzzle || null, next: '', sheet: d.sheet || '' };
+    g.places[ids[i]] = { id: ids[i], name: d.name, text: d.text, short: d.short || '', icon: d.icon || '📍', species: d.species || null, human: d.humanRaw || humanOf(d.human), photo: d.photo || '', x: d.x, y: d.y, clues: d.clues || [], puzzle: d.puzzle || null, next: '', sheet: d.sheet || '' };
     g.order.push(ids[i]);
   });
   for (let i = 0; i < ids.length - 1; i++) g.places[ids[i]].next = ids[i + 1];
@@ -200,26 +285,26 @@ function makeExample(kind){
   if (kind === 'forest') {
     g.title = '숲 산책 방탈출 (예시)';
     examplePlaces(g, [
-      { name: '입구 표지판', text: '숲길 입구에 오래된 표지판이 서 있습니다. 글씨가 많이 닳았지만 숫자 세 개가 보입니다.', x: 14, y: 72,
+      { name: '입구 표지판', text: '숲길 입구에 오래된 표지판이 서 있습니다. 글씨가 많이 닳았지만 숫자 하나는 또렷합니다.', x: 14, y: 72,
         clues: [{ name: '숫자 쪽지 (3)', text: '표지판에서 찾은 숫자는 3입니다.' }],
-        sheet: '표지판 글씨: 숫자 세 개 (예: 3)' },
-      { name: '노거수 아래', text: '수백 년 된 나무의 옹이 사이에 작은 상자가 끼어 있습니다. 상자에는 자물쇠가 달려 있습니다.', x: 46, y: 30,
+        human: 'road', sheet: '표지판에 남은 숫자: 3' },
+      { name: '노거수 아래', text: '수백 년 된 나무의 옹이 사이에 작은 상자가 끼어 있습니다. 상자에는 자물쇠가 달려 있습니다.', x: 46, y: 30, human: 'zelkova', species: { name: '느티나무', latin: '', line: '오래 살고 넓게 그늘을 만드는 나무예요.' },
         puzzle: { kind: '숫자 자물쇠', question: '자물쇠 번호는 무엇일까요? (입구 표지판의 숫자)', answer: '3', hint: '입구에서 찾은 숫자 쪽지를 떠올려 보세요.', reward: { name: '열쇠', text: '상자에서 작은 열쇠가 나왔습니다.' } },
         sheet: '상자 자물쇠 번호: 3 (입구 숫자)' },
-      { name: '연못가', text: '연못 위로 나무 그림자가 흔들립니다. 물가 돌 위에 쪽지가 있습니다.', x: 70, y: 66,
-        puzzle: { kind: '나무 질문', question: '연못 위에 비친 것은 무엇일까요? (두 글자)', answer: '나무', hint: '쪽지 속 그림을 보세요.', reward: null },
+      { name: '연못가', text: '연못 위로 나무 그림자가 흔들립니다. 물은 거울처럼 잔잔합니다.', x: 70, y: 66, human: 'mirror',
+        puzzle: { kind: '나무 질문', question: '연못 위에 비친 것은 무엇일까요? (두 글자)', answer: '나무', hint: '연못 둘레에 서 있는 것을 보세요.', reward: null },
         sheet: '연못에 비친 것: 나무' }
     ]);
   } else {
     g.title = '노거수 비밀 방탈출 (예시)';
     examplePlaces(g, [
-      { name: '마을 어귀', text: '마을 어귀에 수백 년 된 노거수가 서 있습니다. 사람들이 이 나무 아래 모였다고 합니다.', x: 20, y: 60,
+      { name: '마을 어귀', text: '마을 어귀에 수백 년 된 노거수가 서 있습니다. 사람들이 이 나무 아래 모였다고 합니다.', x: 20, y: 60, human: 'zelkova',
         clues: [{ name: '낡은 편지', text: '편지에는 "나무는 모든 것을 기억한다"라고 적혀 있습니다.' }],
         sheet: '나무 아래 모인 이유: 쉬고 이야기하려고' },
-      { name: '노거수 옹이', text: '나무 옹이 안쪽에 작은 글자 판이 붙어 있습니다. 글자 판에는 두 칸이 있습니다.', x: 38, y: 40,
+      { name: '노거수 옹이', text: '나무 옹이 안쪽에 작은 글자 판이 붙어 있습니다. 글자 판에는 두 칸이 있습니다.', x: 38, y: 40, human: 'pine',
         puzzle: { kind: '글자 맞추기', question: '나무가 늘 하는 일을 두 글자로 적어 보세요.', answer: '기억', hint: '편지에 적힌 말을 떠올려 보세요.', reward: { name: '부적 조각', text: '조각에 "정자"라는 글자가 보입니다.' } },
         sheet: '글자 판 답: 기억 (나무가 하는 일)' },
-      { name: '연못가 정자', text: '연못 옆 정자에 낡은 장부가 놓여 있습니다. 장부 첫 장에는 숫자가 적혀 있습니다.', x: 70, y: 66,
+      { name: '연못가 정자', text: '연못 옆 정자에 낡은 장부가 놓여 있습니다. 장부 첫 장에는 숫자가 적혀 있습니다.', x: 70, y: 66, human: 'mirror',
         puzzle: { kind: '숫자 맞추기', question: '장부 첫 장의 숫자는? (정자에서 얻은 조각의 글자 수)', answer: '2', hint: '조각에 보인 글자를 세어 보세요.', reward: null },
         sheet: '장부 숫자: 2 (정자 글자 수)' }
     ]);
@@ -242,23 +327,23 @@ const STORIES = [
   { key: 'key', icon: '🗝️', title: '숲에서 사라진 열쇠', desc: '3곳 · 찾고 맞히기', question: '상자를 열 열쇠는 어디로 갔을까?',
     cuts: { start: '숲 입구에서 낡은 상자 이야기를 들었다.', problem: '상자를 열 열쇠가 사라졌다.', solve: '숲 곳곳의 단서를 모아 열쇠를 찾았다.', end: '상자 속에서 숲의 비밀 편지가 나왔다.' },
     places: [
-      { icon: '🪧', name: '숲 입구', short: '표지판에 숫자가 보여요.', text: '숲길 입구 표지판의 글씨는 닳았지만 숫자 세 개가 남아 있습니다.', x: 14, y: 72, clues: [{ name: '숫자 쪽지 (3)', text: '표지판에서 찾은 숫자는 3입니다.' }] },
-      { icon: '🌳', name: '노거수 아래', short: '상자의 자물쇠를 풀어 보세요.', text: '나무 옹이 사이에 작은 상자가 끼어 있고, 자물쇠가 달려 있습니다.', x: 46, y: 30, species: { name: '느티나무', latin: 'Zelkova serrata', line: '오래 살고 넓게 그늘을 만드는 나무예요.' }, puzzle: { kind: '숫자 자물쇠', question: '자물쇠 번호는 몇 번일까요?', answer: '3', hint: '입구 표지판에서 본 숫자예요.', reward: { name: '열쇠', text: '상자에서 작은 열쇠가 나왔습니다.' } } },
-      { icon: '🐸', name: '연못가', short: '연못에 비친 것을 맞혀 보세요.', text: '연못 위로 나무 그림자가 흔들립니다.', x: 70, y: 66, puzzle: { kind: '그림 맞히기', question: '연못에 비친 것은 무엇일까요? (두 글자)', answer: '나무', hint: '연못 주변에 서 있는 것이에요.', reward: null } }
+      { icon: '🪧', name: '숲 입구', short: '표지판에 숫자가 보여요.', text: '숲길 입구 표지판의 글씨는 닳았지만 숫자 하나는 또렷합니다.', x: 14, y: 72, human: 'road', clues: [{ name: '숫자 쪽지 (3)', text: '표지판에서 찾은 숫자는 3입니다.' }] },
+      { icon: '🌳', name: '노거수 아래', short: '상자의 자물쇠를 풀어 보세요.', text: '나무 옹이 사이에 작은 상자가 끼어 있고, 자물쇠가 달려 있습니다.', x: 46, y: 30, human: 'zelkova', species: { name: '느티나무', latin: 'Zelkova serrata', line: '오래 살고 넓게 그늘을 만드는 나무예요.' }, puzzle: { kind: '숫자 자물쇠', question: '자물쇠 번호는 몇 번일까요?', answer: '3', hint: '입구 표지판에서 본 숫자예요.', reward: { name: '열쇠', text: '상자에서 작은 열쇠가 나왔습니다.' } } },
+      { icon: '🐸', name: '연못가', short: '연못에 비친 것을 맞혀 보세요.', text: '연못 위로 나무 그림자가 흔들립니다.', x: 70, y: 66, human: 'mirror', puzzle: { kind: '그림 맞히기', question: '연못에 비친 것은 무엇일까요? (두 글자)', answer: '나무', hint: '연못 주변에 서 있는 것이에요.', reward: null } }
     ] },
   { key: 'letter', icon: '✉️', title: '마을 어귀의 편지', desc: '3곳 · 기억하고 맞히기', question: '나무 아래 숨긴 편지는 누구의 것일까?',
     cuts: { start: '마을 어귀의 큰 나무 아래 사람들이 모였습니다.', problem: '나무 밑에서 누군가 남긴 편지를 찾았습니다.', solve: '편지의 글자 판을 맞혀 숨은 말을 찾았습니다.', end: '편지는 오래전 할머니가 손자에게 남긴 것이었습니다.' },
     places: [
-      { icon: '🏠', name: '마을 어귀', short: '오래된 나무 아래 편지가 있어요.', text: '사람들이 이 나무 아래 모여 이야기를 나누었다고 합니다.', x: 20, y: 60, clues: [{ name: '낡은 편지', text: '편지에는 "나무는 모든 것을 기억한다"라고 적혀 있습니다.' }] },
-      { icon: '🌳', name: '노거수 옹이', short: '글자 판의 빈칸을 채워 보세요.', text: '옹이 안쪽에 글자 판이 붙어 있고, 두 칸이 비어 있습니다.', x: 38, y: 40, species: { name: '은행나무', latin: 'Ginkgo biloba', line: '가을이면 부채 모양 잎이 노랗게 물듭니다.' }, puzzle: { kind: '글자 맞히기', question: '나무가 늘 하는 일을 두 글자로 써 보세요.', answer: '기억', hint: '편지에 적힌 말을 떠올려 보세요.', reward: { name: '부적 조각', text: '조각에 "정자"라는 글자가 보입니다.' } } },
-      { icon: '🌊', name: '연못가 정자', short: '장부 첫 장의 숫자를 맞혀 보세요.', text: '정자에 낡은 장부가 놓여 있습니다.', x: 70, y: 66, puzzle: { kind: '숫자 맞히기', question: '장부 첫 장의 숫자는? (조각의 글자 수)', answer: '2', hint: '"정자"는 글자가 몇 개일까요?', reward: null } }
+      { icon: '🏠', name: '마을 어귀', short: '오래된 나무 아래 편지가 있어요.', text: '사람들이 이 나무 아래 모여 이야기를 나누었다고 합니다.', x: 20, y: 60, human: 'zelkova', clues: [{ name: '낡은 편지', text: '편지에는 "나무는 모든 것을 기억한다"라고 적혀 있습니다.' }] },
+      { icon: '🌳', name: '노거수 옹이', short: '글자 판의 빈칸을 채워 보세요.', text: '옹이 안쪽에 글자 판이 붙어 있고, 두 칸이 비어 있습니다.', x: 38, y: 40, human: 'ginkgo', species: { name: '은행나무', latin: 'Ginkgo biloba', line: '가을이면 부채 모양 잎이 노랗게 물듭니다.' }, puzzle: { kind: '글자 맞히기', question: '나무가 늘 하는 일을 두 글자로 써 보세요.', answer: '기억', hint: '편지에 적힌 말을 떠올려 보세요.', reward: { name: '부적 조각', text: '조각에 "정자"라는 글자가 보입니다.' } } },
+      { icon: '🌊', name: '연못가 정자', short: '장부 첫 장의 숫자를 맞혀 보세요.', text: '정자에 낡은 장부가 놓여 있습니다.', x: 70, y: 66, human: 'mirror', puzzle: { kind: '숫자 맞히기', question: '장부 첫 장의 숫자는? (조각의 글자 수)', answer: '2', hint: '"정자"는 글자가 몇 개일까요?', reward: null } }
     ] },
   { key: 'pond', icon: '🐸', title: '연못의 수수께끼', desc: '3곳 · 생각하고 맞히기', question: '연못가 발자국은 어디로 이어질까?',
     cuts: { start: '비 온 뒤 연못가에 발자국이 남았습니다.', problem: '발자국이 어디로 이어지는지 알 수 없습니다.', solve: '버섯길과 나무의 힌트를 맞춰 길을 찾았습니다.', end: '길 끝에서 개구리 친구들의 잔치가 열리고 있었습니다.' },
     places: [
-      { icon: '🍄', name: '버섯길', short: '발자국의 주인을 찾아보세요.', text: '버섯이 줄지어 난 길에 작은 발자국이 있습니다.', x: 16, y: 50, species: { name: '표고버섯', latin: 'Lentinula edodes', line: '나무 그루터기에 자라는 버섯이에요.' }, clues: [{ name: '개구리 발자국', text: '작은 발자국은 개구리의 것입니다.' }] },
-      { icon: '🦉', name: '부엉이 나무', short: '부엉이가 숫자를 물어봐요.', text: '부엉이가 "길은 몇 번 꺾였을까?" 하고 묻습니다.', x: 44, y: 28, puzzle: { kind: '숫자 맞히기', question: '길은 몇 번 꺾였을까요? (숫자로 쓰세요)', answer: '3', hint: '버섯길을 떠올리며 꺾인 곳을 세어 보세요.', reward: { name: '연못 지도', text: '지도에 연못으로 가는 길이 그려져 있습니다.' } } },
-      { icon: '🐸', name: '연못가', short: '연못 위에 떠 있는 것을 맞혀 보세요.', text: '연못 위에 넓은 잎이 떠 있습니다.', x: 72, y: 64, species: { name: '연꽃', latin: 'Nelumbo nucifera', line: '진흙 속에서 자라 물 위에 꽃을 피웁니다.' }, puzzle: { kind: '그림 맞히기', question: '연못 위에 떠 있는 것은 무엇일까요? (두 글자)', answer: '연잎', hint: '개구리가 앉아 쉬는 넓은 잎이에요.', reward: null } }
+      { icon: '🍄', name: '버섯길', short: '발자국의 주인을 찾아보세요.', text: '버섯이 줄지어 난 길에 작은 발자국이 있습니다.', x: 16, y: 50, human: 'mushroom', species: { name: '표고버섯', latin: 'Lentinula edodes', line: '나무 그루터기에 자라는 버섯이에요.' }, clues: [{ name: '개구리 발자국', text: '작은 발자국은 개구리의 것입니다.' }, { name: '길 그림', text: '버섯길은 왼쪽으로, 오른쪽으로, 다시 왼쪽으로 꺾입니다.' }] },
+      { icon: '🦉', name: '부엉이 나무', short: '부엉이가 숫자를 물어봐요.', text: '부엉이가 "길은 몇 번 꺾였을까?" 하고 묻습니다.', x: 44, y: 28, human: 'owl', puzzle: { kind: '숫자 맞히기', question: '길은 몇 번 꺾였을까요? (숫자로 쓰세요)', answer: '3', hint: '버섯길에서 찾은 "길 그림"을 다시 읽어 보세요.', reward: { name: '연못 지도', text: '지도에 연못으로 가는 길이 그려져 있습니다.' } } },
+      { icon: '🐸', name: '연못가', short: '연못 위에 떠 있는 것을 맞혀 보세요.', text: '연못 위에 넓은 잎이 떠 있습니다.', x: 72, y: 64, human: 'lotus', species: { name: '연꽃', latin: 'Nelumbo nucifera', line: '진흙 속에서 자라 물 위에 꽃을 피웁니다.' }, puzzle: { kind: '그림 맞히기', question: '연못 위에 떠 있는 것은 무엇일까요? (두 글자)', answer: '연잎', hint: '개구리가 앉아 쉬는 넓은 잎이에요.', reward: null } }
     ] }
 ];
 function hasPuzzle(p){ return !!(p.puzzle && String(p.puzzle.answer || '').trim()); }
@@ -272,22 +357,14 @@ function setStory(k, v){
   if (k === 'question') g.story.question = v; else g.story.cuts[k] = v;
   touch();
 }
-function storyCard(){
-  const s = G().story || { question: '', cuts: {} }; const c = s.cuts || {};
-  return '<div class="card"><b style="font-size:18px">🎯 이야기 (오늘의 질문과 4컷)</b>' +
-    '<p class="help">질문은 참가자 화면 맨 위에 나옵니다. 4컷은 활동지에도 함께 나옵니다.</p>' +
-    '<label>오늘의 질문</label><input value="' + esc(s.question || '') + '" oninput="setStory(\'question\',this.value)">' +
-    [['start', '① 시작'], ['problem', '② 문제'], ['solve', '③ 해결'], ['end', '④ 결말']].map(k => '<label>' + k[1] + '</label><input value="' + esc(c[k[0]] || '') + '" oninput="setStory(\'' + k[0] + '\',this.value)">').join('') +
-    '</div>';
-}
 function storyBlock(g){
   if (!g.story || !g.story.question) return '';
   const c = g.story.cuts || {};
-  return '<div class="box"><b>🎯 오늘의 질문:</b> ' + esc(g.story.question) +
-    '<ol>' + [c.start, c.problem, c.solve, c.end].map(x => '<li>' + esc(x || '') + '</li>').join('') + '</ol></div>';
+  return '<div class="box"><b>🎯 오늘의 질문:</b> ' + esc(g.story.question) + '<ol>' + [c.start, c.problem].map(x => '<li>' + esc(x || '') + '</li>').join('') +
+    '<li>해결 (다녀와서 적어요)<div class="line"></div></li><li>결말 (다녀와서 적어요)<div class="line"></div></li></ol></div>';
 }
 function buildGame(title, story, defs){
-  const g = { id: uid(), title, order: [], places: {}, start: '', end: (story.cuts.end || '') + ' 완주를 축하합니다!', map: { img: '', draw: '', blank: false }, story: { question: story.question, cuts: { ...story.cuts } }, updated: Date.now() };
+  const g = { id: uid(), title, order: [], places: {}, start: '', end: '숲이 여러분의 이야기를 기억할 거예요.', map: { img: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(tplSvg('gouache')), draw: '', blank: false }, story: { question: story.question, cuts: { ...story.cuts } }, updated: Date.now() };
   examplePlaces(g, defs);
   ensureCodes(g);
   return g;
@@ -301,7 +378,7 @@ function openStoryPick(){
     '<div class="card"><h2 style="margin:0 0 6px">어떤 이야기로 만들까요?</h2><p class="help">이야기를 고르면 질문, 장소, 미션이 자동으로 채워집니다. 나중에 고칠 수 있어요.</p>' +
     '<div class="storypick" style="margin-top:12px">' +
       STORIES.map(s => '<button class="step" onclick="makeStory(\'' + s.key + '\')"><b>' + s.icon + ' ' + esc(s.title) + '</b>' + esc(s.desc) + ' · 질문: ' + esc(s.question) + '</button>').join('') +
-      '<button class="step" onclick="customForm()"><b>✍️ 내 이야기로</b>질문과 4컷을 직접 씁니다. 장소 4곳이 자동으로 만들어집니다.</button>' +
+      '<button class="step" onclick="customForm()"><b>✍️ 내 이야기로</b>질문과 4컷을 쓰면 장소 4곳이 만들어집니다.</button>' +
     '</div></div>';
 }
 function makeStory(key){
@@ -329,43 +406,476 @@ function createCustom(){
   const g = buildGame('내 이야기 방탈출', { question: q, cuts }, defs);
   db.games[g.id] = g; save(); openGame(g.id);
 }
-function speakPlace(){
-  const g = G(), p = g.places[pl.at];
-  if (!('speechSynthesis' in window)) { alert('이 기기에서는 읽어 주기를 쓸 수 없습니다.'); return; }
-  const parts = [];
-  if (g.story && g.story.question) parts.push('오늘의 질문. ' + g.story.question);
-  parts.push(sceneLine(p)); if (p.text) parts.push(p.text);
-  if (hasPuzzle(p) && !pl.solved[p.id]) parts.push('미션. ' + p.puzzle.question);
-  const u = new SpeechSynthesisUtterance(parts.join(' '));
-  u.lang = 'ko-KR'; u.rate = 0.9;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+/* ===================== 탐방일지 (이 기기 안에만 저장) ===================== */
+let journals = {}, jn = null, jdb = null, jdirty = new Set(), jtimer = null, jwarned = false;
+const JKEY = 'forest-escape.journals.v1';
+function jOpenDb(){
+  return new Promise(res => {
+    try {
+      const r = indexedDB.open('forest-escape', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('journals', { keyPath: 'id' });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+      r.onblocked = () => res(null);
+    } catch (e) { res(null); }
+  });
+}
+async function jLoad(){
+  jdb = await jOpenDb();
+  let list = [];
+  if (jdb) {
+    list = await new Promise(res => {
+      const q = jdb.transaction('journals').objectStore('journals').getAll();
+      q.onsuccess = () => res(q.result || []); q.onerror = () => res([]);
+    });
+  } else {
+    try { list = Object.values(JSON.parse(localStorage.getItem(JKEY)) || {}); } catch (e) {}
+  }
+  for (const j of list) if (!journals[j.id]) journals[j.id] = j;
+  if (document.getElementById('jlist')) renderHome();
+}
+function jWarn(){
+  if (jwarned) return; jwarned = true;
+  alert('일지를 저장할 공간이 부족합니다. 일지를 파일로 저장한 뒤, 오래된 일지를 지워 주세요.');
+}
+function jFlush(){
+  clearTimeout(jtimer); jtimer = null;
+  if (!jdirty.size) return;
+  const ids = [...jdirty]; jdirty.clear();
+  if (!jdb) {
+    try { localStorage.setItem(JKEY, JSON.stringify(journals)); } catch (e) { jWarn(); }
+    return;
+  }
+  const tx = jdb.transaction('journals', 'readwrite'), st = tx.objectStore('journals');
+  for (const id of ids) if (journals[id]) st.put(journals[id]);
+  tx.onabort = tx.onerror = jWarn;
+}
+function jSave(j){
+  j.updated = Date.now(); journals[j.id] = j; jdirty.add(j.id);
+  if (!jtimer) jtimer = setTimeout(jFlush, 250);
+}
+window.addEventListener('pagehide', jFlush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) jFlush(); });
+
+function newJournal(g, nick){
+  return { id: uid() + uid(), gameId: g.id, gameSrc: g.src || g.id, gameTitle: g.title || '', question: (g.story && g.story.question) || '', nick: nick || '',
+    created: Date.now(), updated: Date.now(), order: [], entries: {}, dogam: {}, answer: '', insight: '', toMaker: '', prog: null, work: null };
+}
+function jIsSaved(j){ return !!(j && journals[j.id]); }
+function jDate(t){ const d = new Date(t); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; }
+function jNick(j){ return j.nick || '이름 없는 탐험가'; }
+/* 장소에 도착하면 일지에 빈 쪽을 만들어 둡니다 (게임이 지워져도 일지는 남습니다) */
+function jTouchPlace(p){
+  if (!jn.entries[p.id]) {
+    jn.entries[p.id] = { name: p.name, icon: p.icon || '📍', scene: sceneLine(p), species: hasSpecies(p) ? p.species.name : '',
+      title: hasHuman(p) ? p.human.title : '', ask: hasHuman(p) ? p.human.ask : '', kind: hasHuman(p) ? p.human.kind : '', art: hasHuman(p) ? p.human.art : '',
+      feel: '', see: '', think: '', artNote: '', img: '', draw: '' };
+    jn.order.push(p.id);
+  }
+  if (hasSpecies(p) && !jn.dogam[p.id]) {
+    jn.dogam[p.id] = true;
+    // 별명 없이 할 때는 방탈출에 도감을 남겨, 다음에 해도 이어지게 합니다
+    if (!jn.nick) { const g = G(); g.dogamSeen = g.dogamSeen || {}; g.dogamSeen[p.id] = true; save(); }
+  }
+}
+const FEELS = [['😊', '즐거워요'], ['😮', '놀라워요'], ['😌', '편안해요'], ['🤔', '궁금해요'], ['🥹', '뭉클해요']];
+function jSet(pid, k, v){ jn.entries[pid][k] = v; jSave(jn); }
+function jTop(k, v){ jn[k] = v; jSave(jn); }
+function jFeel(pid, i){ const e = jn.entries[pid], f = FEELS[i][0]; e.feel = e.feel === f ? '' : f; jSave(jn); jRefresh(); }
+function jRefresh(){ if (document.getElementById('play').style.display === 'block') renderPlay(); else renderJournal(); }
+function readImage(input, max, q, cb){
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => loadImage(r.result, im => {
+    const src = canvasFromImage(im, max), c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(src, 0, 0);
+    cb(c.toDataURL('image/jpeg', q));
+  });
+  r.readAsDataURL(f); input.value = '';
+}
+function jPhoto(input, pid){ readImage(input, 800, 0.75, d => { jSet(pid, 'img', d); jRefresh(); }); }
+function jUseShot(pid){ jSet(pid, 'img', pl.shot[pid]); jRefresh(); }
+function jDrop(pid, k){ jSet(pid, k, ''); jRefresh(); }
+function jHas(e){ return !!(e.feel || e.see || e.think || e.artNote || e.img || e.draw); }
+
+function jForm(pid){
+  const e = jn.entries[pid];
+  const shot = pl && pl.shot && pl.shot[pid];
+  const ta = (k, ph) => '<textarea rows="2" placeholder="' + ph + '" oninput="jSet(\'' + pid + '\',\'' + k + '\',this.value)">' + esc(e[k]) + '</textarea>';
+  return '<div class="feel">' + FEELS.map((f, i) => '<button class="' + (e.feel === f[0] ? 'on' : '') + '" aria-pressed="' + (e.feel === f[0]) + '" onclick="jFeel(\'' + pid + '\',' + i + ')"><span>' + f[0] + '</span>' + f[1] + '</button>').join('') + '</div>' +
+    '<label>👀 보고, 듣고, 맡은 것</label>' + ta('see', '예: 껍질이 거칠고 흙냄새가 났다') +
+    (e.ask ? '<label>💭 ' + esc(e.ask) + '</label>' + ta('think', '정답은 없어요. 떠오른 대로 적어요') : '') +
+    (e.art ? '<label>' + kindIcon(e.kind) + ' ' + esc(e.art) + '</label>' + ta('artNote', '해 본 것, 느낀 것 (안 적어도 돼요)') : '') +
+    (e.img ? '<img class="placephoto" src="' + e.img + '" alt="일지 사진"><button class="ghost" onclick="jDrop(\'' + pid + '\',\'img\')">사진 빼기</button>' : '') +
+    (e.draw ? '<img class="placephoto" src="' + e.draw + '" alt="내가 그린 그림"><button class="ghost" onclick="jDrop(\'' + pid + '\',\'draw\')">그림 빼기</button>' : '') +
+    '<div class="row" style="margin-top:10px">' +
+      '<button onclick="pickPhoto(\'jcam' + pid + '\')">📷 찍기</button>' +
+      '<button class="ghost" onclick="pickPhoto(\'jfile' + pid + '\')">🖼️ 고르기</button>' +
+      '<button onclick="openPad(\'' + pid + '\')">🎨 그리기</button>' +
+      (shot && e.img !== shot ? '<button class="ghost" onclick="jUseShot(\'' + pid + '\')">미션 사진 붙이기</button>' : '') + '</div>' +
+    '<input type="file" id="jcam' + pid + '" accept="image/*" capture="environment" style="display:none" onchange="jPhoto(this,\'' + pid + '\')">' +
+    '<input type="file" id="jfile' + pid + '" accept="image/*" style="display:none" onchange="jPhoto(this,\'' + pid + '\')">';
+}
+
+/* ----- 그림판 ----- */
+let pad = null;
+const PAD_COLORS = ['#2a2a2a', '#7a4a24', '#3f7a4f', '#8fbf4d', '#d9a52b', '#c8503c', '#3f78b5', '#ffffff'];
+function openPad(pid){
+  const o = document.getElementById('pad'); o.style.display = 'flex';
+  const cv = document.getElementById('padcv'), cx = cv.getContext('2d');
+  pad = { pid, cv, cx, color: PAD_COLORS[0], size: 10, last: null, undo: [], used: false };
+  cx.globalCompositeOperation = 'source-over'; cx.fillStyle = '#fffdf6'; cx.fillRect(0, 0, cv.width, cv.height);
+  const old = jn.entries[pid].draw;
+  if (old) { const im = new Image(); im.onload = () => cx.drawImage(im, 0, 0, cv.width, cv.height); im.src = old; }
+  document.getElementById('padask').textContent = (['미술', '음악'].includes(jn.entries[pid].kind) && jn.entries[pid].art) || '이곳에서 본 것이나 떠오른 것을 그려 보세요.';
+  padBar();
+}
+function padBar(){
+  document.getElementById('padbar').innerHTML =
+    PAD_COLORS.map((c, i) => '<button class="sw' + (c === pad.color ? ' on' : '') + '" style="background:' + c + '" aria-label="색 ' + (i + 1) + '" onclick="pad.color=PAD_COLORS[' + i + '];padBar()"></button>').join('') +
+    [[4, '가늘게'], [10, '보통'], [26, '굵게']].map(s => '<button class="' + (s[0] === pad.size ? 'gold' : 'ghost') + '" onclick="pad.size=' + s[0] + ';padBar()">' + s[1] + '</button>').join('') +
+    '<button class="ghost" onclick="padUndo()">↩ 되돌리기</button>';
+}
+function padPt(e){ const r = pad.cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * pad.cv.width, y: (e.clientY - r.top) / r.height * pad.cv.height }; }
+function padDown(e){
+  e.preventDefault(); pad.cv.setPointerCapture(e.pointerId);
+  pad.undo.push(pad.cx.getImageData(0, 0, pad.cv.width, pad.cv.height)); if (pad.undo.length > 8) pad.undo.shift();
+  pad.last = padPt(e); pad.used = true; padLine(pad.last, pad.last);
+}
+function padMove(e){ if (!pad || !pad.last) return; const p = padPt(e); padLine(pad.last, p); pad.last = p; }
+function padUp(){ if (pad) pad.last = null; }
+function padLine(a, b){ const x = pad.cx; x.strokeStyle = pad.color; x.lineWidth = pad.size; x.lineCap = 'round'; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x + 0.01, b.y); x.stroke(); }
+function padUndo(){ const im = pad.undo.pop(); if (im) pad.cx.putImageData(im, 0, 0); }
+function closePad(keep){
+  const p = pad; pad = null;
+  document.getElementById('pad').style.display = 'none';
+  if (keep && p.used) { jSet(p.pid, 'draw', p.cv.toDataURL('image/jpeg', 0.8)); jRefresh(); }
+}
+
+/* ----- 일지 보기 ----- */
+function toPage(title){
+  cur = null; closePlay(); setTop(title);
+  document.getElementById('hbtn').innerHTML = '<button class="ghost" onclick="renderHome()">← 처음으로</button>';
+  document.getElementById('editor').style.display = 'none';
+  document.getElementById('home').style.display = 'block';
+}
+function openJournal(id){ if (id) jn = journals[id]; pl = null; toPage('탐방일지'); renderJournal(); window.scrollTo(0, 0); }
+function finalFields(){
+  const f = (k, label, ph) => '<label>' + label + '</label><textarea rows="2" placeholder="' + ph + '" oninput="jTop(\'' + k + '\',this.value)">' + esc(jn[k]) + '</textarea>';
+  return (jn.question ? f('answer', '🎯 ' + esc(jn.question), '오늘의 질문에 내 생각으로 답해요') : '') +
+    f('insight', '🌱 오늘 숲이 나에게 건넨 한마디', '예: 천천히 자라도 괜찮아') +
+    f('toMaker', '💌 이 방탈출을 만든 사람에게', '재미있던 곳, 고치면 좋을 곳');
+}
+function renderJournal(){
+  const j = jn, n = j.order.filter(id => jHas(j.entries[id])).length;
+  document.getElementById('home').innerHTML =
+    '<div class="card"><b style="font-size:20px">📔 ' + esc(j.gameTitle) + '</b><div class="muted">' + jDate(j.created) + ' · 적은 곳 ' + n + '/' + j.order.length + '</div>' +
+      '<label>별명 (본명은 쓰지 마세요)</label><input maxlength="12" value="' + esc(j.nick) + '" oninput="jTop(\'nick\',this.value)"></div>' +
+    j.order.map(id => { const e = j.entries[id]; return sec('j' + id, esc(e.icon) + ' ' + esc(e.name), jHas(e) ? ['ok', '적었어요'] : ['', '비어 있음'], jForm(id)); }).join('') +
+    '<div class="card"><b style="font-size:18px">🌱 마무리</b>' + finalFields() + '</div>' +
+    '<div class="card"><button class="big-btn gold" onclick="openWork()">🎬 이 일지로 작품 만들기</button>' +
+      '<div class="row"><button class="ghost" onclick="printJournal()">🖨️ 일지 인쇄</button><button class="ghost" onclick="exportJournal()">💾 일지 파일로 저장</button>' +
+      '<button class="danger" onclick="delJournal(\'' + j.id + '\')">일지 지우기</button></div>' +
+      '<p class="help">일지는 이 기기에만 있습니다. 선생님께 낼 때나 기기를 바꿀 때는 파일로 저장하세요.</p></div>';
+}
+function delJournal(id){
+  if (!confirm('이 일지와 작품을 지울까요? 되돌릴 수 없습니다.')) return;
+  delete journals[id]; jdirty.delete(id);
+  if (jdb) jdb.transaction('journals', 'readwrite').objectStore('journals').delete(id);
+  else try { localStorage.setItem(JKEY, JSON.stringify(journals)); } catch (e) {}
+  jn = null; renderHome();
+}
+function para(t){ return esc(t).replace(/\n/g, '<br>'); }
+function printJournal(){
+  const j = jn;
+  const pages = j.order.map((id, i) => {
+    const e = j.entries[id];
+    const row = (label, v) => v ? '<h2>' + label + '</h2><p>' + para(v) + '</p>' : '';
+    return '<div class="keep"><h1>' + (i + 1) + '. ' + esc(e.icon) + ' ' + esc(e.name) + (e.feel ? ' ' + esc(e.feel) : '') + '</h1>' +
+      (e.species ? '<p>🌿 만난 나무·식물: ' + esc(e.species) + '</p>' : '') +
+      (e.img || e.draw ? '<div class="pics">' + (e.img ? '<img src="' + e.img + '" alt="">' : '') + (e.draw ? '<img src="' + e.draw + '" alt="">' : '') + '</div>' : '') +
+      row('👀 보고, 듣고, 맡은 것', e.see) + row('💭 ' + esc(e.ask), e.think) + row(kindIcon(e.kind) + ' ' + esc(e.art), e.artNote) +
+      (jHas(e) ? '' : '<p class="ex">적은 내용이 없습니다.</p>') + '</div>';
+  }).join('');
+  const end = [[j.question ? '🎯 ' + j.question : '', j.answer], ['🌱 오늘 숲이 나에게 건넨 한마디', j.insight], ['💌 만든 사람에게', j.toMaker]]
+    .filter(x => x[0] && x[1]).map(x => '<h2>' + esc(x[0]) + '</h2><p>' + para(x[1]) + '</p>').join('');
+  openPrint(sheetHtml('탐방일지', '<h1>📔 탐방일지 · ' + esc(j.gameTitle) + '</h1><p>' + esc(jNick(j)) + ' · ' + jDate(j.created) + '</p>' + pages + (end ? '<div class="keep"><h1>마무리</h1>' + end + '</div>' : '')), '탐방일지-' + jNick(j));
+}
+function exportJournal(){ saveBlob(new Blob([JSON.stringify(Object.assign({ kind: 'journal' }, jn))], { type: 'application/json' }), '탐방일지-' + jNick(jn) + '.json'); }
+
+/* ===================== 작품 만들기 (시나리오 · 영상 · 게임) ===================== */
+function openWork(){
+  if (!jn.work) jn.work = draftWork(jn);
+  jSave(jn); pl = null; toPage('작품 만들기'); renderWork(); window.scrollTo(0, 0);
+}
+function draftWork(j){
+  const S = (kind, title, o) => Object.assign({ id: uid(), kind, title, icon: '', img: '', say: '', act: '', q: '', a: '' }, o);
+  const list = [S('open', '여는 장면', { icon: '🌲', say: j.question ? '‘' + j.question + '’ 이 질문을 품고 숲에 들어갔다.' : '숲에 들어갔다.' })];
+  let ids = j.order.filter(id => jHas(j.entries[id])); if (!ids.length) ids = j.order;
+  for (const id of ids) {
+    const e = j.entries[id], say = [e.see, e.think].map(x => x.trim()).filter(Boolean).join('\n');
+    list.push(S('place', e.name, { icon: e.icon, img: e.img || e.draw, say: say || e.artNote || e.scene, ask: e.ask, species: e.species }));
+    if (e.img && e.draw) list.push(S('art', e.name + ' · 내 그림', { icon: '🎨', img: e.draw, say: e.artNote || '내가 그린 ' + e.name }));
+  }
+  list.push(S('close', '마치는 장면', { icon: '🌱', say: j.insight || j.answer || '' }));
+  return { title: (j.nick ? j.nick + '의 ' : '나의 ') + '숲 이야기', question: '', music: true, scenes: list };
+}
+function wTop(k, v){ jn.work[k] = v; jSave(jn); }
+function wSet(i, k, v){ jn.work.scenes[i][k] = v; jSave(jn); }
+function wMove(i, d){ const s = jn.work.scenes, t = i + d; if (t < 0 || t >= s.length) return; [s[i], s[t]] = [s[t], s[i]]; jSave(jn); renderWork(); }
+function wDel(i){ if (!confirm('이 장면을 지울까요?')) return; jn.work.scenes.splice(i, 1); jSave(jn); renderWork(); }
+function wAdd(){
+  const s = jn.work.scenes, sc = { id: uid(), kind: 'place', title: '새 장면', icon: '📍', img: '', say: '', act: '', q: '', a: '' };
+  const at = s.length && s[s.length - 1].kind === 'close' ? s.length - 1 : s.length;
+  s.splice(at, 0, sc); openSecs['w' + sc.id] = true; jSave(jn); renderWork();
+}
+function wPhoto(input, i){ readImage(input, 800, 0.75, d => { wSet(i, 'img', d); renderWork(); }); }
+function wRedraft(){ if (!confirm('일지 내용으로 다시 만들까요? 지금 고친 장면은 사라집니다.')) return; jn.work = draftWork(jn); jSave(jn); renderWork(); }
+function renderWork(){
+  const w = jn.work;
+  document.getElementById('home').innerHTML =
+    '<div class="card"><label style="margin-top:0">🎬 작품 제목</label><input maxlength="40" value="' + esc(w.title) + '" oninput="wTop(\'title\',this.value)">' +
+      '<label>🎯 친구에게 던질 나의 질문</label><input maxlength="60" placeholder="예: 나무는 무엇을 기억할까?" value="' + esc(w.question) + '" oninput="wTop(\'question\',this.value)">' +
+      '<p class="help">일지에서 장면을 가져왔어요. <b>시작 · 문제 · 해결 · 결말</b>이 모두 있는지 보고 고쳐 보세요.</p></div>' +
+    w.scenes.map((s, i) => sec('w' + s.id, (i + 1) + '. ' + esc(s.icon) + ' ' + esc(s.title), s.say ? ['ok', s.img ? '글·그림' : '글'] : ['', '글 없음'],
+      '<label>장면 제목</label><input maxlength="30" value="' + esc(s.title) + '" oninput="wSet(' + i + ',\'title\',this.value)">' +
+      (s.img ? '<img class="placephoto" src="' + s.img + '" alt="장면 그림">' : '') +
+      '<div class="row" style="margin-top:8px"><button class="ghost" onclick="pickPhoto(\'wf' + i + '\')">🖼️ 그림 ' + (s.img ? '바꾸기' : '넣기') + '</button>' + (s.img ? '<button class="ghost" onclick="wSet(' + i + ',\'img\',\'\');renderWork()">그림 빼기</button>' : '') + '</div>' +
+      '<input type="file" id="wf' + i + '" accept="image/*" style="display:none" onchange="wPhoto(this,' + i + ')">' +
+      '<label>💬 해설이나 대사</label><textarea rows="3" oninput="wSet(' + i + ',\'say\',this.value)">' + esc(s.say) + '</textarea>' +
+      '<label>🔊 소리와 움직임 (시나리오에만 나와요)</label><input maxlength="80" placeholder="예: 바람 소리, 고개를 들어 나무를 본다" value="' + esc(s.act) + '" oninput="wSet(' + i + ',\'act\',this.value)">' +
+      (s.kind === 'place' ? '<label>🎮 게임 문제 (게임으로 만들 때)</label><input maxlength="80" placeholder="예: 이 나무 이름은? (네 글자)" value="' + esc(s.q) + '" oninput="wSet(' + i + ',\'q\',this.value)">' +
+        '<label>정답</label><input maxlength="30" value="' + esc(s.a) + '" oninput="wSet(' + i + ',\'a\',this.value)">' : '') +
+      '<div class="row" style="margin-top:10px"><button class="ghost" onclick="wMove(' + i + ',-1)">↑ 위로</button><button class="ghost" onclick="wMove(' + i + ',1)">↓ 아래로</button><button class="danger" onclick="wDel(' + i + ')">지우기</button></div>')).join('') +
+    '<div class="row"><button class="ghost" onclick="wAdd()">+ 장면 추가</button><button class="ghost" onclick="wRedraft()">일지에서 다시 가져오기</button></div>' +
+    '<div class="card"><b style="font-size:18px">무엇으로 만들까요?</b><div class="steps" style="margin-top:10px">' +
+      '<button class="step" onclick="makeVideo()"><b>🎬 영상</b>장면이 자막과 함께 넘어가는 영상 파일</button>' +
+      '<button class="step" onclick="printScript()"><b>📝 시나리오</b>연극이나 촬영에 쓰는 대본</button>' +
+      '<button class="step" onclick="workToGame()"><b>🎮 내 방탈출</b>장면이 장소가 되는 새 게임</button></div>' +
+      '<label class="chk"><input type="checkbox"' + (w.music ? ' checked' : '') + ' onchange="wTop(\'music\',this.checked)"> 영상에 잔잔한 음악 넣기</label>' +
+      '<p class="help">나누기 전에, 얼굴이나 이름이 나온 사진이 없는지 살펴보세요.</p></div>' +
+    '<button class="ghost" onclick="openJournal()">← 일지로 돌아가기</button>';
+}
+function printScript(){
+  const w = jn.work;
+  const body = w.scenes.map((s, i) => '<div class="keep"><h2>S#' + (i + 1) + '. ' + esc(s.title) + '</h2>' +
+    (s.img ? '<div class="pics"><img src="' + s.img + '" alt=""></div>' : '') +
+    (s.act ? '<p class="act">(' + para(s.act) + ')</p>' : '') + '<p>' + (s.say ? para(s.say) : '<span class="ex">(해설 없음)</span>') + '</p></div>').join('');
+  openPrint(sheetHtml(w.title, '<h1>📝 ' + esc(w.title) + '</h1><p>글 · 그림: ' + esc(jNick(jn)) + ' · ' + jDate(Date.now()) + '</p>' + (w.question ? '<div class="box"><b>🎯 이 작품이 던지는 질문:</b> ' + esc(w.question) + '</div>' : '') + body), '시나리오-' + w.title);
+}
+function workToGame(){
+  const w = jn.work, list = w.scenes.filter(s => s.kind === 'place');
+  if (!list.length) { alert('장소가 되는 장면이 하나 이상 있어야 합니다. "장면 추가"를 눌러 주세요.'); return; }
+  const cut = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const first = w.scenes[0], last = w.scenes[w.scenes.length - 1];
+  const defs = list.map((s, i) => ({
+    icon: s.icon || '📍', name: s.title || '장소 ' + (i + 1), short: cut(String(s.say).split(/[.!?\n]/)[0], 40), text: s.say,
+    x: Math.round(16 + 68 * (list.length > 1 ? i / (list.length - 1) : 0.5)), y: i % 2 ? 38 : 66, clues: [],
+    puzzle: s.q.trim() || s.a.trim() ? { kind: '내 문제', question: s.q, answer: s.a, hint: '', reward: null } : null,
+    species: s.species ? { name: s.species, latin: '', line: '' } : null,
+    humanRaw: s.ask ? { key: '', title: '함께 생각해요', text: '', ask: s.ask, kind: '글', art: '' } : null, photo: s.img }));
+  const g = buildGame(w.title, { question: w.question, cuts: { start: first.kind === 'open' ? cut(first.say, 60) : '', problem: '', solve: '', end: last.kind === 'close' ? cut(last.say, 60) : '' } }, defs);
+  g.by = jn.nick || '';
+  db.games[g.id] = g; save(); openGame(g.id);
+  const left = list.filter(s => !s.q.trim() || !s.a.trim()).length;
+  alert('게임을 만들었어요!' + (left ? '\n\n아직 문제가 없는 장소가 ' + left + '곳 있어요. "② 미션"을 열어 채워 보세요.' : '') + '\n\n다 만들면 "▶ 해 보기"로 먼저 풀어 보세요.');
+}
+
+/* ----- 영상 만들기: 장면을 자막과 함께 녹화합니다 ----- */
+let mk = null;
+function wrapText(cx, t, max){
+  const out = [];
+  for (const line of String(t).split('\n')) {
+    let s = '';
+    for (const w of line.split(/(?<=\s)/)) {
+      if (cx.measureText(s + w).width <= max) { s += w; continue; }
+      if (s.trim()) out.push(s.trim()); s = '';
+      for (const ch of w) { if (cx.measureText(s + ch).width > max) { out.push(s); s = ''; } s += ch; }
+    }
+    if (s.trim()) out.push(s.trim());
+  }
+  return out;
+}
+const VFONT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function videoShots(cx, w){
+  const shots = [{ big: w.title, small: jNick(jn) + (w.question ? '\n“' + w.question + '”' : ''), secs: 4 }];
+  cx.font = 'bold 40px ' + VFONT;
+  for (const s of w.scenes) {
+    const lines = wrapText(cx, s.say, 1120), pages = [];
+    for (let i = 0; i < Math.max(1, lines.length); i += 2) pages.push(lines.slice(i, i + 2));
+    pages.forEach((p, i) => shots.push({ img: s.img, icon: s.icon, head: s.title, lines: p, part: i / pages.length, parts: pages.length, secs: Math.max(3.5, Math.min(9, 1.8 + p.join('').length * 0.13)) }));
+  }
+  shots.push({ big: '함께해 주셔서 고맙습니다', small: '이야기의 숲: ' + jn.gameTitle, secs: 3 });
+  return shots;
+}
+function drawShot(cx, sh, k, t){
+  const W = 1280, H = 720;
+  cx.globalAlpha = 1; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  if (sh.big) {
+    cx.fillStyle = '#23402c'; cx.fillRect(0, 0, W, H);
+    cx.fillStyle = '#f7e7b0'; cx.font = 'bold 68px ' + VFONT;
+    const L = wrapText(cx, sh.big, 1100); L.forEach((l, i) => cx.fillText(l, W / 2, 290 + (i - (L.length - 1) / 2) * 84));
+    cx.fillStyle = '#e8f3e8'; cx.font = '34px ' + VFONT;
+    wrapText(cx, sh.small, 1100).forEach((l, i) => cx.fillText(l, W / 2, 440 + i * 50));
+  } else {
+    cx.fillStyle = '#f4efe0'; cx.fillRect(0, 0, W, H);
+    const im = sh.im;
+    if (im) {
+      const z = 1 + 0.06 * (sh.part + k / sh.parts), sc = Math.min(1200 / im.width, 520 / im.height) * z;
+      cx.save(); cx.beginPath(); cx.rect(0, 0, W, 560); cx.clip();
+      cx.drawImage(im, W / 2 - im.width * sc / 2, 285 - im.height * sc / 2, im.width * sc, im.height * sc); cx.restore();
+    } else { cx.font = '190px ' + VFONT; cx.fillStyle = '#2f5a3a'; cx.fillText(sh.icon || '🌲', W / 2, 290 + Math.sin(t * 1.6) * 8); }
+    cx.fillStyle = '#23402c'; cx.fillRect(0, 560, W, 160);
+    cx.fillStyle = '#23402c'; cx.font = 'bold 28px ' + VFONT; cx.textAlign = 'left';
+    const tw = cx.measureText(sh.head).width; cx.fillRect(28, 24, tw + 36, 52); cx.fillStyle = '#f7e7b0'; cx.fillText(sh.head, 46, 51);
+    cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.font = 'bold 40px ' + VFONT;
+    sh.lines.forEach((l, i) => cx.fillText(l, W / 2, 640 + (i - (sh.lines.length - 1) / 2) * 56));
+  }
+  const edge = Math.min(k * sh.secs, (1 - k) * sh.secs) / 0.4;
+  if (edge < 1) { cx.globalAlpha = 1 - Math.max(0, edge); cx.fillStyle = '#1b2d22'; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1; }
+}
+/* 직접 만든 다섯 음 가락 (저작권 걱정 없는 소리) */
+function playTune(ac, out, secs){
+  const notes = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33]; let t = ac.currentTime + 0.3, i = 3;
+  const end = ac.currentTime + secs - 1.5;
+  while (t < end) {
+    i = Math.max(0, Math.min(notes.length - 1, i + Math.floor(Math.random() * 5) - 2));
+    const o = ac.createOscillator(), v = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = notes[i]; o.connect(v); v.connect(out);
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(0.16, t + 0.03); v.gain.exponentialRampToValueAtTime(0.0008, t + 1.8);
+    o.start(t); o.stop(t + 1.9);
+    t += [0.5, 0.5, 1, 1, 1.5][Math.floor(Math.random() * 5)];
+  }
+}
+async function makeVideo(){
+  const cv = document.getElementById('mkcv'), cx = cv.getContext('2d'), w = jn.work;
+  if (!window.MediaRecorder || !cv.captureStream) { alert('이 기기에서는 영상 파일을 만들 수 없습니다. 시나리오를 인쇄하거나 다른 기기에서 해 보세요.'); return; }
+  const type = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(x => MediaRecorder.isTypeSupported(x));
+  const run = mk = { stop: false };
+  let ac = null;
+  if (w.music) try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { ac = null; }
+  document.getElementById('maker').style.display = 'flex';
+  document.getElementById('mkout').innerHTML = ''; cv.style.display = 'block';
+  const msg = document.getElementById('mkmsg'), shots = videoShots(cx, w);
+  msg.textContent = '그림을 준비하고 있어요…';
+  await Promise.all(shots.filter(s => s.img).map(s => new Promise(r => { const im = new Image(); im.onload = () => { s.im = im; r(); }; im.onerror = r; im.src = s.img; })));
+  if (run.stop) { if (ac) ac.close(); return; }
+  const total = shots.reduce((a, s) => a + s.secs, 0);
+  drawShot(cx, shots[0], 0, 0);
+  const stream = cv.captureStream(30);
+  if (ac) { const d = ac.createMediaStreamDestination(); playTune(ac, d, total); d.stream.getAudioTracks().forEach(t => stream.addTrack(t)); }
+  const rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 3500000 } : undefined), parts = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+  const done = new Promise(r => { rec.onstop = r; });
+  rec.start(500);
+  const t0 = performance.now();
+  await new Promise(res => {
+    const tick = setInterval(() => {
+      const t = (performance.now() - t0) / 1000;
+      if (run.stop || t >= total) { clearInterval(tick); res(); return; }
+      let a = 0, s = shots[0]; for (const x of shots) { if (t < a + x.secs) { s = x; break; } a += x.secs; }
+      drawShot(cx, s, (t - a) / s.secs, t);
+      msg.textContent = '영상을 만들고 있어요. 화면을 켜 둔 채 기다려 주세요. ' + Math.ceil(total - t) + '초 남음';
+    }, 33);
+  });
+  rec.stop(); await done; stream.getTracks().forEach(t => t.stop()); if (ac) ac.close();
+  if (run.stop) return;
+  const mime = (rec.mimeType || type || 'video/webm').split(';')[0];
+  run.blob = new Blob(parts, { type: mime }); run.name = safeName(w.title) + (mime === 'video/mp4' ? '.mp4' : '.webm'); run.url = URL.createObjectURL(run.blob);
+  cv.style.display = 'none'; msg.textContent = '영상을 만들었어요!';
+  document.getElementById('mkout').innerHTML = '<video controls playsinline src="' + run.url + '" style="width:100%;border-radius:12px"></video>' +
+    '<div class="row" style="justify-content:center;margin-top:10px"><button class="gold" onclick="saveBlob(mk.blob,mk.name)">💾 영상 저장</button>' + (canSend(run.blob, run.name) ? '<button onclick="sendBlob(mk.blob,mk.name)">📤 보내기</button>' : '') + '</div>';
+}
+function closeMaker(){
+  if (mk) { mk.stop = true; if (mk.url) URL.revokeObjectURL(mk.url); }
+  mk = null; document.getElementById('mkout').innerHTML = ''; document.getElementById('maker').style.display = 'none';
+}
+
+/* ===================== 나누기 · 받기 ===================== */
+function safeName(s){ return String(s || '숲 이야기').replace(/[\\/:*?"<>|]/g, ' ').trim().slice(0, 40) || '숲 이야기'; }
+function saveBlob(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function canSend(blob, name){ try { return !!(navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: blob.type })] })); } catch (e) { return false; } }
+function sendBlob(blob, name){ navigator.share({ files: [new File([blob], name, { type: blob.type })], title: name }).catch(e => { if (e.name !== 'AbortError') saveBlob(blob, name); }); }
+/* 받은 파일은 믿지 않고, 아는 칸만 골라 새로 담습니다 */
+const cStr = (v, n) => (typeof v === 'string' || typeof v === 'number') ? String(v).slice(0, n) : '';
+const cNum = v => { v = Number(v); return isFinite(v) ? Math.max(0, Math.min(100, v)) : 50; };
+const cId = v => /^[A-Za-z0-9_-]{1,40}$/.test(v) && !['__proto__', 'constructor', 'prototype'].includes(v) ? v : '';
+const cImg = v => typeof v === 'string' && (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) || /^data:image\/svg\+xml;charset=utf-8,[^"<>\s]+$/.test(v)) ? v : '';
+const cPhoto = v => typeof v === 'string' && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : '';
+const cObj = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+const cArr = v => Array.isArray(v) ? v : [];
+function cStoryPart(s){ s = cObj(s); const c = cObj(s.cuts); return { question: cStr(s.question, 120), cuts: { start: cStr(c.start, 200), problem: cStr(c.problem, 200), solve: cStr(c.solve, 200), end: cStr(c.end, 200) } }; }
+function cleanGame(raw){
+  raw = cObj(raw); const src = cObj(raw.places), map = {}, g = { id: uid(), src: cId(raw.src || raw.id), title: cStr(raw.title, 80), by: cStr(raw.by, 20), order: [], places: {}, end: cStr(raw.end, 500), updated: Date.now() };
+  for (const id of cArr(raw.order).slice(0, 60)) if (Object.hasOwn(src, id) && !Object.hasOwn(map, id)) { map[id] = cId(id) || uid(); g.order.push(map[id]); }
+  if (!g.order.length) throw new Error('bad');
+  for (const id of Object.keys(map)) {
+    const p = cObj(src[id]), sp = cObj(p.species), h = cObj(p.human), z = cObj(p.puzzle), rw = cObj(z.reward);
+    g.places[map[id]] = { id: map[id], name: cStr(p.name, 60), text: cStr(p.text, 3000), short: cStr(p.short, 60), icon: cStr(p.icon, 8) || '📍', sheet: cStr(p.sheet, 300), x: cNum(p.x), y: cNum(p.y),
+      code: /^[A-Z0-9]{4}$/.test(p.code) ? p.code : '', next: Object.hasOwn(map, p.next) ? map[p.next] : '', photo: cPhoto(p.photo), drawing: cPhoto(p.drawing),
+      species: sp.name ? { name: cStr(sp.name, 40), latin: cStr(sp.latin, 60), line: cStr(sp.line, 120), ask: cStr(sp.ask, 120), type: cStr(sp.type, 20) } : null,
+      human: h.text || h.ask || h.art ? { key: cId(h.key), title: cStr(h.title, 60), text: cStr(h.text, 1000), ask: cStr(h.ask, 200), kind: cStr(h.kind, 10), art: cStr(h.art, 200) } : null,
+      clues: cArr(p.clues).slice(0, 30).map(c => ({ name: cStr(cObj(c).name, 60), text: cStr(cObj(c).text, 1000) })),
+      puzzle: p.puzzle ? { kind: cStr(z.kind, 40), question: cStr(z.question, 1000), answer: cStr(z.answer, 100), hint: cStr(z.hint, 500), reward: rw.name || rw.text ? { name: cStr(rw.name, 60), text: cStr(rw.text, 1000) } : null } : null };
+  }
+  g.start = Object.hasOwn(map, raw.start) ? map[raw.start] : g.order[0];
+  const m = cObj(raw.map); g.map = { img: cImg(m.img), orig: cImg(m.orig), draw: cImg(m.draw), style: cStr(m.style, 20), blank: !!m.blank };
+  g.story = cStoryPart(raw.story);
+  ensureCodes(g); return g;
+}
+function cleanJournal(raw){
+  const j = { id: uid() + uid(), gameId: cId(raw.gameId), gameSrc: cId(raw.gameSrc), gameTitle: cStr(raw.gameTitle, 80), question: cStr(raw.question, 120), nick: cStr(raw.nick, 20), created: Number(raw.created) || Date.now(), updated: Date.now(),
+    order: [], entries: {}, dogam: {}, answer: cStr(raw.answer, 3000), insight: cStr(raw.insight, 3000), toMaker: cStr(raw.toMaker, 3000), prog: null, work: null };
+  const src = cObj(raw.entries);
+  for (const id of cArr(raw.order).slice(0, 60)) {
+    if (!cId(id) || !Object.hasOwn(src, id) || j.entries[id]) continue;
+    const e = cObj(src[id]), o = { img: cPhoto(e.img), draw: cPhoto(e.draw) };
+    for (const [k, n] of [['name', 60], ['icon', 8], ['scene', 100], ['species', 40], ['title', 60], ['ask', 200], ['kind', 10], ['art', 200], ['feel', 8], ['see', 3000], ['think', 3000], ['artNote', 3000]]) o[k] = cStr(e[k], n);
+    j.entries[id] = o; j.order.push(id); if (cObj(raw.dogam)[id]) j.dogam[id] = true;
+  }
+  if (!j.order.length) throw new Error('bad');
+  if (raw.work) {
+    const w = cObj(raw.work);
+    j.work = { title: cStr(w.title, 80), question: cStr(w.question, 120), music: w.music !== false, scenes: cArr(w.scenes).slice(0, 80).map(s => { s = cObj(s); return {
+      id: uid(), kind: ['open', 'place', 'art', 'close'].includes(s.kind) ? s.kind : 'place', title: cStr(s.title, 60), icon: cStr(s.icon, 8), img: cPhoto(s.img), say: cStr(s.say, 3000), act: cStr(s.act, 200), q: cStr(s.q, 200), a: cStr(s.a, 100), ask: cStr(s.ask, 200), species: cStr(s.species, 40) }; }) };
+  }
+  return j;
 }
 
 /* ===================== 첫 화면 ===================== */
 function renderHome(){
-  cur = null; sel = null; closePlay();
+  cur = null; sel = null; closePlay(); jn = null; pl = null;
   setTop('숲 야외 방탈출');
   document.getElementById('hbtn').innerHTML = '';
   document.getElementById('editor').style.display = 'none';
   document.getElementById('home').style.display = 'block';
   const list = Object.values(db.games).sort((a, b) => b.updated - a.updated);
+  const js = Object.values(journals).sort((a, b) => b.updated - a.updated);
   document.getElementById('home').innerHTML =
-    '<div class="card"><h2 style="margin:0 0 6px">무엇을 하시겠어요?</h2><p class="help">처음이라면 <b>예시 해보기</b>부터 눌러 보세요.</p>' +
-    '<div class="steps" style="margin-top:12px">' +
-      '<button class="step" onclick="openStoryPick()"><b>✏️ 새로 만들기</b>이야기를 고르면 장소와 미션이 자동으로 채워집니다.</button>' +
-      '<button class="step" onclick="showExamples()"><b>💡 예시 해보기</b>이미 만들어진 방탈출로 방법을 익힙니다.</button>' +
-      '<button class="step" onclick="document.getElementById(\'imp\').click()"><b>📂 파일 열기</b>받은 방탈출 파일(.json)을 불러옵니다.</button>' +
-      '<input type="file" id="imp" accept=".json" style="display:none" onchange="importFile(this)">' +
+    '<div class="card"><div class="flow"><span>🧩 풀고</span><span>→ 📔 적고</span><span>→ 🎬 작품으로</span><span>→ 🎮 게임으로</span><span>→ 📤 나누기</span></div>' +
+    '<div class="steps">' +
+      '<button class="step" onclick="showExamples()"><b>💡 예시 해보기</b>처음이라면 여기부터</button>' +
+      '<button class="step" onclick="openStoryPick()"><b>✏️ 새로 만들기</b>이야기를 고르면 장소와 미션이 채워져요</button>' +
+      '<button class="step" onclick="document.getElementById(\'imp\').click()"><b>📂 파일 열기</b>받은 방탈출이나 일지를 열어요</button>' +
+      '<input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importFile(this)">' +
     '</div></div>' +
-    '<h3 style="margin:18px 0 4px">이 기기의 방탈출</h3>' +
+    '<h3 style="margin:18px 0 4px">🧩 방탈출</h3>' +
     (list.map(g =>
-      '<div class="card"><div class="row" style="justify-content:space-between"><div><b style="font-size:19px">' + esc(g.title || '(제목 없음)') + '</b>' +
-      '<div class="muted">장소 ' + g.order.length + '곳' + (g.map && (g.map.img || g.map.draw) ? ' · 지도 있음' : '') + '</div></div>' +
-      '<div class="row"><button class="gold" onclick="playGame(\'' + g.id + '\')">▶ 하기</button>' +
+      '<div class="card"><b style="font-size:19px">' + esc(g.title || '(제목 없음)') + '</b><div class="muted">장소 ' + g.order.length + '곳' + (g.by ? ' · 만든 사람 ' + esc(g.by) : '') + '</div>' +
+      '<div class="row" style="margin-top:8px"><button class="gold" onclick="playGame(\'' + g.id + '\')">▶ 하기</button>' +
       '<button onclick="openGame(\'' + g.id + '\')">✏️ 고치기</button>' +
-      '<button class="ghost" onclick="exportGame(\'' + g.id + '\')">내보내기</button>' +
-      '<button class="danger" onclick="delGame(\'' + g.id + '\')">삭제</button></div></div></div>').join('') ||
-      '<p class="muted">아직 방탈출이 없습니다. 위에서 예시를 해 보거나 새로 만들어 보세요.</p>');
+      '<button class="ghost" onclick="exportGame(\'' + g.id + '\')">📤 나누기</button>' +
+      '<button class="danger" onclick="delGame(\'' + g.id + '\')">지우기</button></div></div>').join('') ||
+      '<p class="muted">아직 없어요. 예시를 먼저 해 보세요.</p>') +
+    '<h3 id="jlist" style="margin:18px 0 4px">📔 탐방일지와 작품</h3>' +
+    (js.map(j =>
+      '<div class="card"><b style="font-size:19px">' + esc(jNick(j)) + '</b><div class="muted">' + esc(j.gameTitle) + ' · ' + jDate(j.created) + (j.work ? ' · 🎬 ' + esc(j.work.title) : '') + '</div>' +
+      '<div class="row" style="margin-top:8px"><button onclick="openJournal(\'' + j.id + '\')">📔 일지</button><button class="gold" onclick="jn=journals[\'' + j.id + '\'];openWork()">🎬 작품</button></div></div>').join('') ||
+      '<p class="muted">방탈출을 하면서 적은 일지가 여기에 모여요.</p>');
 }
 function showExamples(){
   setTop('예시 해보기');
@@ -386,20 +896,17 @@ function openGame(id){
 }
 function delGame(id){ if (!confirm('이 방탈출을 지울까요? 되돌릴 수 없습니다.')) return; delete db.games[id]; save(); renderHome(); }
 function exportGame(id){
-  cur = id;
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(G(), null, 2)], { type: 'application/json' }));
-  a.download = (G().title || 'forest-escape') + '.json';
-  a.click();
+  const g = Object.assign({}, db.games[id]); delete g.dogamSeen;
+  const blob = new Blob([JSON.stringify(g)], { type: 'application/json' }), name = safeName(g.title) + '.json';
+  if (canSend(blob, name)) sendBlob(blob, name); else saveBlob(blob, name);
 }
 function importFile(input){
   const f = input.files[0]; if (!f) return;
   f.text().then(t => {
-    const g = JSON.parse(t);
-    if (!g.places || !g.order) throw new Error('bad');
-    g.id = uid(); g.updated = Date.now(); ensureCodes(g);
-    db.games[g.id] = g; save(); renderHome();
-  }).catch(() => alert('이 파일은 방탈출 파일이 아닙니다.'));
+    const raw = JSON.parse(t);
+    if (raw && raw.kind === 'journal') { const j = cleanJournal(raw); jSave(j); openJournal(j.id); return; }
+    const g = cleanGame(raw); db.games[g.id] = g; save(); renderHome();
+  }).catch(() => alert('방탈출 파일이나 탐방일지 파일이 아닙니다.'));
   input.value = '';
 }
 
@@ -418,7 +925,7 @@ function showEditor(tab){
 }
 function renderEditor(){
   const g = G();
-  const tabs = [['장소', '1. 장소와 퍼즐'], ['지도', '2. 지도'], ['활동지', '3. 활동지 인쇄']];
+  const tabs = [['장소', '1. 장소와 미션'], ['지도', '2. 지도'], ['활동지', '3. 인쇄']];
   document.getElementById('editor').innerHTML =
     '<div class="row" style="align-items:flex-end"><div style="flex:1;min-width:220px"><label style="margin-top:0">방탈출 이름</label>' +
     '<input value="' + esc(g.title) + '" oninput="setTitle(this.value)"></div></div>' +
@@ -429,91 +936,100 @@ function renderEditor(){
   else renderSheetTab();
 }
 function setTitle(v){ G().title = v; touch(); setTop(v || '방탈출 고치기'); }
+/* 접었다 펴는 칸: 한 번에 하나씩만 보며 만들 수 있게 합니다 */
+let openSecs = { base: true };
+function sec(key, title, state, body){
+  return '<details class="ed"' + (openSecs[key] ? ' open' : '') + ' ontoggle="openSecs[\'' + key + '\']=this.open"><summary><span>' + title + '</span><span class="st ' + state[0] + '">' + state[1] + '</span></summary><div class="in">' + body + '</div></details>';
+}
+function reachable(g){
+  const seen = new Set(); let id = g.start;
+  while (id && g.places[id] && !seen.has(id)) { seen.add(id); id = g.places[id].next; }
+  return seen;
+}
 function placeList(){
-  const g = G();
+  const g = G(), ok = reachable(g);
   return '<div class="card" style="padding:10px"><b>장소 목록</b>' + g.order.map((id, i) => {
     const p = g.places[id];
     return '<button class="placebtn' + (id === sel ? ' on' : '') + '" onclick="selectPlace(\'' + id + '\')">' +
-      (id === g.start ? '▶ ' : '') + (i + 1) + '. ' + esc(p.name || '(이름 없음)') + '<br><span style="opacity:.8;font-size:14px">코드 ' + esc(p.code) + '</span></button>';
+      (id === g.start ? '▶ ' : '') + (i + 1) + '. <span id="pb-' + id + '">' + esc(p.name || '(이름 없음)') + '</span>' + (ok.has(id) ? '' : '<br><span style="font-size:14px">⚠ 앞 장소와 이어지지 않았어요</span>') + '</button>';
   }).join('') + '<button class="gold" style="width:100%;margin-top:8px" onclick="addPlace()">+ 장소 추가</button></div>';
 }
 function renderPlaceTab(){
-  const p = PL(); const g = G();
+  const p = PL(), g = G(), pz = p.puzzle, h = p.human || {}, sp = p.species || {}, st = g.story || {}, c = st.cuts || {};
+  const inp = (label, v, on, ph, max) => '<label>' + label + '</label><input' + (max ? ' maxlength="' + max + '"' : '') + ' placeholder="' + (ph || '') + '" value="' + esc(v || '') + '" oninput="' + on + '">';
+  const area = (label, v, on, ph) => '<label>' + label + '</label><textarea placeholder="' + (ph || '') + '" oninput="' + on + '">' + esc(v || '') + '</textarea>';
   const others = g.order.filter(x => x !== p.id).map(x => '<option value="' + x + '"' + (p.next === x ? ' selected' : '') + '>' + esc(g.places[x].name) + '</option>').join('');
-  const clues = p.clues.map((c, i) =>
-    '<div class="card" style="background:#fafcfa"><label style="margin-top:0">단서 이름 (예: 낡은 편지)</label><input value="' + esc(c.name) + '" oninput="setClue(' + i + ',\'name\',this.value)">' +
-    '<label>단서 내용 (찾으면 보이는 글)</label><textarea oninput="setClue(' + i + ',\'text\',this.value)">' + esc(c.text) + '</textarea>' +
-    '<div class="row" style="margin-top:8px"><button class="danger" onclick="delClue(' + i + ')">이 단서 빼기</button></div></div>').join('');
-  const pz = p.puzzle;
-  document.getElementById('tabbody').innerHTML =
-    '<div class="editlayout"><div>' + placeList() + '</div><div>' + storyCard() +
-    '<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:19px">이 장소: ' + esc(p.name) + '</b>' +
-      '<div class="row">' + (g.start === p.id ? '<span class="muted">✔ 시작 장소</span>' : '<button class="ghost" onclick="setStart()">시작 장소로 정하기</button>') +
-      '<button class="danger" onclick="delPlace()">장소 지우기</button></div></div>' +
-    '<label>장소 이름</label><input value="' + esc(p.name) + '" oninput="setF(\'name\',this.value)">' +
-    '<label>한 줄 장면 (25자 안팎, 가장 먼저 보입니다)</label><input maxlength="40" value="' + esc(p.short || '') + '" oninput="setF(\'short\',this.value)">' +
-    '<label>아이콘</label><select onchange="setF(\'icon\',this.value)">' + ICONS.map(i => '<option' + (i === (p.icon || '📍') ? ' selected' : '') + '>' + i + '</option>').join('') + '</select>' +
-    '<label>자세한 설명 (참가자가 "자세히 읽기"를 누르면 보입니다)</label><textarea oninput="setF(\'text\',this.value)">' + esc(p.text) + '</textarea>' +
-    '<label>이 장소의 사진 (선택)</label>' +
-    (photoSrc(p) ? '<img class="placephoto" src="' + photoSrc(p) + '" alt="장소 사진">' : '<p class="help">사진을 붙이면 장소에 도착했을 때와 활동지에 함께 나옵니다.</p>') +
-    '<div class="row" style="margin-top:6px"><button class="ghost" onclick="pickPhoto(\'placecam\')">📷 사진 찍기</button>' +
-      '<button class="ghost" onclick="pickPhoto(\'placefile\')">🖼️ 사진 고르기</button>' +
-      (photoSrc(p) ? '<button class="danger" onclick="removePlacePhoto()">사진 빼기</button>' : '') + '</div>' +
-    '<input type="file" id="placecam" accept="image/*" capture="environment" style="display:none" onchange="setPlacePhoto(this)">' +
-    '<input type="file" id="placefile" accept="image/*" style="display:none" onchange="setPlacePhoto(this)">' +
-    '<div class="card" style="background:#fbf6e6;margin-top:10px"><b>🎨 아이 그림 (선택)</b><p class="help">흰 종이에 그린 그림을 올리면 흰 배경이 사라지고, 참가자 화면에서 살랑살랑 움직입니다.</p>' +
-    (p.drawing ? '<img class="placephoto" src="' + p.drawing + '" alt="그림" style="mix-blend-mode:multiply;background:#fbf6e6">' : '') +
-    '<div class="row"><button class="ghost" onclick="pickPhoto(\'drawfile\')">🎨 그림 올리기</button>' + (p.drawing ? '<button class="danger" onclick="removeDrawing()">그림 빼기</button>' : '') + '</div>' +
-    '<input type="file" id="drawfile" accept="image/*" style="display:none" onchange="setDrawing(this)"></div>' +
-    '<div class="card" style="background:#f4faf2;margin-top:10px"><b>🌿 도감 카드 (선택)</b><p class="help">이 장소에서 만나는 나무나 식물입니다. 참가자가 도착하면 도감에 모입니다.</p>' +
-    '<label>해야 자료에서 고르기 (현장용 37종)</label><select onchange="pickPlant(this.value)"><option value="">직접 입력</option>' + PLANTS.map((x, i) => '<option value="' + i + '"' + (p.species && p.species.name === x.name ? ' selected' : '') + '>' + esc(x.name) + ' (' + esc(x.type) + ')</option>').join('') + '</select>' +
-    '<label>이름 (예: 느티나무)</label><input value="' + esc((p.species && p.species.name) || '') + '" oninput="setSp(\'name\',this.value)">' +
-    '<label>학명 (선택, 예: Zelkova serrata)</label><input value="' + esc((p.species && p.species.latin) || '') + '" oninput="setSp(\'latin\',this.value)">' +
-    '<label>한 줄 설명 (40자 이내)</label><input maxlength="40" value="' + esc((p.species && p.species.line) || '') + '" oninput="setSp(\'line\',this.value)"></div>' +
-    '<div class="notice" style="margin-top:12px"><b>이 장소의 코드:</b> <span class="codebig">' + esc(p.code) + '</span><br><span class="help">이 4자리를 카드에 적어 장소에 붙이세요. 참가자는 카메라로 찍거나 직접 입력해서 이 장소로 옵니다.</span>' +
-    '<div class="row" style="margin-top:8px"><button class="ghost" onclick="printCard()">장소 카드 인쇄</button></div></div></div>' +
-    '<div class="card"><b style="font-size:18px">단서 (찾을 수 있는 것)</b><p class="help">장소에서 참가자가 누르면 얻는 물건이나 글입니다.</p>' + clues +
-      '<button class="ghost" onclick="addClue()">+ 단서 추가</button></div>' +
-    '<div class="card"><b style="font-size:18px">퍼즐 (정답을 맞혀야 다음 장소로 갈 수 있어요)</b>' +
-    (pz ?
-      '<label>미션 방식</label><select onchange="setPzMode(this.value)"><option value="text"' + (isPhoto(PL()) ? '' : ' selected') + '>글자로 답하기</option><option value="photo"' + (isPhoto(PL()) ? ' selected' : '') + '>사진 찍기 미션 (참가자가 사진을 찍어 확인)</option></select>' +
-      '<label>퍼즐 종류 (예: 숫자 자물쇠, 글자 맞추기)</label><input value="' + esc(pz.kind) + '" oninput="setPz(\'kind\',this.value)">' +
-      '<label>문제</label><textarea oninput="setPz(\'question\',this.value)">' + esc(pz.question) + '</textarea>' +
-      (isPhoto(PL()) ? '' :
-      '<label>정답 (띄어쓰기와 대소문자는 무시합니다)</label><input value="' + esc(pz.answer) + '" oninput="setPz(\'answer\',this.value)">' +
-      '<label>힌트 (힌트 버튼을 누르면 보입니다)</label><input value="' + esc(pz.hint) + '" oninput="setPz(\'hint\',this.value)">') +
-      '<label>정답 후 얻는 단서 이름 (없으면 비워 두세요)</label><input value="' + esc(pz.reward ? pz.reward.name : '') + '" oninput="setReward(\'name\',this.value)">' +
-      '<label>얻는 단서 내용</label><input value="' + esc(pz.reward ? pz.reward.text : '') + '" oninput="setReward(\'text\',this.value)">' +
-      '<div class="row" style="margin-top:8px"><button class="danger" onclick="delPuzzle()">퍼즐 빼기</button></div>'
-      : '<p class="muted">이 장소에는 퍼즐이 없습니다. 퍼즐이 없으면 바로 다음 장소로 갈 수 있습니다.</p><button class="ghost" onclick="addPuzzle()">+ 퍼즐 추가</button>') +
-    '</div>' +
-    '<div class="card"><label style="margin-top:0">다음 장소 (이 장소를 통과하면 갈 곳)</label>' +
-    '<select onchange="setF(\'next\',this.value)"><option value="">(없음 · 여기가 마지막 장소)</option>' + others + '</select>' +
-    '<label>마지막에 나오는 축하 글</label><textarea oninput="setEnd(this.value)">' + esc(g.end) + '</textarea></div>' +
-    '</div></div>';
+  const story = sec('story', '🎯 전체 이야기', st.question ? ['ok', '질문 있음'] : ['', '비어 있음'],
+    inp('오늘의 질문', st.question, "setStory('question',this.value)", '예: 연못가 발자국은 어디로 이어질까?', 60) +
+    inp('① 시작 (하기 전에 보여요)', c.start, "setStory('start',this.value)") + inp('② 문제 (하기 전에 보여요)', c.problem, "setStory('problem',this.value)") +
+    inp('③ 해결 (다 풀면 보여요)', c.solve, "setStory('solve',this.value)") + inp('④ 결말 (다 풀면 보여요)', c.end, "setStory('end',this.value)") +
+    inp('만든 사람 별명', g.by, "G().by=this.value;touch()", '', 12) + area('마지막 축하 글', g.end, 'setEnd(this.value)'));
+  const base = sec('base', '① 장소', p.short || p.text ? ['ok', '적었어요'] : ['', '비어 있음'],
+    inp('이름', p.name, "setF('name',this.value)", '', 30) +
+    inp('한 줄 장면 (가장 먼저 보여요)', p.short, "setF('short',this.value)", '예: 표지판에 숫자가 보여요', 40) +
+    '<label>그림 기호</label><select onchange="setF(\'icon\',this.value)">' + (ICONS.includes(p.icon || '📍') ? ICONS : [p.icon, ...ICONS]).map(i => '<option' + (i === (p.icon || '📍') ? ' selected' : '') + '>' + esc(i) + '</option>').join('') + '</select>' +
+    area('자세한 설명 (안 써도 돼요)', p.text, "setF('text',this.value)"));
+  const mission = sec('mission', '② 미션', !pz ? ['', '없음'] : hasPuzzle(p) && String(pz.question).trim() ? ['ok', isPhoto(p) ? '사진 미션' : '문제 있음'] : ['warn', '⚠ 문제나 정답이 비었어요'],
+    pz ? '<label>방식</label><select onchange="setPzMode(this.value)"><option value="text"' + (isPhoto(p) ? '' : ' selected') + '>글자로 답하기</option><option value="photo"' + (isPhoto(p) ? ' selected' : '') + '>사진 찍기</option></select>' +
+      area('문제', pz.question, "setPz('question',this.value)", '예: 이 나무 이름은? (네 글자)') +
+      (isPhoto(p) ? '' : inp('정답', pz.answer, "setPz('answer',this.value)")) + inp('힌트', pz.hint, "setPz('hint',this.value)") +
+      inp('맞히면 얻는 것 (안 써도 돼요)', pz.reward ? pz.reward.name : '', "setReward('name',this.value)", '예: 열쇠') + inp('얻은 것의 설명', pz.reward ? pz.reward.text : '', "setReward('text',this.value)") +
+      '<div class="row" style="margin-top:10px"><button class="danger" onclick="delPuzzle()">미션 빼기</button></div>'
+      : '<p class="help">미션이 없으면 바로 다음으로 갈 수 있어요.</p><button onclick="addPuzzle()">+ 미션 만들기</button>');
+  const human = sec('human', '③ 숲 이야기 · 예술 활동', hasStory(p) ? ['ok', esc(sp.name || h.title || '적었어요')] : ['', '비어 있음'],
+    '<label>이 장소의 나무나 식물</label><select onchange="pickPlant(this.value)"><option value="">직접 적기</option>' + PLANTS.map((x, i) => '<option value="' + i + '"' + (sp.name === x.name ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>' +
+    inp('이름', sp.name, "setSp('name',this.value)", '', 40) + inp('한 줄 설명', sp.line, "setSp('line',this.value)", '', 60) +
+    '<hr><label>🍃 숲 이야기 카드 고르기</label><select onchange="pickHuman(this.value)"><option value="">직접 적기</option>' + HUMAN.map(x => '<option value="' + x.key + '"' + (h.key === x.key ? ' selected' : '') + '>' + esc(x.title) + (x.plant ? ' (' + esc(x.plant) + ')' : '') + '</option>').join('') + '</select>' +
+    inp('제목', h.title, "setHuman('title',this.value)", '', 40) + area('이야기', h.text, "setHuman('text',this.value)", '이 장소에 얽힌 생태, 역사, 문학 이야기') +
+    inp('💭 생각 질문', h.ask, "setHuman('ask',this.value)", '정답이 없는 질문', 100) +
+    '<label>활동 종류</label><select onchange="setHuman(\'kind\',this.value)">' + Object.keys(KIND_ICON).map(k => '<option value="' + k + '"' + (h.kind === k ? ' selected' : '') + '>' + KIND_ICON[k] + ' ' + k + '</option>').join('') + '</select>' +
+    inp('예술 활동', h.art, "setHuman('art',this.value)", '예: 들린 소리를 선으로 그려 보세요', 120));
+  const clue = sec('clue', '④ 단서', p.clues.length ? ['ok', p.clues.length + '개'] : ['', '없음'],
+    p.clues.map((x, i) => '<div class="card" style="background:#fafcfa">' + inp('이름', x.name, 'setClue(' + i + ",'name',this.value)", '예: 낡은 편지') + area('누르면 보이는 글', x.text, 'setClue(' + i + ",'text',this.value)") +
+      '<div class="row" style="margin-top:8px"><button class="danger" onclick="delClue(' + i + ')">빼기</button></div></div>').join('') + '<button onclick="addClue()">+ 단서 추가</button>');
+  const pic = sec('pic', '⑤ 사진 · 그림', photoSrc(p) || p.drawing ? ['ok', '있음'] : ['', '없음'],
+    (photoSrc(p) ? '<img class="placephoto" src="' + photoSrc(p) + '" alt="장소 사진">' : '') +
+    '<div class="row"><button onclick="pickPhoto(\'placecam\')">📷 사진 찍기</button><button class="ghost" onclick="pickPhoto(\'placefile\')">🖼️ 사진 고르기</button>' + (photoSrc(p) ? '<button class="danger" onclick="removePlacePhoto()">사진 빼기</button>' : '') + '</div>' +
+    '<input type="file" id="placecam" accept="image/*" capture="environment" style="display:none" onchange="setPlacePhoto(this)"><input type="file" id="placefile" accept="image/*" style="display:none" onchange="setPlacePhoto(this)">' +
+    '<hr><p class="help">흰 종이에 그린 그림을 올리면 참가자 화면에서 살랑살랑 움직여요.</p>' + (cPhoto(p.drawing) ? '<img class="placephoto" src="' + p.drawing + '" alt="그림">' : '') +
+    '<div class="row"><button class="ghost" onclick="pickPhoto(\'drawfile\')">🎨 움직이는 그림</button>' + (p.drawing ? '<button class="danger" onclick="removeDrawing()">그림 빼기</button>' : '') + '</div>' +
+    '<input type="file" id="drawfile" accept="image/*" style="display:none" onchange="setDrawing(this)">');
+  const link = sec('link', '⑥ 순서 · 장소 카드', ['', '코드 ' + esc(p.code)],
+    '<label>다음 장소</label><select onchange="setF(\'next\',this.value);renderEditor()"><option value="">(여기가 마지막)</option>' + others + '</select>' +
+    '<p style="margin:14px 0 4px">이 장소의 코드 <span class="codebig">' + esc(p.code) + '</span></p><div class="row"><button class="ghost" onclick="printCard()">🖨️ 장소 카드 인쇄</button>' +
+    (g.start === p.id ? '' : '<button class="ghost" onclick="setStart()">여기서 시작하기</button>') + '<button class="danger" onclick="delPlace()">이 장소 지우기</button></div>');
+  document.getElementById('tabbody').innerHTML = story + '<div class="editlayout"><div>' + placeList() + '</div><div>' +
+    '<h3 style="margin:14px 4px 4px">' + esc(p.icon || '📍') + ' <span id="pname">' + esc(p.name) + '</span></h3>' + base + mission + human + clue + pic + link + '</div></div>';
 }
 function selectPlace(id){ sel = id; renderEditor(); }
 function addPlace(){
-  const g = G(); const id = uid();
-  g.places[id] = { id, name: '장소 ' + (g.order.length + 1), text: '', x: 50, y: 50, clues: [], puzzle: null, next: '', sheet: '' };
+  const g = G(), id = uid(), last = g.places[g.order[g.order.length - 1]];
+  g.places[id] = { id, name: '장소 ' + (g.order.length + 1), text: '', short: '', icon: '📍', x: 50, y: 50, clues: [], puzzle: null, next: '', sheet: '' };
   g.places[id].code = newCode(g);
+  if (last && !last.next) last.next = id;
   g.order.push(id); if (!g.start) g.start = id;
-  sel = id; touch(); renderEditor();
+  sel = id; openSecs.base = true; touch(); renderEditor();
 }
 function delPlace(){
   const g = G();
   if (g.order.length <= 1) { alert('장소는 최소 한 곳 있어야 합니다.'); return; }
   if (!confirm('이 장소를 지울까요?')) return;
+  const nx = g.places[sel].next;
   delete g.places[sel];
   g.order = g.order.filter(x => x !== sel);
-  for (const p of Object.values(g.places)) if (p.next === sel) p.next = '';
-  if (g.start === sel) g.start = g.order[0];
+  for (const p of Object.values(g.places)) if (p.next === sel) p.next = nx && nx !== p.id && g.places[nx] ? nx : '';
+  if (g.start === sel) g.start = nx && g.places[nx] ? nx : g.order[0];
   sel = g.order[0]; touch(); renderEditor();
 }
 function setStart(){ G().start = sel; touch(); renderEditor(); }
 function setEnd(v){ G().end = v; touch(); }
-function setF(k, v){ PL()[k] = v; touch(); if (k === 'name') renderEditor(); }
-function addClue(){ PL().clues.push({ name: '단서 ' + (PL().clues.length + 1), text: '' }); touch(); renderEditor(); }
+function setF(k, v){
+  PL()[k] = v; touch();
+  if (k === 'name') for (const id of ['pb-' + sel, 'pname']) { const el = document.getElementById(id); if (el) el.textContent = v || '(이름 없음)'; }
+}
+function pickHuman(key){ PL().human = humanOf(key) || { key: '', title: '', text: '', ask: '', kind: '미술', art: '' }; touch(); renderPlaceTab(); }
+function setHuman(k, v){ const p = PL(); p.human = p.human || { key: '', title: '', text: '', ask: '', kind: '미술', art: '' }; p.human[k] = v; p.human.key = ''; touch(); }
+function addClue(){ PL().clues.push({ name: '단서 ' + (PL().clues.length + 1), text: '' }); touch(); renderPlaceTab(); }
 function setClue(i, k, v){ PL().clues[i][k] = v; touch(); }
 function delClue(i){ PL().clues.splice(i, 1); touch(); renderEditor(); }
 function addPuzzle(){ PL().puzzle = { kind: '질문', question: '', answer: '', hint: '', reward: null }; touch(); renderEditor(); }
@@ -893,13 +1409,13 @@ function qrSvg(text){
 function renderSheetTab(){
   document.getElementById('tabbody').innerHTML =
     '<div class="card"><b style="font-size:18px">활동지 인쇄</b>' +
-    '<p class="help">인쇄 창이 열리면 "인쇄" 또는 "PDF로 저장"을 고르세요. 장소마다 한 장씩 나옵니다.</p>' +
+    '<p class="help">미리 보고 인쇄합니다. 장소마다 한 장씩 나옵니다.</p>' +
     '<div class="row" style="margin-top:10px">' +
       '<button onclick="printSheets()">📝 장소별 활동지 인쇄</button>' +
       '<button class="ghost" onclick="printBlank()">빈 활동지 (한 장)</button>' +
       '<button class="ghost" onclick="printCard()">장소 카드 인쇄 (코드)</button></div>' +
     '<div class="notice" style="margin-top:12px"><b>활동지에는 무엇이 있나요?</b><ul style="margin:6px 0 0 18px;padding:0">' +
-      '<li>장소 이름과 보이는 것 3가지 적는 칸</li><li>찾은 단서와 퍼즐 답 칸</li><li>느낀 점 한 줄</li>' +
+      '<li>보이는 것, 찾은 단서, 미션 답을 적는 칸</li><li>숲 이야기와 생각 질문, 예술 활동 칸</li><li>휴대전화 없이 종이로만 탐방할 때도 쓸 수 있습니다</li>' +
       '<li>예시 방탈출은 채워진 답 예시가 함께 나옵니다</li></ul></div></div>';
 }
 function sheetHtml(title, body){
@@ -911,32 +1427,29 @@ function sheetHtml(title, body){
     '.ex{color:#2f6fb5;font-style:italic}.code{font-size:26px;letter-spacing:5px;font-weight:bold}' +
     '.card{border:2px solid #333;border-radius:10px;padding:12px;margin:10px;width:280px;display:inline-block;vertical-align:top;page-break-inside:avoid;text-align:center}' +
     '.qr svg{width:170px;height:170px;display:block;margin:6px auto}' +
-    '</style></head><body>' + body + '<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script></body></html>';
+    '.keep{page-break-inside:avoid;border-bottom:1px dashed #aaa;padding-bottom:12px;margin-bottom:14px}.pics{display:flex;gap:8px;flex-wrap:wrap}.pics img{max-width:48%;max-height:240px;border-radius:8px}.act{color:#555;font-style:italic}' +
+    '.mapbox{position:relative;width:100%;max-width:680px;aspect-ratio:4/3;border:1px solid #777;border-radius:8px;overflow:hidden;margin:8px 0}.mapbox>img{position:absolute;left:0;top:0;width:100%;height:100%}' +
+    '.pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;line-height:26px;text-align:center;border:2px solid #222;border-radius:50%;background:#fff;color:#222;font-weight:bold;z-index:2;box-sizing:border-box}' +
+    '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>' + body + '</body></html>';
 }
 /* 인쇄 미리보기: 앱 안에서 보여 준 뒤 인쇄합니다 */
-function cleanPrintHtml(html){ return html.replace(/<script>[\s\S]*?<\/script>/, ''); }
-function openPrint(html){
-  const clean = cleanPrintHtml(html);
-  window.__printClean = clean;
+function openPrint(html, name){
+  closePreview();
+  window.__print = { html, name: safeName(name || '활동지') + '.html' };
   const ov = document.createElement('div');
   ov.id = 'preview';
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;flex-direction:column;padding:10px;gap:8px';
   ov.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:#fff;padding:10px;border-radius:10px">' +
     '<b style="font-size:18px">인쇄 미리보기</b>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="printPreview()">🖨️ 인쇄하기</button>' +
-    '<button class="ghost" onclick="saveHtmlFile()">파일로 저장</button><button class="ghost" onclick="closePreview()">닫기</button></div></div>' +
-    '<iframe id="pvframe" style="flex:1;width:100%;background:#fff;border-radius:10px;border:0"></iframe>';
+    '<button class="ghost" onclick="saveHtmlFile()">💾 파일로 저장</button><button class="ghost" onclick="closePreview()">닫기</button></div></div>' +
+    '<iframe id="pvframe" title="인쇄 미리보기" style="flex:1;width:100%;background:#fff;border-radius:10px;border:0"></iframe>';
   document.body.appendChild(ov);
-  document.getElementById('pvframe').srcdoc = clean;
+  document.getElementById('pvframe').srcdoc = html;
 }
 function printPreview(){ const f = document.getElementById('pvframe'); if (f) { f.contentWindow.focus(); f.contentWindow.print(); } }
 function closePreview(){ const ov = document.getElementById('preview'); if (ov) ov.remove(); }
-function saveHtmlFile(){
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([window.__printClean || ''], { type: 'text/html;charset=utf-8' }));
-  a.download = '활동지.html';
-  document.body.appendChild(a); a.click(); a.remove();
-}
+function saveHtmlFile(){ saveBlob(new Blob([window.__print.html], { type: 'text/html;charset=utf-8' }), window.__print.name); }
 /* 장소 사진: 안전한 그림 주소만 씁니다 */
 function photoSrc(p){ return (p && p.photo && /^data:image\/(jpeg|png);base64,/.test(p.photo)) ? p.photo : ''; }
 function photoBlock(p){ const src = photoSrc(p); return src ? '<img class="placephoto" src="' + src + '" alt="' + esc(p.name) + ' 사진">' : ''; }
@@ -995,6 +1508,8 @@ function pickPlant(i){
   if (i === '') return;
   const r = PLANTS[+i];
   p.species = { name: r.name, latin: '', line: r.line, ask: r.ask, type: r.type };
+  const h = HUMAN.find(x => x.plant === r.name);
+  if (h && (!hasHuman(p) || p.human.key)) p.human = humanOf(h.key); // 직접 쓴 이야기는 건드리지 않습니다
   touch(); renderPlaceTab();
 }
 function setSp(k, v){ const p = PL(); p.species = p.species || { name: '', latin: '', line: '' }; p.species[k] = v; touch(); }
@@ -1010,7 +1525,7 @@ function drawBlock(p){
   return '<div class="drawbox' + (alive ? ' alive' : '') + '"><img src="' + p.drawing + '" alt="' + esc(p.name) + ' 그림">' +
     (alive ? '<div class="sparkle">✨ 그림이 살아났어요!</div>' : '<div class="row" style="justify-content:center"><button class="gold" onclick="makeAlive()">✨ 그림 살리기</button></div>') + '</div>';
 }
-function makeAlive(){ pl.alive = pl.alive || {}; pl.alive[pl.at] = true; renderPlay(); }
+function makeAlive(){ pl.alive[pl.at] = true; renderPlay(); }
 function removePlacePhoto(){ delete PL().photo; touch(); renderPlaceTab(); }
 function printSheets(){
   const g = G();
@@ -1022,7 +1537,9 @@ function printSheets(){
       '<p>' + esc(p.text) + '</p>' +
       '<h2>① 보이는 것 3가지</h2><div class="line"></div><div class="line"></div><div class="line"></div>' +
       '<h2>② 찾은 단서</h2><div class="box">' + (p.sheet ? '<span class="ex">예: ' + esc(p.sheet) + '</span>' : '') + '</div>' +
-      (p.puzzle ? '<h2>③ 퍼즐 답 (' + esc(p.puzzle.kind) + ')</h2><p>' + esc(p.puzzle.question) + '</p><div class="line"></div>' : '') +
+      (hasPuzzle(p) ? '<h2>③ 미션' + (isPhoto(p) ? ' (사진 찍기)' : '') + '</h2><p>' + esc(p.puzzle.question) + '</p><div class="line"></div>' : '') +
+      (hasHuman(p) ? (p.human.text ? '<h2>🍃 ' + esc(p.human.title || '숲 이야기') + '</h2><p>' + esc(p.human.text) + '</p>' : '') + (p.human.ask ? '<h2>💭 ' + esc(p.human.ask) + '</h2><div class="line"></div><div class="line"></div>' : '') +
+        (p.human.art ? '<h2>' + kindIcon(p.human.kind) + ' ' + esc(p.human.art) + '</h2><div class="box" style="min-height:180px"></div>' : '') : '') +
       '<h2>④ 느낀 점 한 줄</h2><div class="line"></div></div>';
   }).join('');
   openPrint(sheetHtml(g.title + ' 활동지', '<h1>' + esc(g.title) + ' · 활동지</h1><p>이름: ____________ 날짜: ________</p>' + storyBlock(g) + body));
@@ -1056,36 +1573,75 @@ function playGame(id){
   if (!id || !db.games[id]) return;
   cur = id; const g = G();
   if (!g.order.length) { alert('장소가 없습니다.'); return; }
-  inv = []; pl = { at: g.start || g.order[0], solved: {}, visited: {}, msg: '', showMap: false };
-  pl.cards = storyCards(g); pl.cardIdx = pl.cards.length ? 0 : -1;
-  pl.dogam = Object.assign({}, g.dogamSeen || {});
-  pl.visited[pl.at] = true;
+  inv = []; jn = null;
+  pl = { phase: 'who', at: g.start || g.order[0], solved: {}, visited: {}, step: {}, shot: {}, alive: {}, msg: '', showMap: false, cards: [], cardIdx: -1 };
   document.getElementById('play').style.display = 'block';
   renderPlay();
 }
-function closePlay(){ stopCam(); document.getElementById('play').style.display = 'none'; }
-/* 4컷 그림 카드: 게임 시작 전에 한 장씩 보여 줍니다 */
-function storyCards(g){
+/* 누가 하나요? 별명을 쓰면 일지와 도감이 별명으로 이어집니다 */
+function gameJournals(g){
+  return Object.values(journals).filter(j => j.gameId === g.id || (g.src && j.gameSrc === g.src)).sort((a, b) => b.updated - a.updated);
+}
+function whoHtml(g){
+  const old = gameJournals(g).filter(j => j.nick);
+  return '<div class="row" style="justify-content:flex-end"><button class="ghost out" onclick="closePlay()">나가기</button></div>' +
+    '<div class="paper" style="text-align:center"><div style="font-size:56px">🌲</div><h2 style="margin:4px 0">' + esc(g.title) + '</h2>' + (g.by ? '<p class="help">만든 사람: ' + esc(g.by) + '</p>' : '') +
+    (g.story && g.story.question ? '<p style="font-size:20px"><b>🎯 ' + esc(g.story.question) + '</b></p>' : '') +
+    (old.length ? '<p style="margin-bottom:4px"><b>이어서 하기</b></p>' + old.slice(0, 40).map(j => '<button class="gold" style="margin:4px" onclick="startAs(\'' + j.id + '\')">' + esc(j.nick) + (j.prog && !j.prog.done ? ' (' + Object.keys(j.prog.visited || {}).length + '/' + g.order.length + ')' : '') + '</button>').join('') : '') +
+    '<label>탐험가 별명 (본명은 쓰지 마세요)</label><input id="nick" maxlength="12" placeholder="예: 다람쥐" onkeydown="if(event.key===\'Enter\')startAs()">' +
+    '<button class="big-btn" onclick="startAs()">시작하기 ▶</button></div>';
+}
+function startAs(jid){
+  const g = G();
+  if (jid) jn = journals[jid];
+  else {
+    const nick = document.getElementById('nick').value.trim();
+    const same = nick && gameJournals(g).find(j => j.nick === nick);
+    if (same && !confirm('‘' + nick + '’ 별명의 일지가 이미 있어요.\n확인: 새 일지로 시작 / 취소: 돌아가서 이어서 하기')) return;
+    jn = newJournal(g, nick);
+    if (nick) jSave(jn); else jn.dogam = Object.assign({}, g.dogamSeen || {});
+  }
+  pl.phase = 'go';
+  const pr = jn.prog;
+  if (jid && pr && !pr.done && g.places[pr.at]) {
+    const keep = o => Object.fromEntries(Object.entries(o || {}).filter(([k]) => g.places[k]));
+    Object.assign(pl, { at: pr.at, solved: keep(pr.solved), visited: keep(pr.visited), step: keep(pr.step) }); inv = pr.inv || [];
+  } else { pl.cards = storyCards(g, 'intro'); pl.cardIdx = pl.cards.length ? 0 : -1; }
+  pl.visited[pl.at] = true;
+  renderPlay(); playTop();
+}
+function saveProg(done){
+  jn.prog = { at: pl.at, solved: pl.solved, visited: pl.visited, step: pl.step, inv, done: !!done };
+  if (jIsSaved(jn)) jSave(jn);
+}
+function playTop(){ document.getElementById('play').scrollTop = 0; }
+function closePlay(){ stopCam(); if ('speechSynthesis' in window) speechSynthesis.cancel(); document.getElementById('cam').style.display = 'none'; document.getElementById('play').style.display = 'none'; }
+/* 4컷 그림 카드: 시작과 문제는 시작 전에, 해결과 결말은 다 푼 뒤에 보여 줍니다 */
+function storyCards(g, when){
   const c = (g.story && g.story.cuts) || {};
-  return [['🌱', '① 시작', c.start], ['🌧️', '② 문제', c.problem], ['🔑', '③ 해결', c.solve], ['🎉', '④ 결말', c.end]].filter(x => x[2]);
+  return (when === 'intro' ? [['🌱', '시작', c.start], ['🌧️', '문제', c.problem]] : [['🔑', '해결', c.solve], ['🎉', '결말', c.end]]).filter(x => x[2]);
 }
 function cardHtml(){
   const c = pl.cards[pl.cardIdx];
   const last = pl.cardIdx === pl.cards.length - 1;
-  return '<div class="cardview"><div class="cnum">' + (pl.cardIdx + 1) + ' / ' + pl.cards.length + '</div>' +
-    '<div class="cpic">' + c[0] + '</div><div class="cnum">' + esc(c[1]) + '</div>' +
+  return '<div class="cardview"><div class="cpic">' + c[0] + '</div><div class="cnum">' + esc(c[1]) + '</div>' +
     '<div class="ctext">' + esc(c[2]) + '</div>' +
     '<div class="row" style="justify-content:center"><button class="ghost" onclick="speakCard()">🔊 읽어 주기</button></div>' +
-    '<div class="row" style="justify-content:center;margin-top:12px"><button class="big-btn" onclick="cardNext()">' + (last ? '게임 시작 ▶' : '다음 →') + '</button>' +
-    '<button class="ghost" onclick="cardSkip()">건너뛰기</button></div></div>';
+    '<button class="big-btn" style="margin-top:12px" onclick="cardNext()">' + (last ? (pl.at ? '탐방 시작 ▶' : '마치기 🎉') : '다음 →') + '</button></div>';
 }
-function cardNext(){ pl.cardIdx++; renderPlay(); }
+function cardNext(){ pl.cardIdx++; renderPlay(); playTop(); }
 function speakCard(){ speakText(pl.cards[pl.cardIdx][2]); }
-function cardSkip(){ pl.cardIdx = -1; renderPlay(); }
 function speakText(t){
   if (!('speechSynthesis' in window)) { alert('이 기기에서는 읽어 주기를 쓸 수 없습니다.'); return; }
   const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 0.9;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function speakPlace(){
+  const p = G().places[pl.at];
+  if (curStep(p) === 's') {
+    const s = p.species || {}, h = p.human || {};
+    speakText([s.name, s.line, s.ask, h.title, h.text, h.ask, h.art].filter(Boolean).join('. '));
+  } else speakText([sceneLine(p), p.text, hasPuzzle(p) && !pl.solved[p.id] ? '미션. ' + p.puzzle.question : ''].filter(Boolean).join(' '));
 }
 /* 봉투: 누르면 열리고 안의 단서가 나옵니다 */
 function envHtml(r){
@@ -1097,85 +1653,98 @@ function openEnv(el){
   el.querySelector('.envhint').style.display = 'none';
   el.nextElementSibling.style.display = 'block';
 }
+/* 장소마다 세 걸음: 미션(m) → 숲 이야기(s) → 일지(j) */
+function curStep(p){ const s = pl.step[p.id] || 'm'; return canLeave(p.id) && (s !== 's' || hasStory(p)) ? s : 'm'; }
+function setStep(s){ pl.step[pl.at] = s; pl.msg = ''; renderPlay(); playTop(); }
 function renderPlay(){
   const g = G();
   const box = document.getElementById('playbox');
-  if (pl.cards && pl.cardIdx >= 0 && pl.cardIdx < pl.cards.length) { box.innerHTML = cardHtml(); return; }
-  if (!pl.at) {
-    box.innerHTML = '<div class="win"><h2 style="font-size:28px">🎉 완주!</h2><p style="font-size:19px">' + esc(g.end) + '</p>' +
-      '<p class="muted">모은 단서 ' + inv.length + '개</p>' +
-      '<div class="row" style="justify-content:center"><button onclick="playGame(cur)">다시 하기</button>' +
-      '<button class="ghost" onclick="closePlay()">닫기</button></div></div>';
-    return;
-  }
+  if (pl.phase === 'who') { box.innerHTML = whoHtml(g); return; }
+  if (pl.cardIdx >= 0 && pl.cardIdx < pl.cards.length) { box.innerHTML = cardHtml(); return; }
+  if (!pl.at) { saveProg(true); box.innerHTML = endHtml(g); return; }
   const p = g.places[pl.at];
-  const num = g.order.indexOf(p.id) + 1;
+  jTouchPlace(p); saveProg();
+  const st = curStep(p), open = canLeave(p.id);
+  const tab = (k, t) => '<button class="' + (st === k ? 'on' : '') + '"' + (k !== 'm' && !open ? ' disabled' : '') + ' onclick="setStep(\'' + k + '\')">' + t + '</button>';
+  let html = '<div class="row" style="justify-content:space-between"><span class="muted">' + (g.order.indexOf(p.id) + 1) + ' / ' + g.order.length + ' 번째 장소 · ' + esc(jNick(jn)) + '</span>' +
+    '<button class="ghost out" onclick="leavePlay()">나가기</button></div>' +
+    '<div class="placehead"><span class="bigicon">' + esc(p.icon || '📍') + '</span><h2>' + esc(p.name) + '</h2></div>' +
+    '<div class="steps3">' + tab('m', hasPuzzle(p) ? '🧩 미션' : '👣 도착') + (hasStory(p) ? tab('s', '🍃 이야기') : '') + tab('j', '📔 일지') + '</div>';
+  if (st === 'm') html += missionHtml(g, p);
+  else if (st === 's') html += storyHtml(p);
+  else html += '<div class="paper">' + jForm(p.id) + '</div>' + nextHtml(g, p);
+  html += '<details class="more"' + (pl.more ? ' open' : '') + ' ontoggle="pl.more=this.open"><summary>🧭 지도 · 도감 · 모은 것</summary>' +
+    (g.map && (g.map.img || g.map.draw) ? playMapHtml() : '') +
+    (inv.length ? '<div class="sec"><b>내가 모은 것</b><br>' + inv.map(c => '<div class="letter"><b>' + esc(c.name) + '</b><br>' + esc(c.text) + '</div>').join('') + '</div>' : '') +
+    '<div class="sec"><b>📖 내 도감 (' + dogamCount(g) + '/' + dogamTotal(g) + ')</b></div>' + dogamListHtml(g) + '</details>';
+  box.innerHTML = html;
+  const ans = document.getElementById('ans'); if (ans && matchMedia('(pointer:fine)').matches) ans.focus();
+}
+function leavePlay(){ closePlay(); if (document.getElementById('home').style.display !== 'none') renderHome(); }
+function missionHtml(g, p){
   const cluesHere = p.clues.filter(c => !inv.some(x => x.name === c.name && x.text === c.text));
-  let html = '<div class="row" style="justify-content:space-between"><span class="muted">' + num + ' / ' + g.order.length + ' 번째 장소</span>' +
-    '<button class="ghost" onclick="closePlay()">나가기</button></div>';
-  if (g.story && g.story.question) html += '<div class="quest">🎯 오늘의 질문<br><b>' + esc(g.story.question) + '</b></div>';
-  html += '<div class="placehead"><span class="bigicon">' + esc(p.icon || '📍') + '</span><h2>' + esc(p.name) + '</h2></div>';
-  html += '<div class="row"><button class="big-btn" onclick="openCam()">📷 카메라로 장소 코드 찍기</button></div>';
-  html += '<div class="row"><input id="jumpcode" maxlength="4" placeholder="코드 4자리" style="max-width:200px" onkeydown="if(event.key===\'Enter\')jumpTo()"><button onclick="jumpTo()">이동</button></div>';
-  if (g.map && (g.map.img || g.map.draw)) {
-    html += '<div class="sec"><button class="ghost" onclick="togglePlayMap()">' + (pl.showMap ? '지도 접기' : '🗺️ 지도 보기') + '</button>' + (pl.showMap ? playMapHtml() : '') + '</div>';
-  }
-  html += photoBlock(p);
-  if (p.drawing && /^data:image\/(jpeg|png);base64,/.test(p.drawing)) html += drawBlock(p);
-  html += '<div class="scene big">' + esc(sceneLine(p)) + '</div>';
-  if (p.species && p.species.name) {
-    pl.dogam = pl.dogam || {};
-    if (!pl.dogam[p.id]) { pl.dogam[p.id] = true; g.dogamSeen = g.dogamSeen || {}; g.dogamSeen[p.id] = true; save(); }
-    html += '<div class="dogam">🌿 <b>' + esc(p.species.name) + '</b>' + (p.species.latin ? ' <i>' + esc(p.species.latin) + '</i>' : '') + (p.species.line ? '<br>' + esc(p.species.line) : '') + (p.species.ask ? '<br>👀 ' + esc(p.species.ask) : '') + '<br><span class="help">도감에 들어갔습니다</span></div>';
-  }
-  html += '<div class="row"><button class="ghost" onclick="toggleDogam()">📖 내 도감 (' + dogamCount(g) + '/' + dogamTotal(g) + ')</button></div>';
-  if (pl.showDogam) html += dogamListHtml(g);
-  html += '<div class="row"><button class="ghost" onclick="speakPlace()">🔊 읽어 주기</button></div>';
-  if (p.text) html += '<details class="more"><summary>자세히 읽기</summary><p>' + esc(p.text) + '</p></details>';
-  if (cluesHere.length) {
-    html += '<div class="sec"><b>여기서 찾을 수 있는 것</b><br>' +
-      cluesHere.map(c => '<button style="margin:6px 6px 0 0" onclick="takeClue(\'' + p.id + '\',' + p.clues.indexOf(c) + ')">🔍 ' + esc(c.name) + '</button>').join('') + '</div>';
-  }
-  if (inv.length) html += '<div class="sec"><b>내가 모은 것</b><br>' + inv.map(c => '<span class="clue">' + esc(c.name) + '</span>').join('') + '</div>';
-  if (pl.msg) html += '<div class="hint">' + esc(pl.msg) + '</div>';
+  let html = photoBlock(p);
+  if (p.drawing && cPhoto(p.drawing)) html += drawBlock(p);
+  html += '<div class="scene big">' + esc(sceneLine(p)) + '</div>' +
+    (p.text && p.text.trim() !== sceneLine(p) ? '<details class="more"><summary>자세히 읽기</summary><p>' + esc(p.text) + '</p></details>' : '') +
+    '<div class="row" style="margin-top:10px"><button class="ghost" onclick="speakPlace()">🔊 읽어 주기</button>' +
+    cluesHere.map(c => '<button onclick="takeClue(\'' + p.id + '\',' + p.clues.indexOf(c) + ')">🔍 ' + esc(c.name) + '</button>').join('') + '</div>';
+  if (pl.msg) html += '<div class="hint" role="status">' + esc(pl.msg) + '</div>';
   if (hasPuzzle(p) && !pl.solved[p.id] && isPhoto(p)) {
-    const shot = pl.shot && pl.shot[p.id];
+    const shot = pl.shot[p.id];
     html += '<div class="mission"><div class="kind">📷 사진 미션</div><div class="mq">' + esc(p.puzzle.question) + '</div>' +
-      (shot ? '<img class="placephoto" src="' + shot + '" alt="찍은 사진">' : '<p class="help">아직 찍은 사진이 없습니다.</p>') +
+      (shot ? '<img class="placephoto" src="' + shot + '" alt="찍은 사진">' : '') +
       '<input type="file" id="shotcam" accept="image/*" capture="environment" style="display:none" onchange="takeShot(this)">' +
       '<div class="row" style="margin-top:10px"><button class="big-btn" onclick="pickPhoto(\'shotcam\')">📷 ' + (shot ? '다시 찍기' : '사진 찍기') + '</button>' +
-      (shot ? '<button class="big-btn gold" onclick="completePhoto()">사진 확인 완료 ✔</button>' : '') +
-      '<button class="ghost" onclick="showHint()">💡 힌트</button></div></div>';
+      (shot ? '<button class="big-btn gold" onclick="completePhoto()">다 찍었어요 ✔</button>' : '') +
+      (p.puzzle.hint ? '<button class="ghost" onclick="showHint()">💡 힌트</button>' : '') + '</div></div>';
   } else if (hasPuzzle(p) && !pl.solved[p.id]) {
     html += '<div class="mission"><div class="kind">🧩 미션</div><div class="mq">' + esc(p.puzzle.question) + '</div>' +
-      '<input id="ans" class="bigin" placeholder="답을 여기에 적어 주세요" onkeydown="if(event.key===\'Enter\')tryAnswer()">' +
+      '<input id="ans" class="bigin" placeholder="답을 적어 주세요" onkeydown="if(event.key===\'Enter\')tryAnswer()">' +
       '<div class="row" style="margin-top:10px"><button class="big-btn" onclick="tryAnswer()">정답 확인</button>' +
-      '<button class="ghost" onclick="showHint()">💡 힌트</button></div></div>';
+      (p.puzzle.hint ? '<button class="ghost" onclick="showHint()">💡 힌트</button>' : '') + '</div></div>';
   } else {
-    const next = p.next;
     if (pl.reveal && pl.reveal.pid === p.id) html += envHtml(pl.reveal);
-    html += '<div class="sec">' +
-      (next ? '<button class="big-btn gold" onclick="goTo(\'' + next + '\')">다음 장소로 가기 → ' + esc(g.places[next].name) + '</button>'
-            : '<button class="big-btn gold" onclick="finish()">끝내기 🎉</button>') + '</div>';
+    html += '<button class="big-btn gold" style="margin-top:16px" onclick="setStep(\'' + (hasStory(p) ? 's' : 'j') + '\')">' + (hasStory(p) ? '🍃 숲 이야기 듣기 →' : '📔 일지 쓰기 →') + '</button>';
   }
-  box.innerHTML = html;
-  const ans = document.getElementById('ans'); if (ans) ans.focus();
+  return html;
 }
+function storyHtml(p){
+  const s = p.species, h = p.human;
+  return (hasSpecies(p) ? '<div class="dogam">🌿 <b>' + esc(s.name) + '</b>' + (s.latin ? ' <i>' + esc(s.latin) + '</i>' : '') + (s.line ? '<br>' + esc(s.line) : '') + (s.ask ? '<br>👀 ' + esc(s.ask) : '') + '</div>' : '') +
+    (hasHuman(p) ? '<div class="paper"><b style="font-size:21px">🍃 ' + esc(h.title || '숲 이야기') + '</b>' + (h.text ? '<p style="font-size:20px;white-space:pre-wrap">' + esc(h.text) + '</p>' : '') +
+      (h.ask ? '<div class="ask">💭 ' + esc(h.ask) + '</div>' : '') + (h.art ? '<div class="ask art">' + kindIcon(h.kind) + ' ' + esc(h.art) + '<br><span class="help">떨어진 잎과 가지만 써요. 살아 있는 것은 눈으로만 만나요.</span></div>' : '') + '</div>' : '') +
+    '<div class="row" style="margin-top:10px"><button class="ghost" onclick="speakPlace()">🔊 읽어 주기</button></div>' +
+    '<button class="big-btn gold" onclick="setStep(\'j\')">📔 일지에 적기 →</button>';
+}
+function nextHtml(g, p){
+  const n = p.next && g.places[p.next];
+  return (pl.msg ? '<div class="hint" role="status">' + esc(pl.msg) + '</div>' : '') +
+    (n ? '<button class="big-btn gold" onclick="goTo(\'' + n.id + '\')">다음 장소로 → ' + esc(n.name) + '</button>' +
+      '<details class="more"><summary>📷 장소 카드로 가기</summary><div class="row"><button onclick="openCam()">📷 카드 찍기</button><input id="jumpcode" maxlength="4" placeholder="코드 4자리" onkeydown="if(event.key===\'Enter\')jumpTo()"><button onclick="jumpTo()">이동</button></div></details>'
+      : '<button class="big-btn gold" onclick="finish()">탐방 마치기 🎉</button>');
+}
+function endHtml(g){
+  return '<div class="win" style="padding:16px 0 0"><h2 style="font-size:28px;margin:0">🎉 완주!</h2>' + (g.end ? '<p style="font-size:19px">' + esc(g.end) + '</p>' : '') +
+      '<p class="muted">모은 단서 ' + inv.length + '개 · 도감 ' + dogamCount(g) + '/' + dogamTotal(g) + '</p></div>' +
+    '<div class="paper"><b style="font-size:20px">🌱 마지막으로 적어요</b>' + finalFields() + '</div>' +
+    '<button class="big-btn gold" onclick="openWork()">🎬 내 일지로 작품 만들기</button>' +
+    '<div class="row"><button onclick="openJournalFromPlay()">📔 일지 보기</button><button class="ghost" onclick="playGame(cur)">다시 하기</button><button class="ghost" onclick="closePlay();renderHome()">마치기</button></div>';
+}
+function openJournalFromPlay(){ jSave(jn); openJournal(); }
 function dogamTotal(g){ return g.order.filter(id => g.places[id].species && g.places[id].species.name).length; }
-function dogamCount(g){ return g.order.filter(id => pl.dogam && pl.dogam[id] && g.places[id].species && g.places[id].species.name).length; }
-function resetDogam(){ if (!confirm('이 방탈출의 도감을 모두 비울까요? 되돌릴 수 없습니다.')) return; G().dogamSeen = {}; pl.dogam = {}; save(); renderPlay(); }
-function toggleDogam(){ pl.showDogam = !pl.showDogam; renderPlay(); }
+function dogamCount(g){ return g.order.filter(id => jn.dogam[id] && hasSpecies(g.places[id])).length; }
+function resetDogam(){ if (!confirm('모은 도감을 비울까요? 되돌릴 수 없습니다.')) return; jn.dogam = {}; if (!jn.nick) { delete G().dogamSeen; save(); } else jSave(jn); renderPlay(); }
 function dogamListHtml(g){
   const items = g.order.filter(id => g.places[id].species && g.places[id].species.name).map(id => {
     const sp = g.places[id].species;
-    return (pl.dogam && pl.dogam[id])
+    return jn.dogam[id]
       ? '<div><b>🌿 ' + esc(sp.name) + '</b>' + (sp.latin ? ' <i>' + esc(sp.latin) + '</i>' : '') + (sp.line ? '<br>' + esc(sp.line) : '') + '</div>'
       : '<div class="muted">❔ 아직 만나지 않은 나무·식물</div>';
   });
   return '<div class="dogamlist">' + (items.join('') || '<div class="muted">이 방탈출에는 도감 카드가 없습니다.</div>') +
-    '<button class="ghost" onclick="resetDogam()">도감 비우기</button></div>';
+    (dogamCount(g) ? '<button class="ghost" onclick="resetDogam()">도감 비우기</button>' : '') + '</div>';
 }
-function togglePlayMap(){ pl.showMap = !pl.showMap; renderPlay(); }
 function playMapHtml(){
   const g = G();
   return '<div class="mapbox" style="margin-top:10px">' + (g.map.img ? '<img src="' + g.map.img + '" alt="지도">' : '') +
@@ -1204,7 +1773,7 @@ function solveCurrent(p, okMsg){
   if (p.puzzle.reward && p.puzzle.reward.name) {
     inv.push({ name: p.puzzle.reward.name, text: p.puzzle.reward.text });
     pl.reveal = { pid: p.id, name: p.puzzle.reward.name, text: p.puzzle.reward.text };
-    pl.msg += ' [' + p.puzzle.reward.name + '] 을(를) 얻었습니다. ' + (p.puzzle.reward.text || '');
+    pl.msg += ' 봉투가 도착했어요.';
   }
 }
 function tryAnswer(){
@@ -1214,21 +1783,11 @@ function tryAnswer(){
   else pl.msg = '❌ 아쉽습니다. 다시 생각해 보세요. 어려우면 힌트를 눌러 보세요.';
   renderPlay();
 }
-/* 사진 미션: 찍은 사진을 확인하면 완료 (사진은 이 화면에만 남고 저장되지 않습니다) */
-function takeShot(input){
-  const f = input.files[0]; if (!f) return;
-  const r = new FileReader();
-  r.onload = () => loadImage(r.result, im => {
-    pl.shot = pl.shot || {};
-    pl.shot[pl.at] = canvasFromImage(im, 600).toDataURL('image/jpeg', 0.8);
-    renderPlay();
-  });
-  r.readAsDataURL(f);
-  input.value = '';
-}
+/* 사진 미션: 찍은 사진은 이 화면에만 있습니다. 일지에서 '미션 사진 붙이기'를 눌러야 저장됩니다 */
+function takeShot(input){ readImage(input, 800, 0.75, d => { pl.shot[pl.at] = d; renderPlay(); }); }
 function completePhoto(){
   const p = G().places[pl.at];
-  if (!pl.shot || !pl.shot[p.id]) { alert('먼저 사진을 찍어 주세요.'); return; }
+  if (!pl.shot[p.id]) { alert('먼저 사진을 찍어 주세요.'); return; }
   solveCurrent(p, '✅ 사진을 확인했습니다!');
   renderPlay();
 }
@@ -1237,8 +1796,8 @@ function showHint(){
   pl.msg = '💡 힌트: ' + (p.puzzle.hint || '(힌트가 없습니다)');
   renderPlay();
 }
-function goTo(id){ pl.at = id; pl.visited[id] = true; pl.msg = ''; pl.reveal = null; renderPlay(); }
-function finish(){ pl.at = null; renderPlay(); }
+function goTo(id){ pl.at = id; pl.visited[id] = true; pl.msg = ''; pl.reveal = null; renderPlay(); playTop(); }
+function finish(){ pl.at = null; pl.cards = storyCards(G(), 'end'); pl.cardIdx = pl.cards.length ? 0 : -1; renderPlay(); playTop(); }
 /* 코드로 이동: 순서대로만 갈 수 있습니다 */
 function canLeave(id){ const p = G().places[id]; return !hasPuzzle(p) || !!pl.solved[id]; }
 function jumpTo(){
@@ -1254,7 +1813,7 @@ function moveByCode(code){
   if (id === pl.at) { pl.msg = '지금 있는 장소입니다.'; renderPlay(); return; }
   const nextOk = canLeave(pl.at) && g.places[pl.at].next === id;
   if (!pl.visited[id] && !nextOk) {
-    pl.msg = '아직 그 장소로 갈 수 없습니다. 지금 장소의 퍼즐을 먼저 풀어 보세요.';
+    pl.msg = '아직 갈 수 없는 장소입니다. 지금 장소의 미션과 다음 장소 이름을 확인해 주세요.';
     renderPlay(); return;
   }
   closeCam();
@@ -1300,7 +1859,7 @@ function openCam(){
       if (raw === lastRaw && now - lastAt < 3000) return;
       lastRaw = raw; lastAt = now;
       const m = String(raw).trim().toUpperCase().match(/[A-Z0-9]{4}$/);
-      if (m) moveByCode(m[0]);
+      if (m) { moveByCode(m[0]); if (camStream) msg.textContent = pl.msg; }
     }, 250);
   }).catch(err => {
     msg.textContent = '카메라를 켤 수 없습니다 (' + (err && err.name ? err.name : '오류') + '). 브라우저에서 카메라 권한을 허용하거나 코드를 직접 입력해 주세요.';
@@ -1314,6 +1873,7 @@ function stopCam(){
 function closeCam(){ stopCam(); document.getElementById('cam').style.display = 'none'; }
 
 renderHome();
+jLoad();
 </script>
 </body>
 </html>
