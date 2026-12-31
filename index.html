@@ -11,7 +11,7 @@
 /* 색의 역할: pine 확인하고 만들기 / rib 앞으로 가는 길(산길 리본) / sun 미션 / 나머지는 조용하게 */
 :root{--ink:#14302a;--ink2:#4b6159;--line:#d2ddd6;--paper:#f1f5f1;--card:#fff;--moss:#e2ebe4;--pine:#17624f;--pine2:#0f4a3b;--rib:#cb2d5e;--rib2:#a8204a;--ribl:#fde6ee;--sun:#f2b52c;--sunl:#fff2cd;--red:#b23a2e;--r:14px;--sh:0 1px 2px rgba(20,48,42,.08),0 6px 18px rgba(20,48,42,.07)}
 *{box-sizing:border-box}
-html{font-size:16px;-webkit-text-size-adjust:100%}
+html{font-size:16px;-webkit-text-size-adjust:100%}html,body,#play{overscroll-behavior-x:none}
 html:has(body.big){font-size:19px}
 body{margin:0;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;font-size:1rem;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3{letter-spacing:-.02em;line-height:1.3}
@@ -125,7 +125,7 @@ header>#hbtn>button{white-space:nowrap;flex:none}
 #insp .seg{margin:0 1rem;flex:none}#insp .seg button{padding-inline:.5rem;flex:1}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-top:.3rem}.modes button{flex-direction:column;gap:.15rem;font-size:.9rem;padding:.5rem .2rem}.modes button.on{background:var(--sun);color:#3c2a00}
 .ibody{padding:.3rem 1.1rem 2rem;overflow-y:auto;flex:1;overscroll-behavior:contain}.ibody hr{border:0;border-top:1px solid var(--line);margin:1.2rem 0 .2rem}
-#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:13px;padding:.55rem .6rem .55rem 1.1rem;display:flex;align-items:center;gap:.7rem;min-height:48px;transition:.2s;z-index:40;max-width:92vw}#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{background:none;color:#ffd97a;min-height:36px}
+#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:13px;padding:.55rem .6rem .55rem 1.1rem;display:flex;align-items:center;gap:.7rem;min-height:48px;transition:.2s;z-index:40;width:max-content;max-width:92vw}#toast.on{opacity:1;transform:translate(-50%,0)}#toast.on:has(button){pointer-events:auto}#toast:not(:has(button)){padding-right:1.1rem}#toast button{background:none;color:#ffd97a;min-height:36px}
 
 /* 접는 칸(일지, 작품) */
 details.ed{background:#fff;border-radius:var(--r);margin:.6rem 0;box-shadow:var(--sh)}
@@ -187,6 +187,13 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
 .win{text-align:center;padding:1.4rem 0 .4rem}.win h2{font-size:2.2rem;margin:0;font-weight:800;letter-spacing:-.04em}
 .outlink{display:inline-block;background:var(--sun);color:#3c2a00;border-radius:11px;padding:.6rem 1rem;font-weight:800;text-decoration:none}
 .who{padding-top:.5rem}.who .cover{border-radius:20px;margin-bottom:1.1rem}.who h2{font-size:1.9rem;margin:0 0 .3rem;font-weight:800;letter-spacing:-.04em}
+
+/* 작품 보기: 그림책처럼 */
+.show{touch-action:pan-y pinch-zoom;display:flex;flex-direction:column;min-height:calc(100vh - 2rem);min-height:calc(100dvh - 2rem)}.shbody{flex:1;animation:pop .35s both}
+.shpic{border-radius:18px;overflow:hidden;background:#fff;box-shadow:var(--sh);line-height:0;text-align:center}.shpic img{max-width:100%;max-height:52vh;object-fit:contain}.shpic>svg{width:100%}.shpic.none{background:#cfe3d4;line-height:1.2;padding:2.2rem 0;font-size:5.5rem;box-shadow:none}
+.shtitle{font-size:1.9rem;font-weight:800;letter-spacing:-.04em;margin:1.1rem 0 .3rem}.shhead{font-size:1.1rem;color:var(--pine);margin:1rem 0 .2rem;font-weight:800}.shsay{font-size:1.4rem;font-weight:700;letter-spacing:-.02em;line-height:1.55;margin:0;white-space:pre-wrap}
+.shbar{position:sticky;bottom:0;box-shadow:0 2rem 0 var(--paper);display:flex;gap:.5rem;background:var(--paper);padding:.7rem 0 max(.7rem,env(safe-area-inset-bottom));margin-top:1rem}.shbar button{flex:1;min-height:56px;font-size:1.1rem;padding-inline:.4rem;white-space:nowrap}.shbar .go{flex:1.4}
+.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.8rem 0}.stamps button{flex-direction:column;gap:.1rem;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-size:.95rem;padding:.7rem .2rem}.stamps span{font-size:2rem;line-height:1.2}.stamps b{font-size:1.1rem}.stamps button.on{background:var(--moss);box-shadow:inset 0 0 0 2.5px var(--pine)}
 
 /* 어두운 판: 카메라, 그림판, 영상 */
 #cam,#pad,#maker{position:fixed;inset:0;z-index:30;background:#12241f;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;padding:1rem;overflow:auto}#cam{z-index:20}
@@ -613,7 +620,7 @@ function printJournal(){
     .filter(x => x[0] && x[1]).map(x => '<h2>' + esc(x[0]) + '</h2><p>' + para(x[1]) + '</p>').join('');
   openPrint(sheetHtml('탐방일지', '<h1>📔 탐방일지 · ' + esc(j.gameTitle) + '</h1><p>' + esc(jNick(j)) + ' · ' + jDate(j.created) + '</p>' + pages + (end ? '<div class="keep"><h1>마무리</h1>' + end + '</div>' : '')), '탐방일지-' + jNick(j));
 }
-function exportJournal(){ saveBlob(new Blob([JSON.stringify(Object.assign({ kind: 'journal' }, jn))], { type: 'application/json' }), '탐방일지-' + jNick(jn) + '.json'); }
+function exportJournal(){ saveBlob(new Blob([JSON.stringify(noKey(Object.assign({ kind: 'journal' }, jn)))], { type: 'application/json' }), '탐방일지-' + jNick(jn) + '.json'); }
 
 /* ===================== 작품 만들기 (시나리오 · 영상 · 게임) ===================== */
 function openWork(){
@@ -642,7 +649,7 @@ function wAdd(){
   s.splice(at, 0, sc); openSecs['w' + sc.id] = true; jSave(jn); renderWork();
 }
 function wPhoto(input, i){ readImage(input, 800, 0.75, d => { wSet(i, 'img', d); renderWork(); }); }
-function wRedraft(){ if (!confirm('일지 내용으로 다시 만들까요? 지금 고친 장면은 사라집니다.')) return; jn.work = draftWork(jn); jSave(jn); renderWork(); }
+function wRedraft(){ if (!confirm('일지 내용으로 다시 만들까요? 지금 고친 장면은 사라집니다.')) return; const pub = jn.work.pub; jn.work = draftWork(jn); if (pub) jn.work.pub = pub; jSave(jn); renderWork(); }
 function renderWork(){
   const w = jn.work;
   document.getElementById('home').innerHTML =
@@ -666,7 +673,7 @@ function renderWork(){
       '<button class="step" onclick="workToGame()"><b><svg class="i" aria-hidden="true"><use href="#i-board"/></svg>내 방탈출</b>장면이 장소가 되는 새 게임</button></div>' +
       '<label class="chk"><input type="checkbox"' + (w.music ? ' checked' : '') + ' onchange="wTop(\'music\',this.checked)"> 영상에 잔잔한 음악 넣기</label>' +
       '<p class="help">나누기 전에, 얼굴이나 이름이 나온 사진이 없는지 살펴보세요.</p></div>' +
-    '<button class="ghost" onclick="openJournal()">일지로 돌아가기</button>';
+    hangHtml(w) + '<button class="ghost" onclick="openJournal()">일지로 돌아가기</button>';
 }
 function printScript(){
   const w = jn.work;
@@ -902,7 +909,7 @@ function renderHome(){
     '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>빈 캔버스나 준비된 이야기로 시작해요</small></button></div>' + list.map(gameTile).join('') + '</div>' +
     '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div><div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + '</div>' +
     '<div class="sech"><h3>더 하기</h3></div><div class="links"><button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button>' +
-      (NET ? '<button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 게임 모음</button><button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button>' : '') +
+      (NET ? '<button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 전시와 게임</button><button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button>' : '') +
       '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
 }
 document.addEventListener('click', e => { document.querySelectorAll('.menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; }); });
@@ -2247,7 +2254,7 @@ const NET = (() => {
   const u = window.FOREST_URL || '', here = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) || (here && /^http:\/\/(localhost|127\.0\.0\.1):\d+\//.test(u)) ? u : '';
 })();
-const WHY = { net: '인터넷이 이어지지 않았어요. 잠시 뒤에 다시 해 주세요.', busy: '구글이 바빠요. 잠시 뒤에 다시 해 주세요.', code: '이 코드의 게임을 찾지 못했어요. 글자를 다시 확인해 주세요.', off: '지금은 쉬고 있는 게임이에요.', room: '반 코드를 찾지 못했어요. 선생님이 준 코드를 그대로 적어 주세요.', roomoff: '지금은 쓰지 않는 반 코드예요.', key: '선생님 열쇠가 맞지 않아요.', wait: '여러 번 틀려서 잠시 쉬어야 해요. 10분 뒤에 다시 해 주세요.', big: '사진이 너무 많아요. 사진을 몇 장 빼고 다시 해 주세요.', many: '오늘은 여기까지예요. 내일 다시 해 주세요.', full: '선생님 시트가 가득 찼어요. 선생님께 알려 주세요.', none: '보낸 일지가 없어요.', bad: '내용을 읽지 못했어요.' };
+const WHY = { net: '인터넷이 이어지지 않았어요. 잠시 뒤에 다시 해 주세요.', busy: '구글이 바빠요. 잠시 뒤에 다시 해 주세요.', code: '이 코드의 게임을 찾지 못했어요. 글자를 다시 확인해 주세요.', off: '지금은 쉬고 있는 게임이에요.', room: '반 코드를 찾지 못했어요. 선생님이 준 코드를 그대로 적어 주세요.', roomoff: '지금은 쓰지 않는 반 코드예요.', key: '선생님 열쇠가 맞지 않아요.', wait: '여러 번 틀려서 잠시 쉬어야 해요. 10분 뒤에 다시 해 주세요.', big: '사진이 너무 많아요. 사진을 몇 장 빼고 다시 해 주세요.', many: '오늘은 여기까지예요. 내일 다시 해 주세요.', full: '선생님 시트가 가득 찼어요. 선생님께 알려 주세요.', none: '보낸 일지가 없어요.', bad: '내용을 읽지 못했어요.', work: '작품을 찾지 못했어요. 전시에서 내려갔을 수 있어요.' };
 const why = r => WHY[r.why] || WHY.busy;
 async function net(o, secs){
   const c = new AbortController(), t = setTimeout(() => c.abort(), (secs || 45) * 1000);
@@ -2346,7 +2353,7 @@ async function sendJournal(){
   const j = jn;
   if (!j.nick) { alert('별명을 먼저 적어 주세요.'); return; }
   wait('💌 선생님께 일지를 보내고 있어요…');
-  const o = Object.assign({ kind: 'journal' }, j); for (const k of ['prog', 'pid', 'from', 'sentSig']) delete o[k];
+  const o = noKey(Object.assign({ kind: 'journal' }, j)); for (const k of ['prog', 'pid', 'from', 'sentSig']) delete o[k];
   const r = await net(Object.assign({ do: 'journal', journal: o }, playInfo(j)), 150);
   wait('');
   if (!r.ok) { alert(why(r)); return; }
@@ -2408,16 +2415,164 @@ function printPoster(){
     '<div style="width:320px;margin:20px auto">' + qrSvg(u) + '</div><p style="font-size:20px">휴대전화 카메라로 찍어 시작하세요</p><p style="font-size:44px;letter-spacing:10px;font-weight:bold;margin:6px 0">' + esc(g.pub.code) + '</p><p>' + esc(u) + '</p><p style="margin-top:26px">본명 대신 별명을 써요 · 살아 있는 것은 눈으로만 만나요 · 떨어진 것만 주워요</p></div>'), '안내문-' + g.title);
 }
 
-/* ===================== 우리 반 게임 모음 ===================== */
-async function openRoom(code){
-  const room = (code !== undefined ? code : prompt('반 코드를 적어 주세요.', localStorage.getItem('forest-escape.room') || '')) || '';
-  if (!room.trim()) return;
-  wait('📚 게임을 모으고 있어요…'); const r = await net({ do: 'list', room: room.trim() }); wait('');
+/* ===================== 우리 반 전시: 학생이 만든 작품을 반 친구들과 나눕니다 ===================== */
+const STAMPS = [['🌱', '마음에 남아요'], ['🍂', '나도 그랬어요'], ['💭', '더 듣고 싶어요']];
+const roomNow = () => localStorage.getItem('forest-escape.room') || '';
+/* 이 기기에서 찍은 도장. 같은 작품에 같은 도장을 두 번 찍지 않게 기억합니다 */
+const meBox = () => { let m = {}; try { m = cObj(JSON.parse(localStorage.getItem('forest-escape.me'))); } catch (e) {} if (!/^[a-z0-9]{10,40}$/.test(m.pid || '')) m = { pid: uid() + uid() + uid(), done: {} }; m.done = cObj(m.done); return m; };
+const meSave = m => { try { localStorage.setItem('forest-escape.me', JSON.stringify(m)); } catch (e) {} };
+
+/* ----- 걸기 (작품 만들기 화면 아래) ----- */
+function hangHtml(w){
+  if (!NET) return '';
+  return '<div class="card" id="hang"><b style="font-size:1.12rem">우리 반 전시</b>' +
+    (w.pub ? '<p style="margin:.4rem 0 0">' + jDate(w.pub.at) + '에 올렸어요. ' + (w.pub.open ? '지금 친구들이 볼 수 있어요.' : '선생님이 확인하면 친구들에게 보여요.') + '</p>' : '') +
+    '<label>반 코드 (선생님이 준 것)</label><input id="hroom" maxlength="30" value="' + esc(roomNow()) + '" placeholder="예: 숲12345">' +
+    '<button class="big-btn" onclick="hangWork()">' + ic('image') + (w.pub ? '고친 작품 다시 걸기' : '전시에 걸기') + '</button>' +
+    '<p class="help">제목, 별명, 장면의 글과 그림이 올라가고, 선생님이 확인한 작품만 반 친구들에게 보여요.</p>' +
+    (w.pub ? '<button class="danger" onclick="unhang()">전시에서 내리기</button>' : '') + '</div>';
+}
+async function thumbOf(w){
+  const s = w.scenes.find(s => s.img); if (!s) return '';
+  const im = await new Promise(r => { const t = setTimeout(() => r(null), 5000); loadImage(s.img, x => { clearTimeout(t); r(x); }); });
+  if (!im) return '';
+  for (const [n, q] of [[320, 0.6], [280, 0.5], [200, 0.45]]) { const d = toJpeg(im, n, q); if (d.length < 24000) return d; }
+  return '';
+}
+async function hangWork(){
+  const j = jn, w = j.work, room = $id('hroom').value.trim();
+  if (!room) { alert('반 코드를 적어 주세요.'); return; }
+  const scenes = w.scenes.filter(s => String(s.say).trim() || s.img).map(s => ({ title: s.title, icon: s.icon, img: s.img, say: s.say }));
+  if (!scenes.length) { alert('글이나 그림이 있는 장면이 하나는 있어야 해요.'); return; }
+  wait('작품을 걸고 있어요…');
+  const thumb = await thumbOf(w);
+  const r = await net(Object.assign({ do: 'hang', room, thumb, work: { title: w.title, by: j.nick, question: w.question, from: j.gameTitle, music: w.music !== false, scenes } }, w.pub ? { id: w.pub.id, key: w.pub.key } : {}), 150);
+  wait('');
   if (!r.ok) { alert(why(r)); return; }
-  localStorage.setItem('forest-escape.room', room.trim());
-  toPage('우리 반 게임 모음');
-  document.getElementById('home').innerHTML = '<div class="card"><b style="font-size:20px"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>' + esc(r.name || room) + '</b><p class="help">친구들이 만든 방탈출을 해 보고, 마지막에 한마디를 남겨 주세요.</p></div>' +
-    (cArr(r.games).map(x => '<div class="card"><b style="font-size:19px">' + esc(x.title) + '</b><div class="muted">' + (x.by ? esc(x.by) + ' · ' : '') + '장소 ' + (+x.n || 0) + '곳</div><div class="row" style="margin-top:8px"><button class="gold" data-c="' + esc(x.code) + '" onclick="joinCode(this.dataset.c)"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>하기</button></div></div>').join('') || '<p class="muted">아직 올라온 게임이 없어요.</p>');
+  localStorage.setItem('forest-escape.room', room);
+  w.pub = { id: r.id, key: r.key, at: Date.now(), open: !!r.open }; jSave(j);
+  if (jn === j) $id('hang').outerHTML = hangHtml(w);
+  toast(r.open ? '우리 반 전시에 걸었어요' : '올렸어요. 선생님이 확인하면 친구들에게 보여요');
+}
+async function unhang(){
+  if (!confirm('전시에서 내릴까요? 친구들이 볼 수 없게 돼요. 내 작품은 이 기기에 그대로 있어요.')) return;
+  const j = jn, w = j.work; wait('내리고 있어요…'); const r = await net({ do: 'down', id: w.pub.id, key: w.pub.key }); wait('');
+  if (!r.ok && r.why !== 'work') { alert(why(r)); return; }
+  delete w.pub; jSave(j); if (jn === j) $id('hang').outerHTML = hangHtml(w); toast('전시에서 내렸어요');
+}
+/* 밖으로 나가는 일지에는 작품을 고칠 수 있는 열쇠를 넣지 않습니다 */
+function noKey(o){ if (o.work) { o.work = Object.assign({}, o.work); delete o.work.pub; } return o; }
+
+/* ----- 우리 반 화면: 전시와 게임 ----- */
+function pathCover(title, n){ const L = Array.from({ length: Math.max(2, Math.min(7, n || 3)) }, (_, i) => 's' + i); return coverSvg({ title, order: L, places: Object.fromEntries(L.map((x, i) => [x, { x: i / (L.length - 1) * 100, y: i % 2 ? 30 : 70, icon: i === L.length - 1 ? '🖼️' : '🌿', next: L[i + 1] || '' }])) }); }
+function stampLine(st){ return cArr(st).map((n, i) => +n && STAMPS[i] ? STAMPS[i][0] + ' ' + (+n) : '').filter(Boolean).join('  '); }
+function workTile(x, on){
+  const st = stampLine(x.stamps);
+  return '<article class="tile"><button class="cover" data-w="' + esc(x.id) + '" onclick="' + on + '" aria-label="' + esc(x.title) + ' 보기">' + (cPhoto(x.thumb) ? '<img src="' + x.thumb + '" alt="">' : pathCover(x.title, x.n)) + '</button>' +
+    '<div class="tb"><div><b>' + esc(x.title) + '</b><span class="muted">' + (x.by ? esc(x.by) + ' · ' : '') + '장면 ' + (+x.n || 0) + '개' + (st ? ' · ' + st : '') + '</span></div></div>';
+}
+async function openRoom(code){
+  const room = ((code !== undefined ? code : prompt('반 코드를 적어 주세요.', roomNow())) || '').trim();
+  if (!room) return;
+  wait('우리 반 숲을 여는 중이에요…'); const r = await net({ do: 'list', room }); wait('');
+  if (!r.ok) { alert(why(r)); return; }
+  localStorage.setItem('forest-escape.room', room);
+  const W = cArr(r.works), L = cArr(r.games);
+  toPage('우리 반');
+  $id('home').innerHTML = '<div class="hello"><h2>' + esc(r.name || room) + '의 숲</h2></div>' +
+    '<div class="sech"><h3>전시</h3></div>' + (W.length ? '<div class="tiles">' + W.map(x => workTile(x, 'openShow(this.dataset.w)') + '</article>').join('') + '</div>' : '<p class="muted">아직 걸린 작품이 없어요. 일지로 작품을 만들어 첫 번째로 걸어 보세요.</p>') +
+    '<div class="sech"><h3>친구가 만든 방탈출</h3></div>' + (L.length ? '<div class="tiles">' + L.map(x => '<article class="tile"><div class="tb"><div><b>' + esc(x.title) + '</b><span class="muted">' + (x.by ? esc(x.by) + ' · ' : '') + '장소 ' + (+x.n || 0) + '곳</span></div><button data-c="' + esc(x.code) + '" onclick="joinCode(this.dataset.c)">' + ic('play') + '하기</button></div></article>').join('') + '</div>' : '<p class="muted">아직 올라온 게임이 없어요.</p>');
+}
+
+/* ----- 작품 보기: 그림책처럼 한 장씩 ----- */
+let sh = null;
+function cleanShow(raw){
+  raw = cObj(raw);
+  const w = { title: cStr(raw.title, 80), by: cStr(raw.by, 20), question: cStr(raw.question, 120), from: cStr(raw.from, 80), music: raw.music !== false,
+    scenes: cArr(raw.scenes).slice(0, 80).map(s => { s = cObj(s); return { title: cStr(s.title, 60), icon: cStr(s.icon, 8) || '🌲', img: cPhoto(s.img), say: cStr(s.say, 3000) }; }) };
+  if (!w.scenes.length) throw new Error('bad');
+  return w;
+}
+async function openShow(w, boss){
+  wait('작품을 가져오고 있어요…');
+  const r = await net(Object.assign({ do: 'work', w }, boss ? { key: sessionStorage.getItem(KEYK) } : { room: roomNow() }), 90); wait('');
+  if (!r.ok) { alert(why(r)); return; }
+  try { sh = { id: w, w: cleanShow(r.work), stamps: cArr(r.stamps).map(n => +n || 0), answers: cArr(r.answers).map(x => ({ nick: cStr(cObj(x).nick, 20), text: cStr(cObj(x).text, 300) })), boss: !!boss, state: cStr(r.state, 10), i: 0, auto: false, timer: 0, ac: null }; } catch (e) { alert(WHY.bad); return; }
+  $id('play').style.display = 'block'; drawShow();
+}
+function showQuiet(){ clearTimeout(sh.timer); if (sh.ac) { sh.ac.close().catch(() => {}); sh.ac = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function closeShow(){ if (!sh) return; showQuiet(); sh = null; closePlay(); }
+function showGo(d){ const n = sh.i + d; if (n < 0 || n > sh.w.scenes.length + 1) return; sh.i = n; if ('speechSynthesis' in window) speechSynthesis.cancel(); if (n > sh.w.scenes.length) showStop(); drawShow(); playTop(); }
+function showStop(){ sh.auto = false; clearTimeout(sh.timer); if (sh.ac) { sh.ac.close().catch(() => {}); sh.ac = null; } }
+const showSecs = s => Math.max(4, Math.min(14, 2.5 + s.say.length * 0.14));
+function showAuto(){
+  if (sh.auto) { showStop(); drawShow(); return; }
+  sh.auto = true; if (sh.i > sh.w.scenes.length) sh.i = 0;
+  if (sh.w.music) try { sh.ac = new (window.AudioContext || window.webkitAudioContext)(); sh.ac.resume(); playTune(sh.ac, sh.ac.destination, 4 + sh.w.scenes.slice(Math.max(0, sh.i - 1)).reduce((a, s) => a + showSecs(s), 0)); } catch (e) { sh.ac = null; }
+  drawShow();
+}
+function speakShow(){ const s = sh.w.scenes[sh.i - 1]; showStop(); drawShow(); speakText(!sh.i ? sh.w.title + '. ' + (sh.w.by || '') : s ? s.title + '. ' + s.say : sh.w.question || '작품이 끝났어요'); }
+function drawShow(){
+  const w = sh.w, n = w.scenes.length, i = sh.i, s = w.scenes[i - 1], end = i > n;
+  let body;
+  if (!i) { const c = w.scenes.find(x => x.img); body = '<div class="shpic">' + (c ? '<img src="' + c.img + '" alt="">' : pathCover(w.title, n)) + '</div><h2 class="shtitle">' + esc(w.title) + '</h2><p class="muted">' + [w.by, w.from].filter(Boolean).map(esc).join(' · ') + '</p>'; }
+  else if (!end) body = '<div class="shpic' + (s.img ? '' : ' none') + '">' + (s.img ? '<img src="' + s.img + '" alt="' + esc(s.title) + '">' : '<span>' + esc(s.icon) + '</span>') + '</div><h2 class="shhead">' + esc(s.title) + '</h2>' + (s.say ? '<p class="shsay">' + esc(s.say) + '</p>' : '');
+  else body = endShow();
+  $id('playbox').innerHTML = '<div class="show"><div class="ptop"><button class="icon" aria-label="나가기" onclick="closeShow()">' + ic('x') + '</button><span class="trail" role="img" aria-label="' + (n + 2) + '장 가운데 ' + (i + 1) + '번째">' + (n > 12 ? (i + 1) + ' / ' + (n + 2) : Array.from({ length: n + 2 }, (_, k) => '<i class="' + (k === i ? 'on' : k < i ? 'v' : '') + '"></i>').join('')) + '</span><button class="icon" aria-label="읽어 주기" onclick="speakShow()">' + ic('speaker') + '</button></div>' +
+    '<div class="shbody" aria-live="polite">' + body + '</div>' +
+    '<div class="shbar"><button class="ghost" aria-label="이전" onclick="showGo(-1)"' + (i ? '' : ' disabled') + '>이전</button>' + (end ? '<button class="ghost" onclick="sh.i=0;drawShow();playTop()">처음부터</button><button class="ghost" onclick="closeShow()">닫기</button>'
+      : '<button class="ghost" aria-pressed="' + sh.auto + '" onclick="showAuto()">' + (sh.auto ? '멈추기' : ic('play') + '저절로') + '</button><button class="go" onclick="showGo(1)">' + (i ? '다음' : '보기') + '</button>') + '</div></div>';
+  clearTimeout(sh.timer);
+  if (sh.auto && !end) sh.timer = setTimeout(() => { if (sh && sh.auto) showGo(1); }, 1000 * (s ? showSecs(s) : 3.5));
+}
+function endShow(){
+  const w = sh.w, m = meBox(), id = sh.id;
+  if (sh.boss) return '<h2 class="shtitle">다 보셨어요</h2>' + (w.question ? '<div class="ask">' + esc(w.question) + '</div>' : '') +
+    '<p>' + (sh.state === '예' ? '지금 친구들에게 보이는 작품이에요.' : '아직 친구들에게 보이지 않아요. 얼굴이나 이름이 나온 곳이 없는지 살펴보셨나요?') + '</p>' +
+    (sh.state === '예' ? '<button class="big-btn" onclick="showWork(sh.id,false)">전시에서 내리기</button>' : '<button class="big-btn gold" onclick="showWork(sh.id,true)">친구들에게 보이기</button>');
+  return '<h2 class="shtitle">' + (w.by ? esc(w.by) + '에게' : '만든 사람에게') + '</h2>' +
+    '<div class="stamps">' + STAMPS.map((s, k) => { const on = m.done[id + k]; return '<button class="' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '" onclick="putStamp(' + k + ')"><span>' + s[0] + '</span>' + s[1] + '<b>' + (sh.stamps[k] || 0) + '</b></button>'; }).join('') + '</div>' +
+    '<div class="paper"><div class="ask" style="margin:0">' + esc(w.question || '이 작품을 보고 떠오른 생각은?') + '</div>' +
+      (sh.sent ? '<p>' + (sh.sent === 'open' ? '답을 남겼어요.' : '답을 보냈어요. 선생님이 확인하면 여기에 보여요.') + '</p>' : '<label>내 답<textarea id="shans" rows="2" maxlength="300" placeholder="떠오른 생각을 한 문장으로"></textarea></label><label>별명<input id="shnick" maxlength="12" value="' + esc(m.nick || '') + '" placeholder="본명은 쓰지 않아요"></label><button class="big-btn" onclick="putAnswer()">답 남기기</button>') + '</div>' +
+    (sh.answers.length ? '<h3>친구들의 답</h3>' + sh.answers.map(a => '<div class="letter"><b>' + esc(a.nick) + '</b><br>' + esc(a.text) + '</div>').join('') : '');
+}
+async function putStamp(k){
+  const m = meBox(), me = sh, at = me.id + k; if (m.done[at] || me.busy) return;
+  me.busy = true; const r = await net({ do: 'stamp', room: roomNow(), w: me.id, k, pid: m.pid }); me.busy = false;
+  if (!r.ok && r.why !== 'many') { alert(why(r)); return; }
+  const keep = $id('shans') ? [$id('shans').value, $id('shnick').value] : null;
+  m.done[at] = 1; meSave(m); if (r.ok) me.stamps[k] = +r.n || (me.stamps[k] || 0) + 1;
+  if (sh === me && me.i > me.w.scenes.length) { drawShow(); if (keep && $id('shans')) { $id('shans').value = keep[0]; $id('shnick').value = keep[1]; } }
+}
+async function putAnswer(){
+  const m = meBox(), me = sh, text = $id('shans').value.trim(), nick = $id('shnick').value.trim();
+  if (!text) { alert('생각을 한 문장 적어 주세요.'); return; }
+  wait('답을 보내고 있어요…'); const r = await net({ do: 'answer', room: roomNow(), w: me.id, nick, text, pid: m.pid }); wait('');
+  if (!r.ok) { alert(why(r)); return; }
+  m.nick = nick; meSave(m); me.sent = r.open ? 'open' : 'wait'; if (r.open) me.answers.push({ nick: nick || '친구', text });
+  if (sh === me) drawShow();
+}
+document.addEventListener('keydown', e => { if (!sh || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') showGo(1); else if (e.key === 'ArrowLeft') showGo(-1); else if (e.key === 'Escape') closeShow(); });
+/* 손가락으로 옆으로 밀면 넘어갑니다 */
+(() => { let x = 0, y = 0, on = false; const b = $id('play');
+  b.addEventListener('touchstart', e => { on = !!sh && e.touches.length === 1 && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName); if (on) { x = e.touches[0].clientX; y = e.touches[0].clientY; } }, { passive: true });
+  /* 옆으로 미는 것은 앱이 직접 처리합니다. 브라우저에 맡기면 민 뒤의 첫 누르기가 먹히지 않습니다 */
+  b.addEventListener('touchmove', e => { if (!on) return; if (e.touches.length > 1) { on = false; return; } const t = e.touches[0]; if (Math.abs(t.clientX - x) > Math.abs(t.clientY - y) && e.cancelable) e.preventDefault(); }, { passive: false });
+  b.addEventListener('touchend', e => { if (!on || !sh) return; on = false; const t = e.changedTouches[0], dx = t.clientX - x, dy = t.clientY - y; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) showGo(dx < 0 ? 1 : -1); }, { passive: true });
+})();
+
+/* ----- 선생님이 확인하기 ----- */
+async function bossDo(o){ wait('바꾸고 있어요…'); const r = await net(Object.assign({ key: sessionStorage.getItem(KEYK) }, o)); wait(''); if (!r.ok) { alert(why(r)); return false; } await openBoard(true); return true; }
+async function showWork(w, on){ if (sh) closeShow(); if (await bossDo({ do: 'showwork', w, on })) toast(on ? '이제 친구들에게 보여요' : '전시에서 내렸어요'); }
+async function showAnswers(a, on){ if (await bossDo({ do: 'showanswer', a, on })) toast(on ? '답이 보여요' : '답을 숨겼어요'); }
+function boardShowHtml(){
+  const W = bd.works, A = bd.answers, chip = s => '<span class="chip' + (s === '예' ? '' : s === '아니요' ? '' : ' m') + '">' + (s === '예' ? '전시 중' : s === '아니요' ? '내림' : '확인 전') + '</span>', isNew = x => x.state !== '예' && x.state !== '아니요';
+  const newA = A.filter(isNew), sorted = [...W.filter(isNew), ...W.filter(x => !isNew(x))], sortA = [...newA, ...A.filter(x => !isNew(x))];
+  return '<div class="sech" id="bwork"><h3>전시 작품</h3></div>' + (W.length ? '<div class="tiles">' + sorted.map(x => workTile(x, 'openShow(this.dataset.w,true)') + '<div class="row" style="padding:0 1rem 1rem"><span style="flex:1">' + chip(x.state) + ' <span class="muted">' + esc(x.room) + '</span></span>' +
+      '<button data-w="' + esc(x.id) + '" onclick="openShow(this.dataset.w,true)">' + ic('eye') + '보기</button>' + (x.state === '예' ? '<button class="danger" data-w="' + esc(x.id) + '" onclick="showWork(this.dataset.w,false)">내리기</button>' : '') + '</div></article>').join('') + '</div>' : '<p class="muted">아직 올라온 작품이 없어요.</p>') +
+    (A.length ? '<div class="sech"><h3>친구의 답</h3>' + (newA.length > 1 ? '<button onclick="showAnswers(bd.answers.filter(x=>x.state!==\'예\'&&x.state!==\'아니요\').map(x=>x.id),true)">새 답 ' + newA.length + '개 모두 보이기</button>' : '') + '</div><div class="card"><ul class="checks" style="margin:0">' +
+      sortA.map(x => '<li><span><b>' + esc(x.nick) + '</b> ' + esc(x.text) + '<br>' + chip(x.state).replace('전시 중', '보임').replace('내림', '숨김') + ' <span class="muted">' + esc(x.title) + '</span></span>' +
+        (x.state !== '예' ? '<button data-a="' + esc(x.id) + '" onclick="showAnswers([this.dataset.a],true)">보이기</button>' : '') + (x.state !== '아니요' ? '<button class="danger" data-a="' + esc(x.id) + '" onclick="showAnswers([this.dataset.a],false)">숨기기</button>' : '') + '</li>').join('') + '</ul></div>' : '');
 }
 
 /* ===================== 선생님 화면 ===================== */
@@ -2429,20 +2584,21 @@ async function openBoard(again){
   if (!key) return;
   wait('참가 현황을 가져오고 있어요…'); const r = await net({ do: 'board', key }); wait('');
   if (!r.ok) { if (r.why === 'key') sessionStorage.removeItem(KEYK); alert(why(r)); return; }
-  sessionStorage.setItem(KEYK, key); bd = { games: cArr(r.games), plays: cArr(r.plays), rooms: cArr(r.rooms) };
+  sessionStorage.setItem(KEYK, key); bd = { games: cArr(r.games), plays: cArr(r.plays), rooms: cArr(r.rooms), works: cArr(r.works), answers: cArr(r.answers) };
   if (!again) bdGame = '';
   toPage('선생님 화면'); renderBoard();
 }
 function renderBoard(){
+  const fresh = [...bd.works, ...bd.answers].filter(x => x.state !== '예' && x.state !== '아니요').length;
   const P = bd.plays.filter(x => !bdGame || x.g === bdGame), done = P.filter(x => x.done), avg = done.length ? Math.round(done.reduce((a, x) => a + (+x.mins || 0), 0) / done.length) : 0;
   document.getElementById('home').innerHTML =
     '<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:20px"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>참가 현황</b><div class="row"><button onclick="openBoard(true)"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>새로고침</button><button class="ghost" onclick="sessionStorage.removeItem(KEYK);renderHome()">잠그기</button></div></div>' +
       '<label>게임</label><select onchange="bdGame=this.value;renderBoard()"><option value="">모든 게임</option>' + bd.games.map(x => '<option value="' + esc(x.code) + '"' + (x.code === bdGame ? ' selected' : '') + '>' + esc(x.title) + ' (' + esc(x.code) + ')</option>').join('') + '</select>' +
-      '<div class="nums"><div><b>' + P.length + '</b>참가</div><div><b>' + done.length + '</b>완주</div><div><b>' + (done.length ? avg + '분' : '-') + '</b>평균 시간</div><div><b>' + P.filter(x => x.journal).length + '</b>보낸 일지</div></div></div>' +
+      '<div class="nums"><div><b>' + P.length + '</b>참가</div><div><b>' + done.length + '</b>완주</div><div><b>' + (done.length ? avg + '분' : '-') + '</b>평균 시간</div><div><b>' + P.filter(x => x.journal).length + '</b>보낸 일지</div></div>' + (fresh ? '<button class="big-btn gold" onclick="$id(\'bwork\').scrollIntoView({behavior:\'smooth\'})">확인을 기다리는 작품과 답 ' + fresh + '개</button>' : '') + '</div>' +
     (P.length ? '<div class="card tablewrap"><table><thead><tr><th>별명</th>' + (bdGame ? '' : '<th>게임</th>') + '<th>간 곳</th><th>걸린 시간</th><th>힌트</th><th>숲이 건넨 한마디</th><th>일지</th></tr></thead><tbody>' +
       P.map(x => '<tr><td><b>' + esc(x.nick) + '</b><br><span class="muted">' + esc(x.last) + '</span></td>' + (bdGame ? '' : '<td>' + esc(x.title) + '</td>') + '<td>' + (x.done ? '🎉 완주' : (+x.seen || 0) + '/' + (+x.total || 0)) + '</td><td>' + (+x.mins || 0) + '분</td><td>' + (+x.hints || 0) + '</td><td>' + esc(x.insight) + (x.toMaker ? '<br><span class="muted">💌 ' + esc(x.toMaker) + '</span>' : '') + '</td><td>' + (x.journal ? '<button data-p="' + esc(x.pid) + '" onclick="readJournal(this.dataset.p)">보기</button>' : '-') + '</td></tr>').join('') + '</tbody></table></div>'
       : '<p class="muted">아직 참가 기록이 없어요.</p>') +
-    '<h3 style="margin:18px 0 4px">올라온 게임</h3>' + (bd.games.map(x => '<div class="card"><b style="font-size:18px">' + esc(x.title) + '</b> <span class="muted">' + esc(x.code) + ' · ' + esc(x.room) + (x.by ? ' · ' + esc(x.by) : '') + ' · 장소 ' + (+x.n || 0) + '곳</span><div class="row" style="margin-top:8px"><button class="ghost" data-c="' + esc(x.code) + '" onclick="joinCode(this.dataset.c)"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>보기</button><button class="ghost" data-c="' + esc(x.code) + '" onclick="copyText(codeUrl(this.dataset.c),this)">링크 복사</button><button class="' + (x.open ? 'danger' : '') + '" data-c="' + esc(x.code) + '" onclick="hideGame(this.dataset.c,' + !!x.open + ')">' + (x.open ? '쉬게 하기' : '다시 열기') + '</button></div></div>').join('') || '<p class="muted">아직 올라온 게임이 없어요.</p>') +
+    boardShowHtml() + '<div class="sech"><h3>올라온 게임</h3></div>' + (bd.games.map(x => '<div class="card"><b style="font-size:18px">' + esc(x.title) + '</b> <span class="muted">' + esc(x.code) + ' · ' + esc(x.room) + (x.by ? ' · ' + esc(x.by) : '') + ' · 장소 ' + (+x.n || 0) + '곳</span><div class="row" style="margin-top:8px"><button class="ghost" data-c="' + esc(x.code) + '" onclick="joinCode(this.dataset.c)"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>보기</button><button class="ghost" data-c="' + esc(x.code) + '" onclick="copyText(codeUrl(this.dataset.c),this)">링크 복사</button><button class="' + (x.open ? 'danger' : '') + '" data-c="' + esc(x.code) + '" onclick="hideGame(this.dataset.c,' + !!x.open + ')">' + (x.open ? '쉬게 하기' : '다시 열기') + '</button></div></div>').join('') || '<p class="muted">아직 올라온 게임이 없어요.</p>') +
     '<div class="card"><b>반 코드</b><p>' + bd.rooms.map(x => esc(x.name) + ': <b>' + esc(x.code) + '</b>').join('<br>') + '</p><p class="help">반 코드는 구글 시트의 "반 코드" 탭에서 바꾸거나 더할 수 있어요.</p></div>';
 }
 async function hideGame(code, off){ if (off && !confirm('이 게임을 쉬게 할까요? 코드로 열 수 없게 되고, 언제든 다시 열 수 있어요.')) return; wait('바꾸고 있어요…'); const r = await net({ do: 'hide', key: sessionStorage.getItem(KEYK), g: code, off }); wait(''); if (!r.ok) alert(why(r)); else await openBoard(true); }
