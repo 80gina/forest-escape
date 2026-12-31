@@ -201,14 +201,18 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
 .pline{list-style:none;margin:0;padding:0}.pline li{display:flex;gap:.8rem;padding:.7rem 0;border-top:1px solid var(--line)}.pline li:first-child{border:0}.pline li>span{font-size:2rem;line-height:1.2}.pline .fork{margin-left:2rem}.pline b{font-weight:800;margin-right:.5rem}.pline small{display:block;font-size:.95rem;color:var(--ink2)}.pline i{font-style:normal}
 
 /* 만화와 글 */
-.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:.6rem 0}.kinds button{flex-direction:column;gap:.1rem;background:#fff;box-shadow:var(--sh);border-radius:16px;padding:.8rem .4rem;text-align:center}.kinds .i{width:1.5em;height:1.5em}.kinds b{font-size:1.05rem;letter-spacing:-.02em}.kinds small{font-weight:400;color:var(--ink2);font-size:.88rem}.kinds .on{box-shadow:0 0 0 3px var(--pine)}
+.kinds{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;margin:.6rem 0}.kinds button{flex-direction:column;gap:.1rem;background:#fff;box-shadow:var(--sh);border-radius:16px;padding:.8rem .4rem;text-align:center}.kinds .i{width:1.5em;height:1.5em}.kinds b{font-size:1.05rem;letter-spacing:-.02em}.kinds small{font-weight:400;color:var(--ink2);font-size:.88rem}.kinds .on{box-shadow:0 0 0 3px var(--pine)}
 .plot.wide{max-width:980px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.2rem 1rem}.two label{margin-top:0!important}
 .cuts{display:grid;gap:.9rem}@media (min-width:640px){.cuts{grid-template-columns:1fr 1fr}}.wcov{display:grid;place-items:center;width:100%;aspect-ratio:16/9.4;background:var(--moss);padding:1.2rem 1.4rem;font-size:1.12rem;font-weight:700;line-height:1.6;text-align:left;white-space:normal}.wcov span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.cut{margin:0}.cut>b,.part label{display:flex;gap:.5rem;align-items:center;font-size:1.12rem}.cut>b i,.part label i{display:grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--moss);font-style:normal;font-size:1rem;flex:none}.cut canvas{display:block;width:100%;border:2.5px solid var(--ink);border-radius:6px;margin:.5rem 0 0}.prow .who2{width:1.7rem;font-size:1.35rem;font-weight:400;color:inherit}.cut .pics,.card .pics{margin-top:.6rem}
 .tipq{display:flex;width:100%;gap:.5rem;justify-content:flex-start;text-align:left;background:var(--sunl);font-weight:500;border-radius:12px;padding:.45rem .8rem;margin-top:.5rem}.tipq .i{flex:none}
 .src summary{cursor:pointer}.src p{margin:.6rem 0 0}.ainote{margin-top:.7rem}.ainote summary{cursor:pointer;font-weight:700}.ainote p{white-space:pre-wrap;background:var(--moss);border-radius:12px;padding:.8rem 1rem;max-height:16rem;overflow:auto}
-.comic{display:block;width:100%;border-radius:12px;box-shadow:var(--sh)}
+.comic{display:block;width:100%;border-radius:12px;box-shadow:var(--sh)}.comic.tall{width:auto;max-width:100%;max-height:78vh;margin:0 auto 1rem;border-radius:4px}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:.5rem;margin:.6rem 0}.books button{flex-direction:column;align-items:flex-start;gap:.05rem;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:14px;padding:.65rem .8rem;text-align:left}.books b{font-size:1.05rem;line-height:1.35;letter-spacing:-.02em}.books small{font-weight:400;color:var(--ink2);font-size:.88rem}.books .on{box-shadow:0 0 0 3px var(--pine)}.btag{display:inline-block;font-style:normal;font-weight:700;font-size:.8rem;color:#6d4a00;background:var(--sunl);border-radius:6px;padding:.05rem .45rem;margin-top:.25rem}.bknow{scroll-margin-top:5rem}.bknow .btag{margin:0 .2rem}
+.pface.pic{display:grid;place-items:center;height:4.4rem;padding:0}.fpic{width:4.4rem;height:4.4rem;object-fit:contain}.fpic.pho,.fmini.pho,.av.pho{object-fit:cover;border-radius:50%;background:#fff}.fmini{display:inline-block;width:1.7rem;height:1.7rem;line-height:1.7rem;object-fit:contain;vertical-align:middle;text-align:center}.facs{margin:.45rem 0 .2rem}.facs button{min-height:44px;padding:.3rem .8rem;font-size:1rem}.castrow{border-bottom:1px solid var(--line);padding:.3rem 0 .7rem}.castbar{display:flex;flex-wrap:wrap;gap:.4rem;margin:.1rem 0 .8rem}.castbar button{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:999px;min-height:42px;padding:.2rem .8rem .2rem .5rem;font-size:.95rem;font-weight:600}
+.sayer{display:flex;gap:.55rem;align-items:flex-end;align-self:flex-start;max-width:96%}.sayer.me{flex-direction:row-reverse;align-self:flex-end}.sayer .say{max-width:none}.av{width:4.6rem;height:4.6rem;flex:none;object-fit:contain;object-position:bottom;font-size:2.9rem;line-height:4.6rem;text-align:center;animation:pop .35s both}
+.shed{display:grid;gap:.9rem}.shl{text-align:center}#shmini{display:none}@media (max-width:759px){.shops{display:grid;grid-template-columns:minmax(0,1fr) clamp(84px,24vw,150px);gap:.7rem}.shops .prow{flex-wrap:wrap}.shops .prow input{flex:1 1 8.6rem}#shmini{display:block;width:100%;position:sticky;top:4.6rem;align-self:start;box-shadow:var(--sh);border-radius:3px}}#shcv{max-width:100%;max-height:40vh;box-shadow:var(--sh);border-radius:4px;background:#fffefb}@media (min-width:760px){.shed{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.shl{position:sticky;top:5rem}#shcv{max-height:calc(100vh - 12rem)}}
 .art2{padding:1.6rem 1.5rem;margin-bottom:.9rem}.art2 h1{font-size:1.7rem;letter-spacing:-.03em;margin:0 0 .3rem;line-height:1.35}.art2 img{display:block;max-width:100%;max-height:320px;margin:1rem auto;border-radius:10px}.art2 div p{margin:0 0 .9rem;line-height:1.95;font-size:1.1rem}.by2{color:var(--ink2);margin:.2rem 0 1rem}.essay h1{text-align:center}.essay .by2{text-align:right}.kick{display:inline-block;border:2px solid var(--ink);border-radius:4px;padding:0 .6rem;font-weight:800;margin-bottom:.6rem}@media (min-width:700px){.column div{column-count:2;column-gap:2rem}}
-#aid{position:fixed;inset:0;z-index:30;background:rgba(18,36,31,.72);display:none;align-items:center;justify-content:center}.aidp{background:var(--card);width:min(640px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:0 1.1rem max(1.1rem,env(safe-area-inset-bottom))}.aidp .outlink{background:var(--moss);color:var(--ink)}@media (min-width:700px){.aidp{border-radius:20px;max-height:calc(100% - 2rem)}}@media (max-width:699px){#aid{align-items:stretch}.kinds{grid-template-columns:1fr 1fr}}
+#aid,#cast{position:fixed;inset:0;z-index:30;background:rgba(18,36,31,.72);display:none;align-items:center;justify-content:center}.aidp{background:var(--card);width:min(640px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:0 1.1rem max(1.1rem,env(safe-area-inset-bottom))}.aidp .outlink{background:var(--moss);color:var(--ink)}@media (min-width:700px){.aidp{border-radius:20px;max-height:calc(100% - 2rem)}}@media (max-width:699px){#aid,#cast{align-items:stretch}.kinds{grid-template-columns:1fr 1fr}}
 
 /* 작품 보기: 그림책처럼 */
 .show{touch-action:pan-y pinch-zoom;display:flex;flex-direction:column;min-height:calc(100vh - 2rem);min-height:calc(100dvh - 2rem)}.shbody{flex:1;animation:pop .35s both}
@@ -293,6 +297,7 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
   <button class="ghost" onclick="closeMaker()">닫기</button>
 </div>
 
+<div id="cast"></div>
 <div id="art"></div>
 <div id="aid"></div>
 
@@ -447,7 +452,7 @@ function makeStory(key){
 /* ===================== 인물 · 배경 · 사건으로 게임 만들기 ===================== */
 const PLOT_KEY = 'forest-escape.plot';
 const SEEDS = [
-  ['forest', '🌲', '오늘 걸은 숲', '탐방일지의 장소와 만난 나무로'], ['book', '📖', '책 · 동화', '읽은 이야기를 바꾸어'], ['poem', '🖼️', '시화', '시 네 줄을 숲에 숨겨서'],
+  ['forest', '🌲', '오늘 걸은 숲', '탐방일지의 장소와 만난 나무로'], ['book', '📖', '책 · 동화', '읽은 이야기를 바꾸어'], ['poem', '🪶', '시 한 편', '시 네 줄을 숲에 숨겨서'],
   ['think', '💭', '철학 질문', '두 가지 생각을 두 갈래 길로'], ['tree', '🌳', '나무 이야기', '나무에 얽힌 옛이야기로'], ['free', '✨', '내 상상', '처음부터 내 마음대로']];
 const FACES = ['🐿️','🐦','🦉','🐸','🐢','🐇','🦊','🐜','🦋','🌳','🌲','🌱','🌰','🍄','🍂','⭐','👧','👦','👩','👨','👵','👴','📜','👻'];
 const FACE_NAMES = Object.fromEntries(FACES.map((f, i) => [f, ['다람쥐','작은 새','부엉이','개구리','거북','토끼','여우','개미','나비','나무','바늘잎나무','새싹','밤','버섯','낙엽','별','여자아이','남자아이','여자 어른','남자 어른','할머니','할아버지','두루마리','꼬마 유령'][i]]));
@@ -456,6 +461,76 @@ const WANTS = ['친구를 찾고 싶다', '집에 돌아가고 싶다', '비밀�
 const FEARS = ['혼자 남는 것', '잊히는 것', '어두운 곳', '틀리는 것', '말하지 못하는 것'];
 const SEASONS = ['봄', '여름', '가을', '겨울'], TIMES = ['이른 아침', '한낮', '해 질 무렵', '깊은 밤', '비 온 뒤'];
 const PLACE_IDEAS = ['숲 입구', '큰 나무 아래', '연못가', '바위 앞', '꽃길', '긴 의자', '다리 위', '작은 빈터'];
+/* 교과서와 수능에 나온 작품. [갈래, 제목, 지은이, 표시, 물음, 책에서는, 나라면(보기)]
+   본문은 옮기지 않고 우리 말로 쓴 한 줄 소개와 물음만 둡니다. 수능 표시는 공개된 기출 목록에서 확인한 학년도입니다 */
+const BOOK_SETS = [['old', '옛이야기'], ['kid', '초등'], ['mid', '중학'], ['clas', '고등 고전'], ['mod', '고등 현대'], ['verse', '시']];
+const BOOKS = [
+  ['old', '토끼와 거북', '이솝 우화', '', '이긴다는 것은 무엇일까?', '잠든 토끼를 두고 지나간다', '토끼를 깨워 함께 간다'],
+  ['old', '개미와 베짱이', '이솝 우화', '', '노래하는 것도 일일까?', '겨울에 베짱이를 돌려보낸다', '노래를 듣고 먹이를 나눈다'],
+  ['old', '해와 달이 된 오누이', '전래 동화', '', '무서울 때 무엇이 우리를 지켜 줄까?', '하늘에 동아줄을 내려 달라고 빈다', '숲 친구들에게 도움을 청한다'],
+  ['old', '나무 그늘을 산 총각', '전래 동화', '', '나무 그늘에도 주인이 있을까?', '돈을 내고 그늘을 산다', '누구나 쉬는 그늘이라고 말한다'],
+  ['old', '은혜 갚은 까치', '전래 동화', '', '받은 도움은 꼭 갚아야 할까?', '머리로 종을 울려 은혜를 갚는다', '뱀과 까치가 서로의 사정을 듣는다'],
+  ['old', '빨간 모자', '그림 형제', '', '낯선 길에서 누구를 믿을까?', '꽃에 홀려 길을 벗어난다', '늑대에게 되묻고 큰길로 간다'],
+  ['kid', '가시 소년', '권자경', '초 1-2', '내 가시는 언제 돋을까?', '가시를 세워 아무도 다가오지 못한다', '가시가 왜 돋았는지 말해 본다'],
+  ['kid', '대단한 참외씨', '임수정', '초 1-2', '작은 씨앗은 무엇을 꿈꿀까?', '참외가 되려고 길을 떠난다', '머문 자리에서 싹을 틔운다'],
+  ['kid', '브로콜리지만 사랑받고 싶어', '별다름, 달다름', '초 1-2', '있는 그대로도 사랑받을 수 있을까?', '사랑받으려고 다른 모습을 따라 한다', '내 모습 그대로 인사한다'],
+  ['kid', '그리는 대로', '피터 H. 레이놀즈', '초 2-2', '하늘은 꼭 파란색일까?', '파란색 없이 하늘을 그린다', '숲에서 본 색으로만 하늘을 그린다'],
+  ['kid', '목 짧은 기린 지피', '고정욱', '초 4-1', '남과 다른 것은 모자란 것일까?', '목이 짧아 친구들과 다르다고 느낀다', '목이 짧아서 할 수 있는 일을 찾는다'],
+  ['kid', '사자마트', '김유', '초 4-1', '겉모습만 보고 알 수 있을까?', '무서워 보여서 손님이 오지 않는다', '먼저 들어가 이름을 물어본다'],
+  ['kid', '원숭이 꽃신', '정휘창', '초 6-2', '거저 받는 것은 정말 거저일까?', '공짜 꽃신에 길들어 맨발을 잊는다', '하루는 맨발로 숲을 걷는다'],
+  ['mid', '소나기', '황순원', '중학', '짧은 만남은 왜 오래 남을까?', '소년이 개울가에서 소녀를 기다린다', '소년이 먼저 소녀를 찾아간다'],
+  ['mid', '동백꽃', '김유정', '중학 · 수능 2000', '마음은 왜 거꾸로 나올까?', '감자를 받지 않아 서로 토라진다', '고맙다고 말하고 함께 먹는다'],
+  ['mid', '하늘은 맑건만', '현덕', '중학', '숨긴 일은 마음에 어떻게 남을까?', '더 받은 거스름돈을 숨긴다', '그날 바로 돈을 돌려준다'],
+  ['mid', '자전거 도둑', '박완서', '중학', '칭찬을 들으면 다 옳은 일일까?', '물어 줄 돈이 무서워 자전거를 들고 달린다', '사정을 말하고 방법을 함께 찾는다'],
+  ['mid', '사랑손님과 어머니', '주요섭', '중학', '어른들은 왜 마음을 숨길까?', '마음을 말하지 않고 손님을 보낸다', '옥희가 두 사람의 마음을 전한다'],
+  ['mid', '수난이대', '하근찬', '중학', '서로의 모자란 곳을 어떻게 채울까?', '아버지가 아들을 업고 다리를 건넌다', '다리 앞에서 지나온 일을 나눈다'],
+  ['mid', '홍길동전', '허균', '중학 · 수능 1996, 2014', '법을 어기고도 옳을 수 있을까?', '집을 떠나 가난한 백성을 돕는다', '모두가 함께 사는 숲 마을을 세운다'],
+  ['mid', '박씨전', '작자 모름', '중학 · 수능 2009, 2017', '겉모습이 바뀌면 사람도 바뀐 걸까?', '허물을 벗은 뒤에야 인정받는다', '허물을 벗지 않고 재주를 보인다'],
+  ['mid', '춘향전', '판소리에서', '중학 · 수능 1995, 1999', '약속을 지키는 힘은 어디에서 올까?', '어려움 속에서도 약속을 지킨다', '마을 사람들과 함께 따져 묻는다'],
+  ['mid', '어린 왕자', '생텍쥐페리', '중학', '길들인다는 것은 무엇일까?', '장미를 두고 별을 떠난다', '장미와 이야기를 더 나눈다'],
+  ['mid', '플랜더스의 개', '위다', '중학', '재능은 누가 알아보아야 할까?', '소년의 그림을 제때 알아보지 못한다', '숲길에 소년의 그림을 건다'],
+  ['clas', '토끼전', '판소리에서', '수능 2016', '살기 위한 거짓말은 괜찮을까?', '간을 두고 왔다고 둘러댄다', '용왕에게 까닭을 솔직히 묻는다'],
+  ['clas', '흥부전', '판소리에서', '고등 · 수능 1994', '착하면 꼭 복을 받을까?', '다친 제비 다리를 고쳐 준다', '놀부와 함께 제비를 돌본다'],
+  ['clas', '심청전', '판소리에서', '수능 1994', '효도는 나를 버리는 일일까?', '쌀 삼백 석에 뱃사람을 따라간다', '마을 사람들과 다른 길을 찾는다'],
+  ['clas', '사씨남정기', '김만중', '수능 2000, 2008, 2018', '참을까, 맞설까?', '모함을 받고 집을 떠난다', '모함을 밝힐 증거를 찾는다'],
+  ['clas', '구운몽', '김만중', '수능 1998', '꿈과 삶은 어떻게 다를까?', '온갖 부귀를 누리고 꿈에서 깬다', '꿈속에서 꿈인 줄 알아챈다'],
+  ['clas', '이생규장전', '김시습', '수능 2001', '헤어진 뒤에도 사랑은 남을까?', '세상을 떠난 아내와 다시 만나 산다', '보내 주고 나무 한 그루를 심는다'],
+  ['clas', '양반전', '박지원', '수능 1994', '사람의 값을 사고팔 수 있을까?', '돈으로 양반을 사려다 그만둔다', '양반이 할 일을 새로 적어 본다'],
+  ['clas', '호질', '박지원', '수능 2012', '호랑이 눈에 사람은 어떻게 보일까?', '호랑이가 선비를 꾸짖고 떠난다', '호랑이와 선비가 자리를 바꾼다'],
+  ['clas', '창선감의록', '조성기로 전함', '수능 2003, 2027', '나를 미워하는 사람도 감쌀 수 있을까?', '괴롭히는 형을 끝까지 감싼다', '옳지 않다고 또렷이 말한다'],
+  ['mod', '봄·봄', '김유정', '고등', '약속은 언제까지 기다려야 할까?', '혼인을 미루는 장인과 다툰다', '약속을 글로 적어 둔다'],
+  ['mod', '메밀꽃 필 무렵', '이효석', '수능 2005', '길에서 만난 사람은 나에게 누구일까?', '달밤의 메밀밭을 걸으며 옛일을 말한다', '함께 걷는 이가 먼저 옛일을 묻는다'],
+  ['mod', '날개', '이상', '수능 1995', '갇힌 마음은 어떻게 날아오를까?', '방에서만 지내다 거리로 나선다', '숲으로 나가 깃털을 찾는다'],
+  ['mod', '돌다리', '이태준', '수능 2012', '땅은 누구의 것일까?', '땅을 팔지 않고 돌다리를 고친다', '땅의 한쪽을 숲으로 돌려준다'],
+  ['mod', '천변풍경', '박태원', '수능 2013', '한 동네 사람들은 어떻게 이어질까?', '빨래터에서 소문이 오간다', '소문 대신 안부를 묻는다'],
+  ['mod', '광장', '최인훈', '수능 1994, 2006', '나만의 방과 모두의 마당, 무엇이 필요할까?', '어느 쪽도 고르지 않고 떠난다', '둘을 잇는 길을 낸다'],
+  ['mod', '장마', '윤흥길', '수능 2001', '미움은 어떻게 풀릴까?', '집에 온 구렁이를 달래어 보낸다', '두 할머니가 숲길을 함께 걷는다'],
+  ['mod', '관촌수필', '이문구', '수능 2003, 2010, 2018', '사라진 고향은 어디에 남을까?', '달라진 마을에서 옛 소나무를 떠올린다', '그 자리에 어린 소나무를 심는다'],
+  ['mod', '난장이가 쏘아올린 작은 공', '조세희', '수능 2014', '집을 잃으면 무엇을 잃는 걸까?', '살던 집이 헐리는 것을 지켜본다', '집터에 모여 이야기를 남긴다'],
+  ['mod', '나목', '박완서', '수능 2016', '죽은 나무와 잎 진 나무는 어떻게 다를까?', '그림 속 나무가 겨울나무임을 깨닫는다', '그 나무 아래에서 봄을 기다린다'],
+  ['verse', '서시', '윤동주', '수능 1995, 2001', '부끄러움은 어디에서 올까?', '부끄럼 없이 걷겠다고 다짐한다', '오늘 부끄러웠던 일을 하나 적는다'],
+  ['verse', '별 헤는 밤', '윤동주', '수능 1998', '별마다 누구의 이름을 붙일까?', '별 하나에 그리운 이름을 붙인다', '나뭇잎 하나에 이름을 붙인다'],
+  ['verse', '참회록', '윤동주', '수능 2027', '거울 속의 나에게 무슨 말을 할까?', '녹슨 거울을 밤마다 닦는다', '연못에 비친 나에게 말을 건다'],
+  ['verse', '진달래꽃', '김소월', '수능 1999', '떠나는 사람을 어떻게 보낼까?', '가는 길에 꽃을 뿌린다', '꽃 대신 하고 싶던 말을 건넨다'],
+  ['verse', '향수', '정지용', '수능 2000', '나에게 고향의 소리는 무엇일까?', '고향의 소리와 빛을 하나씩 떠올린다', '오늘 들은 숲의 소리를 모은다'],
+  ['verse', '나룻배와 행인', '한용운', '수능 2003', '기다림은 지는 일일까?', '물을 건네주고 오래 기다린다', '행인이 먼저 돌아와 인사한다'],
+  ['verse', '청산별곡', '고려 가요', '수능 2000', '산에 살면 걱정이 사라질까?', '푸른 산에 들어가 살겠다고 한다', '마을 안에 작은 숲을 만든다'],
+  ['verse', '오우가', '윤선도', '수능 1995', '숲에서 나의 벗 다섯은 누구일까?', '물, 돌, 솔, 대, 달을 벗으로 삼는다', '우리 숲에서 벗 다섯을 새로 고른다']
+].map(([set, t, by, tag, q, a, b]) => ({ set, t, by, tag, q, a, b }));
+const bookOf = t => BOOKS.find(x => x.t === String(t).trim());
+let bookSet = 'kid', bookAll = false;
+/* 고르면 제목과 물음, 책 속의 길이 채워집니다. 나라면 어떻게 할지는 비워 두고 직접 적습니다 */
+function pickBook(i){
+  const n = BOOKS[i], o = bookOf(bk.book) || {}; bk.book = n.t; if (!bk.a.trim() || bk.a === o.a) bk.a = n.a; if (!bk.q.trim() || bk.q === o.q) bk.q = n.q; if (bk.b === o.b) bk.b = '';
+  bookAll = false; plotSave(); drawPlot(true); const e = document.querySelector('.bknow'); if (e) e.scrollIntoView({ block: 'start' });
+}
+function bookBox(){
+  const now = bookOf(bk.book), S = now && !bookAll ? null : BOOK_SETS.find(s => s[0] === bookSet);
+  if (!S) return '<div class="card bknow"><div class="row" style="justify-content:space-between;margin:0"><span><b>「' + esc(now.t) + '」</b> <span class="muted">' + esc(now.by) + '</span>' + (now.tag ? ' <i class="btag">' + now.tag + '</i>' : '') + '</span><button class="ghost" onclick="bookAll=true;bookSet=\'' + now.set + '\';drawPlot(true)">다른 작품</button></div><div class="ask">' + esc(now.q) + '</div></div>';
+  return '<div class="pchips" role="group" aria-label="작품 갈래">' + BOOK_SETS.map(s => '<button type="button" class="' + (s === S ? 'on' : '') + '" aria-pressed="' + (s === S) + '" onclick="bookSet=\'' + s[0] + '\';drawPlot(true)">' + s[1] + '</button>').join('') + '</div>' +
+    '<div class="books">' + BOOKS.map((x, i) => x.set !== S[0] ? '' : '<button type="button" class="' + (x === now ? 'on' : '') + '" onclick="pickBook(' + i + ')"><b>' + esc(x.t) + '</b><small>' + esc(x.by) + '</small>' + (x.tag ? '<i class="btag">' + x.tag + '</i>' : '') + '</button>').join('') + '</div>' +
+    (S[0] === 'old' ? '' : '<p class="help">교과서에 실린 작품은 출판사와 해마다 달라요. 수능 뒤의 숫자는 나온 학년도예요.</p>');
+}
 const TURNS = ['작은 인물을 주인공으로', '배경을 우리 숲으로', '사건을 뒤집어서', '끝난 다음 이야기를'];
 /* 철학 질문 여덟 갈래: [열쇠, 그림, 이름, 숲에서 해 볼 일, [[질문, 한 가지 생각, 다른 생각, 알고 보면]]] */
 const THINK_SET = [
@@ -510,11 +585,87 @@ const PLOT_EX = {
     cuts: { start: '비 온 뒤, 숲의 문 앞에서 작은 목소리를 들었다.', problem: '바람은 자기 이름을 잃어버렸다고 했다.', solve: '숲의 소리를 모아 이름을 지어 주었다.', end: '그날부터 언덕의 꽃이 바람의 이름을 불렀다.' } }
 };
 let bk = null;
+/* ===================== 인물 그림 =====================
+   이모지 대신 사계절 화첩의 캐릭터나 내 그림을 씁니다. 작게 줄여 게임 안에 함께 담습니다 */
+const CAST_MAX = 8, PIC_MAX = 240000;
+const castSrc = v => { const s = cPhoto(v); return s.length <= PIC_MAX ? s : ''; };
+const cutout = v => /^data:image\/png/.test(v);
+const cvOf = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+/* 바탕이 투명하거나 하얀 그림은 인물만 오려 내고, 사진은 그대로 줄입니다 */
+function castPic(im){
+  const c = canvasFromImage(im, 480), x = c.getContext('2d', { willReadFrequently: true }), w = c.width, h = c.height, I = x.getImageData(0, 0, w, h), d = I.data, N = w * h;
+  let clear = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 200) clear++;
+  if (clear < N * .03) {
+    const white = i => Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) > 232, corner = [0, w - 1, N - w, N - 1];
+    if (corner.every(white)) {
+      const seen = new Uint8Array(N), q = []; let n = 0; const put = i => { if (!seen[i] && white(i)) { seen[i] = 1; q.push(i); } };
+      for (let i = 0; i < w; i++) { put(i); put(N - w + i); } for (let j = 0; j < h; j++) { put(j * w); put(j * w + w - 1); }
+      while (q.length) { const i = q.pop(), a = i % w; n++; if (a) put(i - 1); if (a < w - 1) put(i + 1); if (i >= w) put(i - w); if (i < N - w) put(i + w); }
+      if (n > N * .08 && n < N * .95) {
+        for (let i = 0; i < N; i++) { if (seen[i]) d[i * 4 + 3] = 0; else { const a = i % w; if ((a && seen[i - 1]) || (a < w - 1 && seen[i + 1]) || seen[i - w] || seen[i + w]) d[i * 4 + 3] = Math.min(255, (255 - Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2])) * 3); } }
+        x.putImageData(I, 0, 0); clear = n;
+      }
+    }
+  }
+  if (clear < N * .03) return toJpeg(c, 320, .82);
+  let l = w, t = h, r = -1, b = -1; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 24) { if (i < l) l = i; if (i > r) r = i; if (j < t) t = j; if (j > b) b = j; }
+  if (r - l < 8 || b - t < 8) return '';
+  for (const n of [300, 240, 190, 140, 100]) { const s = Math.min(1, n / Math.max(r - l + 1, b - t + 1)), o = cvOf((r - l + 1) * s, (b - t + 1) * s), y = o.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(c, l, t, r - l + 1, b - t + 1, 0, 0, o.width, o.height); const u = o.toDataURL('image/png'); if (u.length < 150000) return u; }
+  return '';
+}
+function readCast(input, cb){
+  const f = input.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => loadImage(r.result, im => { const d = castPic(im); if (d) cb(d); else alert('이 그림에서는 인물을 찾지 못했어요. 다른 그림을 골라 주세요.'); });
+  r.readAsDataURL(f); input.value = '';
+}
+const castTag = (c, cls) => { const p = castSrc(c.pic); return p ? '<img class="' + cls + (cutout(p) ? '' : ' pho') + '" src="' + p + '" alt="">' : '<span class="' + cls + '">' + esc(c.icon || '🙂') + '</span>'; };
+/* 얼굴 한 칸과 그 아래 단추. fn은 (자리, 그림)을 받는 함수 이름입니다 */
+const faceBox = (o, label, on) => castSrc(o.pic) ? '<span class="pface pic" role="img" aria-label="' + label + '">' + castTag(o, 'fpic') + '</span>'
+  : '<select class="pface" aria-label="' + label + '" onchange="' + on + '">' + (FACES.includes(o.icon) ? FACES : [o.icon, ...FACES]).map(x => '<option' + (x === o.icon ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>';
+const faceBtns = (key, o, fn) => '<div class="row facs">' + artButton('openArt(d=>' + fn + '(\'' + key + '\',d),1)') + '<button type="button" class="ghost" onclick="pickPhoto(\'fp-' + key + '\')">' + ic('image') + '사진 · 그림</button>' + (castSrc(o.pic) ? '<button type="button" class="ghost" onclick="' + fn + '(\'' + key + '\',\'\')">' + ic('x') + '그림 빼기</button>' : '') + '</div><input type="file" id="fp-' + key + '" accept="image/*" style="display:none" onchange="readCast(this,d=>' + fn + '(\'' + key + '\',d))">';
+const castClean = L => { const seen = new Set(); return cArr(L).map(c => ({ name: cStr(cObj(c).name, 12).replace(/[::\n]/g, ' ').trim(), icon: cStr(cObj(c).icon, 8), pic: castSrc(cObj(c).pic) })).filter(c => c.name && !seen.has(c.name) && seen.add(c.name)).slice(0, CAST_MAX); };
+
+/* ----- 캔버스의 등장인물: 대사에 나온 이름을 모아 그림을 붙입니다 ----- */
+let ct = null;
+const faceFor = n => FACES.find(f => n.includes(FACE_NAMES[f])) || '🙂';
+function castList(g){
+  const L = cArr(g.cast).slice();
+  for (const id of g.order) for (const t of talkLines(g.places[id])) if (t.who && t.who !== '나' && L.length < CAST_MAX && !L.some(c => c.name === t.who)) L.push({ name: t.who, icon: faceFor(t.who), pic: '' });
+  return L;
+}
+function castBar(g){ return '<div class="castbar" role="group" aria-label="등장인물">' + castList(g).map(c => '<button type="button" data-n="' + esc(c.name) + '" onclick="sayAdd(this.dataset.n)">' + castTag(c, 'fmini') + esc(c.name) + '</button>').join('') + '<button type="button" onclick="openCast()">' + ic('plus') + '인물 그림</button></div>'; }
+function sayAdd(n){
+  const p = PL(); mark(); p.talk = (String(p.talk || '').trimEnd() + '\n' + n + ': ').trimStart(); touch(); renderInsp();
+  const t = $id('saybox'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+}
+function openCast(){
+  const L = castList(G()).map(c => Object.assign({ was: c.name }, c)); if (!L.length) L.push({ name: '', icon: '🐿️', pic: '', was: '' });
+  ct = { L, old: JSON.stringify(L) }; $id('cast').style.display = 'flex'; drawCast(); $id('cast').querySelector('button').focus();
+}
+function drawCast(){
+  const top = $id('cast').firstChild ? $id('cast').firstChild.scrollTop : 0;
+  $id('cast').innerHTML = '<div class="aidp" role="dialog" aria-modal="true" aria-label="등장인물"><div class="hpt"><h2>등장인물</h2><button class="gold" onclick="closeCast()">다 했어요</button></div>' +
+    ct.L.map((c, i) => '<div class="castrow"><div class="prow">' + faceBox(c, '인물 그림 ' + (i + 1), 'ct.L[' + i + '].icon=this.value') + '<input maxlength="12" aria-label="인물 이름 ' + (i + 1) + '" placeholder="이름" value="' + esc(c.name) + '" oninput="ct.L[' + i + '].name=this.value"><button class="icon" aria-label="' + esc(c.name || '인물') + ' 지우기" onclick="ct.L.splice(' + i + ',1);drawCast()">' + ic('trash') + '</button></div>' + faceBtns(String(i), c, 'castPut') + '</div>').join('') +
+    (ct.L.length < CAST_MAX ? '<button class="ghost" onclick="ct.L.push({name:\'\',icon:\'🐦\',pic:\'\',was:\'\'});drawCast()">' + ic('plus') + '인물 더하기</button>' : '') +
+    '<p class="help">인물의 말에서 “이름: 할 말”로 적으면 그림이 함께 나와요. 얼굴 사진과 본명은 쓰지 않아요.</p></div>';
+  $id('cast').firstChild.scrollTop = top;
+}
+function castPut(i, d){ ct.L[i].pic = d; drawCast(); }
+function closeCast(){
+  if (!ct) return; const L = ct.L, g = G(), same = JSON.stringify(L) === ct.old; ct = null; $id('cast').style.display = 'none'; $id('cast').innerHTML = '';
+  if (!same && g) {
+    mark(); const clean = castClean(L), to = {}; for (const c of L) { const n = castClean([c])[0]; if (c.was && n && n.name !== c.was) to[c.was] = n.name; }
+    for (const id of g.order) { const p = g.places[id]; if (p.talk) p.talk = p.talk.split('\n').map(l => { const m = l.match(/^\s*([^::]{1,12}?)\s*[::]/); return m && Object.hasOwn(to, m[1]) ? to[m[1]] + ':' + l.slice(m[0].length) : l; }).join('\n'); }
+    g.cast = clean; touch();
+  }
+  renderInsp(); if ($id('saybox')) $id('saybox').focus();
+}
+document.addEventListener('keydown', e => { if (ct && !artPick && e.key === 'Escape') { e.preventDefault(); closeCast(); } });
 /* 받침에 맞는 조사 */
 function jo(w, a, b){ const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); }
-const newPlot = seed => ({ seed, kind: 'game', tk: '', step: 1, title: '', q: '', book: '', turn: '', a: '', b: '', poem: ['', '', '', ''], img: '', tree: '', jid: '', season: '', time: '', hero: { icon: '🐿️', name: '', want: '', fear: '' }, pal: { icon: '🐦', name: '' }, spots: [['🪧', ''], ['🌳', ''], ['🌊', ''], ['🌱', '']], cuts: { start: '', problem: '', solve: '', end: '' }, by: '' });
+const newPlot = seed => ({ seed, kind: 'game', tk: '', step: 1, title: '', q: '', book: '', turn: '', a: '', b: '', poem: ['', '', '', ''], img: '', tree: '', jid: '', season: '', time: '', hero: { icon: '🐿️', name: '', want: '', fear: '', pic: '' }, pal: { icon: '🐦', name: '', pic: '' }, more: [], spots: [['🪧', ''], ['🌳', ''], ['🌊', ''], ['🌱', '']], cuts: { start: '', problem: '', solve: '', end: '' }, by: '' });
 function plotSave(){ if (bk && bk.kind !== 'game') return; try { localStorage.setItem(PLOT_KEY, JSON.stringify(bk)); } catch (e) {} }
-function plotLoad(){ try { const o = JSON.parse(localStorage.getItem(PLOT_KEY)); return o && SEEDS.some(s => s[0] === o.seed) && Array.isArray(o.spots) && o.hero && o.pal && o.cuts ? Object.assign(newPlot(o.seed), o) : null; } catch (e) { return null; } }
+function plotLoad(){ try { const o = JSON.parse(localStorage.getItem(PLOT_KEY)); return o && SEEDS.some(s => s[0] === o.seed) && Array.isArray(o.spots) && o.hero && o.pal && o.cuts ? Object.assign(newPlot(o.seed), o, { more: cArr(o.more) }) : null; } catch (e) { return null; } }
 function pSet(path, v){ const k = path.split('.'); let o = bk; while (k.length > 1) o = o[k.shift()]; o[k[0]] = v; plotSave(); }
 const plotJournal = () => (bk && bk.seed === 'forest' && journals[bk.jid]) || null;
 const hasTwo = () => !!(bk.a.trim() && bk.b.trim() && (bk.seed === 'book' || bk.seed === 'think'));
@@ -581,6 +732,9 @@ function pickTree(k){ const h = HUMAN.find(x => x.key === k); bk.tree = k; bk.q 
 function pickThink(i){ [bk.q, bk.a, bk.b] = THINKS[i]; plotSave(); drawPlot(true); }
 function pickThinkSet(k){ if (thinkOf(bk.q)) bk.q = bk.a = bk.b = ''; bk.tk = k; plotSave(); drawPlot(true); }
 
+function facePut(key, d){ pSet(key + '.pic', d); drawPlot(true); }
+function moreAdd(){ bk.more.push({ icon: FACES[2 + bk.more.length], name: '', pic: '', say: '' }); plotSave(); drawPlot(true); }
+function moreDel(i){ bk.more.splice(i, 1); plotSave(); drawPlot(true); }
 function drawPlot(stay){
   const b = bk, h = b.hero, y = window.scrollY, seed = SEEDS.find(s => s[0] === b.seed), j = plotJournal();
   const inp = (path, v, ph, max) => '<input maxlength="' + (max || 40) + '" value="' + esc(v) + '" placeholder="' + esc(ph) + '" oninput="pSet(\'' + path + '\',this.value)">';
@@ -591,18 +745,20 @@ function drawPlot(stay){
   if (b.step === 1) {
     head = { forest: '어느 날의 숲인가요?', book: '어떤 책인가요?', poem: '시를 네 줄로 적어요', think: '무엇을 물어볼까요?', tree: '어떤 나무 이야기인가요?' }[b.seed];
     if (b.seed === 'forest') body = '<div class="seeds">' + Object.values(journals).sort((x, z) => z.updated - x.updated).map(x => '<button class="' + (x.id === b.jid ? 'on' : '') + '" onclick="useJournal(\'' + x.id + '\');plotSave();drawPlot(true)"><span>📔</span><b>' + esc(x.gameTitle) + '</b><small>' + esc(jNick(x)) + ' · ' + jDate(x.created) + '</small></button>').join('') + '</div>';
-    if (b.seed === 'book') body = '<div class="card"><label style="margin-top:0">책이나 동화 제목</label>' + inp('book', b.book, '예: 토끼와 거북') + '<label>어떻게 바꿔 볼까요?</label>' + chips('turn', b.turn, TURNS) +
-      '<label>책에서는 어떻게 했나요?</label>' + inp('a', b.a, '예: 잠든 토끼를 두고 지나간다') + '<label>나라면 어떻게 할까요?</label>' + inp('b', b.b, '예: 토끼를 깨워 함께 간다') + '<p class="help">' + (b.kind === 'game' ? '두 가지를 적으면 게임에 갈림길이 생겨요.' : '두 가지를 견주면 쓸거리가 생겨요.') + '</p></div>';
+    if (b.seed === 'book') body = bookBox() + '<div class="card"><label style="margin-top:0">책이나 동화 제목</label>' + inp('book', b.book, '목록에 없으면 직접 적어요') + '<label>어떻게 바꿔 볼까요?</label>' + chips('turn', b.turn, TURNS) +
+      '<label>책에서는 어떻게 했나요?</label>' + inp('a', b.a, '예: 잠든 토끼를 두고 지나간다') + '<label>나라면 어떻게 할까요?</label>' + inp('b', b.b, '예: ' + (bookOf(b.book) || BOOKS[0]).b) + '<p class="help">' + (b.kind === 'game' ? '두 가지를 적으면 게임에 갈림길이 생겨요.' : '두 가지를 견주면 쓸거리가 생겨요.') + '</p></div>';
     if (b.seed === 'poem') body = '<div class="card">' + b.poem.map((x, i) => '<label' + (i ? '' : ' style="margin-top:0"') + '>' + (i + 1) + '번째 줄</label>' + inp('poem.' + i, x, ['예: 잎이 지고 나니', '예: 나무는 하늘이 넓어졌다', '예: 빈 가지 끝마다', '예: 별이 하나씩 앉았다'][i])).join('') +
-      '<label>시에 어울리는 그림 (없어도 돼요)</label>' + (b.img ? '<img class="placephoto" src="' + b.img + '" alt="시화 그림">' : '') + '<div class="row"><button class="ghost" onclick="pickPhoto(\'pimg\')">' + ic('image') + '그림 ' + (b.img ? '바꾸기' : '넣기') + '</button></div><input type="file" id="pimg" accept="image/*" style="display:none" onchange="readImage(this,800,.75,d=>{pSet(\'img\',d);drawPlot(true)})"><p class="help">' + (b.kind === 'game' ? '한 줄이 장소 한 곳에 숨어요.' : b.kind === 'comic' ? '한 줄이 한 컷이 돼요.' : '시에서 글이 시작돼요.') + '</p></div>';
+      '<label>시에 어울리는 그림 (없어도 돼요)</label>' + (b.img ? '<img class="placephoto" src="' + b.img + '" alt="시화 그림">' : '') + '<div class="row"><button class="ghost" onclick="pickPhoto(\'pimg\')">' + ic('image') + '그림 ' + (b.img ? '바꾸기' : '넣기') + '</button></div><input type="file" id="pimg" accept="image/*" style="display:none" onchange="readImage(this,800,.75,d=>{pSet(\'img\',d);drawPlot(true)})"><p class="help">' + (b.kind === 'game' ? '한 줄이 장소 한 곳에 숨어요.' : b.kind === 'comic' ? '한 줄이 한 컷이 돼요.' : b.kind === 'sihwa' ? '다음 화면에서 더 길게 쓸 수 있어요.' : '시에서 글이 시작돼요.') + '</p></div>';
     if (b.seed === 'think') { const S = THINK_SET.find(s => s[0] === b.tk) || thinkSet(b.q) || THINK_SET[0], t = thinkOf(b.q); body = '<div class="pchips" role="group" aria-label="갈래">' + THINK_SET.map(s => '<button type="button" class="' + (s === S ? 'on' : '') + '" aria-pressed="' + (s === S) + '" onclick="pickThinkSet(\'' + s[0] + '\')">' + s[1] + ' ' + s[2] + '</button>').join('') + '</div><div class="pchips col">' + S[4].map(t => '<button type="button" class="' + (t[0] === b.q ? 'on' : '') + '" aria-pressed="' + (t[0] === b.q) + '" onclick="pickThink(' + THINKS.indexOf(t) + ')">' + esc(t[0]) + '</button>').join('') + '</div>' + (t ? '<div class="ask art" style="margin:.2rem 0 0"><b>알고 보면</b> ' + esc(t[3]) + '</div>' : '') + '<div class="card"><label style="margin-top:0">질문</label>' + inp('q', b.q, '예: 쓸모없는 것은 정말 쓸모가 없을까?', 60) + '<label>한 가지 생각</label>' + inp('a', b.a, '이렇게 생각하는 사람도 있어요') + '<label>다른 생각</label>' + inp('b', b.b, '저렇게 생각하는 사람도 있어요') + '<p class="help">' + (b.kind === 'game' ? '두 생각이 두 갈래 길이 돼요.' : '두 생각을 견주며 내 생각을 써요.') + '</p></div>'; }
     if (b.seed === 'tree') { const t = HUMAN.find(x => x.key === b.tree); body = '<div class="pchips">' + HUMAN.map(x => '<button type="button" class="' + (x.key === b.tree ? 'on' : '') + '" onclick="pickTree(\'' + x.key + '\')">' + esc(x.plant || x.title) + '</button>').join('') + '</div>' + (t ? '<div class="card"><b style="font-size:1.12rem">' + esc(t.title) + '</b><p>' + esc(t.text) + '</p><div class="ask" style="margin:0">' + esc(t.ask) + '</div></div>' : ''); }
   } else if (b.step === 2) {
     head = '인물: 누가 나오나요?';
     const met = j ? [...new Set(j.order.map(x => j.entries[x].species).filter(Boolean))].slice(0, 6) : b.seed === 'tree' ? [(HUMAN.find(x => x.key === b.tree) || {}).plant].filter(Boolean) : [];
-    body = '<div class="card"><label style="margin-top:0">주인공</label><div class="prow">' + pick('hero.icon', h.icon, FACES, '주인공 그림') + inp('hero.name', h.name, '예: 다람쥐 도토', 14) + '</div>' + (met.length ? chips('hero.name', h.name, met) : '') +
+    body = '<div class="card"><label style="margin-top:0">주인공</label><div class="prow">' + faceBox(h, '주인공 그림', "pSet('hero.icon',this.value)") + inp('hero.name', h.name, '예: 다람쥐 도토', 12) + '</div>' + faceBtns('hero', h, 'facePut') + (met.length ? chips('hero.name', h.name, met) : '') +
       '<label>무엇을 바라나요?</label>' + inp('hero.want', h.want, '예: 친구를 찾고 싶다', 30) + chips('hero.want', h.want, WANTS) + '<label>무엇을 두려워하나요?</label>' + inp('hero.fear', h.fear, '예: 혼자 남는 것', 30) + chips('hero.fear', h.fear, FEARS) +
-      '<label>누가 도와주나요?</label><div class="prow">' + pick('pal.icon', b.pal.icon, FACES, '돕는 이 그림') + inp('pal.name', b.pal.name, '예: 어치', 14) + '</div></div>';
+      '<label>누가 도와주나요?</label><div class="prow">' + faceBox(b.pal, '돕는 이 그림', "pSet('pal.icon',this.value)") + inp('pal.name', b.pal.name, '예: 어치', 12) + '</div>' + faceBtns('pal', b.pal, 'facePut') + '</div>' +
+      '<div class="card"><label style="margin-top:0">또 누가 나오나요? <span class="muted">없어도 돼요</span></label>' + b.more.map((m, i) => '<div class="castrow"><div class="prow">' + faceBox(m, '더한 인물 그림 ' + (i + 1), "pSet('more." + i + ".icon',this.value)") + inp('more.' + i + '.name', m.name, '이름', 12) + '<button class="icon" aria-label="인물 지우기" onclick="moreDel(' + i + ')">' + ic('trash') + '</button></div>' + inp('more.' + i + '.say', m.say, '할 말. 예: 이 길은 내가 잘 알아!', 40) + faceBtns('more.' + i, m, 'facePut') + '</div>').join('') +
+      (b.more.length < 3 ? '<button class="ghost" onclick="moreAdd()">' + ic('plus') + '인물 더하기</button>' : '') + '<p class="help">그림, 인형, 잎으로 만든 얼굴이 좋아요. 얼굴 사진과 본명은 쓰지 않아요.</p></div>';
   } else if (b.step === 3) {
     head = '배경: 언제, 어디인가요?';
     const seen = j ? j.order.map(x => [j.entries[x].icon, j.entries[x].name]) : PLACE_IDEAS.map(x => ['', x]);
@@ -618,9 +774,9 @@ function drawPlot(stay){
     body = '<div class="card"><label style="margin-top:0">게임 제목</label>' + inp('title', b.title, '제목을 지어 주세요', 40) + '<label>만든 사람 별명</label>' + inp('by', b.by, '본명은 쓰지 않아요', 12) + '</div>' +
       '<div class="card"><ol class="pline">' + D.map(d => '<li' + (d.fork ? ' class="fork"' : '') + '><span>' + esc(d.icon) + '</span><div><b>' + esc(d.name) + '</b>' + (d.puzzle ? '<i class="kind">' + esc(d.puzzle.kind) + '</i><small>' + esc(d.puzzle.question) + '</small>' : '<small>' + esc(d.fork ? '“' + d.fork + '”' : '이야기를 듣고 단서를 받아요') + '</small>') + '</div></li>').join('') + '</ol></div>' +
       '<div class="row"><button class="ghost" onclick="plotScript()">' + ic('script') + '시나리오로 인쇄</button></div>' +
-      '<div class="card"><b style="font-size:1.12rem">이 이야기로 더 만들기</b><div class="row" style="margin-top:.6rem">' + ['comic', 'essay', 'column'].map(k => '<button onclick="makeWrite(\'' + k + '\')">' + ic(FORMS[k][0]) + FORMS[k][1] + '</button>').join('') + '</div></div>';
+      '<div class="card"><b style="font-size:1.12rem">이 이야기로 더 만들기</b><div class="row" style="margin-top:.6rem">' + ['comic', 'sihwa', 'essay', 'column'].map(k => '<button onclick="makeWrite(\'' + k + '\')">' + ic(FORMS[k][0]) + FORMS[k][1] + '</button>').join('') + '</div></div>';
   }
-  $id('home').innerHTML = '<div class="plot"><div class="ptrail">' + (b.kind === 'game' ? [seed[1] + ' 시작', '인물', '배경', '사건', '완성'] : [seed[1] + ' 시작', b.kind === 'comic' ? '네 장면' : '글쓰기', '완성']).map((t, i) => '<span class="' + (i + 1 === b.step ? 'on' : i + 1 < b.step ? 'v' : '') + '">' + esc(t) + '</span>').join('') + '</div>' +
+  $id('home').innerHTML = '<div class="plot"><div class="ptrail">' + (b.kind === 'game' ? [seed[1] + ' 시작', '인물', '배경', '사건', '완성'] : [seed[1] + ' 시작', b.kind === 'comic' ? '네 장면' : b.kind === 'sihwa' ? '시와 그림' : '글쓰기', '완성']).map((t, i) => '<span class="' + (i + 1 === b.step ? 'on' : i + 1 < b.step ? 'v' : '') + '">' + esc(t) + '</span>').join('') + '</div>' +
     '<div class="hello"><h2>' + head + '</h2>' + (b.step < 5 ? '<button class="ghost" onclick="plotExample()">' + ic('bulb') + '예시로 채우기</button>' : '') + '</div>' + body +
     '<div class="shbar"><button class="ghost" onclick="plotGo(-1)">이전</button><button class="go" onclick="' + (b.step < 5 ? 'plotGo(1)' : 'makePlot()') + '">' + (b.step < 5 ? '다음' : '게임으로 만들기') + '</button></div></div>';
   window.scrollTo(0, stay ? y : 0);
@@ -634,6 +790,9 @@ function plotDefs(){
   const xs = [16, 38, 62, 84], ys = [68, 34, 66, 32];
   const D = s.map((x, i) => { const e = from(x[1]); return { icon: x[0], name: x[1], text: [c.start, c.problem, c.solve, c.end][i], x: xs[i], y: ys[i], clues: poem[i] ? [{ name: x[1] + '에서 찾은 시', text: poem[i] }] : [], puzzle: null, photo: e ? e.img || e.draw : '', species: e && e.species ? { name: e.species, latin: '', line: '' } : null }; });
   D[0].talk = H + ': ' + (want.match(/[.!?]$/) ? want : want + '.') + '\n나: 내가 함께 갈게!';
+  const nm = x => String(x || '').replace(/[::\n]/g, ' ').trim(), T = [[], [], [], []]; if (nm(b.pal.name)) T[1].push(nm(b.pal.name) + ': 내가 도와줄게. 쪽지를 다시 읽어 봐!');
+  cArr(b.more).filter(m => nm(m.name)).slice(0, 3).forEach((m, i) => T[i + 1].push(nm(m.name) + ': ' + (nm(m.say) || '나도 함께 가도 될까?')));
+  T.forEach((t, i) => { if (i && t.length) D[i].talk = t.join('\n'); });
   D[0].clues.unshift({ name: H + '의 쪽지', text: '나는 ' + H + '. 내 이름의 글자 수가 자물쇠를 열 거야.' });
   if (b.img) D[0].photo = b.img;
   if (tree) { D[0].humanRaw = tree; const t = HUMAN.find(x => x.key === b.tree); if (t.plant && !D[0].species) D[0].species = { name: t.plant, latin: '', line: '' }; }
@@ -646,7 +805,7 @@ function plotDefs(){
   D[3].humanRaw = { key: '', title: '함께 생각해요', text: '', ask: b.q.trim() || '이 이야기가 나에게 묻는 것은 무엇일까요?', kind: '글', art: lines.length >= 2 ? '이 시에 한 줄을 더해 보세요.' : '이 이야기의 다음 장면을 한 문장으로 써 보세요.' };
   if (!two) return D;
   /* 갈림길: 세 번째 장소가 왼쪽 길과 오른쪽 길로 나뉩니다 */
-  const side = (t, k, n, text, ask) => ({ icon: D[2].icon, name: n, text, x: 62, y: k ? 76 : 24, clues: [], puzzle: null, photo: k ? '' : D[2].photo, species: null, fork: t, go: 4, humanRaw: { key: '', title: '이 길의 생각', text: '', ask, kind: '글', art: '이 생각을 돕는 까닭을 숲에서 하나 찾아 적어 보세요.' } });
+  const side = (t, k, n, text, ask) => ({ icon: D[2].icon, name: n, text, x: 62, y: k ? 76 : 24, clues: [], puzzle: null, photo: k ? '' : D[2].photo, species: null, talk: D[2].talk || '', fork: t, go: 4, humanRaw: { key: '', title: '이 길의 생각', text: '', ask, kind: '글', art: '이 생각을 돕는 까닭을 숲에서 하나 찾아 적어 보세요.' } });
   const isBook = b.seed === 'book', A = b.a.trim(), B = b.b.trim(), left = '왼쪽 ' + s[2][1], right = '오른쪽 ' + s[2][1];
   const L = side(A, 0, left, (isBook ? '책 속의 길이에요. ' : '이렇게 생각하는 길이에요. ') + '“' + A + '”\n' + c.solve, isBook ? '책에서는 그다음에 어떻게 되었나요?' : '이 생각대로라면 숲은 어떻게 달라질까요?');
   const R = side(B, 1, right, (isBook ? '내가 새로 낸 길이에요. ' : '다르게 생각하는 길이에요. ') + '“' + B + '”\n' + c.solve, isBook ? '이렇게 하면 이야기가 어떻게 달라질까요?' : '이 생각대로라면 숲은 어떻게 달라질까요?');
@@ -656,20 +815,21 @@ function plotDefs(){
 }
 function makePlot(){
   const b = bk, c = b.cuts, g = buildGame(b.title.trim() || b.hero.name.trim() + '의 숲', { question: b.q.trim(), cuts: { start: c.start.trim(), problem: c.problem.trim(), solve: c.solve.trim(), end: c.end.trim() } }, plotDefs());
-  g.by = b.by.trim(); if (b.seed === 'poem') g.end = b.poem.map(x => x.trim()).filter(Boolean).join(' / ');
+  g.cast = castClean([b.hero, b.pal, ...cArr(b.more)]); g.by = b.by.trim(); if (b.seed === 'poem') g.end = b.poem.map(x => x.trim()).filter(Boolean).join(' / ');
   if (b.seed === 'book') g.notes = [{ id: 'n' + uid(), x: isPhone() ? -225 : 60, y: isPhone() ? -250 : -170, t: '시작한 책: ' + b.book.trim() + (b.turn ? '\n바꾼 것: ' + b.turn : '') }];
   db.games[g.id] = g; save(); localStorage.removeItem(PLOT_KEY); bk = null; openGame(g.id); toast('게임이 되었어요. 해 보기로 먼저 풀어 보세요');
 }
+const sIcon = c => castSrc(c.pic) ? '<img src="' + c.pic + '" alt="" style="height:54px;max-width:70px;object-fit:contain;vertical-align:middle"> ' : esc(c.icon) + ' ';
 function plotScript(){
   const b = bk, D = plotDefs(), h = b.hero, row = (t, v) => v ? '<p><b>' + t + '</b> ' + para(v) + '</p>' : '';
   openPrint(sheetHtml(b.title || '시나리오', '<h1>📝 ' + esc(b.title || '제목 없음') + '</h1>' + row('글', b.by) + row('시작한 곳', b.seed === 'book' ? '책 「' + b.book + '」' + (b.turn ? ', ' + b.turn : '') : SEEDS.find(s => s[0] === b.seed)[2]) +
-    '<div class="box"><p><b>인물</b> ' + esc(h.icon + ' ' + h.name) + (h.want ? ' · 바라는 것: ' + esc(h.want) : '') + (h.fear ? ' · 두려운 것: ' + esc(h.fear) : '') + (b.pal.name ? '<br>' + esc(b.pal.icon + ' ' + b.pal.name) + ' · 돕는 이' : '') + '</p><p><b>배경</b> ' + esc([b.season, b.time].filter(Boolean).join(' ')) + ' · ' + b.spots.map(s => esc(s[0] + ' ' + s[1])).join(' → ') + '</p>' + (b.q ? '<p><b>질문</b> ' + esc(b.q) + '</p>' : '') + '</div>' +
+    '<div class="box"><p><b>인물</b> ' + sIcon(h) + esc(h.name) + (h.want ? ' · 바라는 것: ' + esc(h.want) : '') + (h.fear ? ' · 두려운 것: ' + esc(h.fear) : '') + (b.pal.name ? '<br>' + sIcon(b.pal) + esc(b.pal.name) + ' · 돕는 이' : '') + cArr(b.more).filter(m => m.name.trim()).map(m => '<br>' + sIcon(m) + esc(m.name) + (m.say ? ' · “' + esc(m.say) + '”' : '')).join('') + '</p><p><b>배경</b> ' + esc([b.season, b.time].filter(Boolean).join(' ')) + ' · ' + b.spots.map(s => esc(s[0] + ' ' + s[1])).join(' → ') + '</p>' + (b.q ? '<p><b>질문</b> ' + esc(b.q) + '</p>' : '') + '</div>' +
     D.map((d, i) => '<div class="keep"><h2>S#' + (i + 1) + '. ' + esc(d.name) + '</h2><p>' + para(d.text) + '</p>' + (d.talk ? '<p>' + para(d.talk) + '</p>' : '') + (d.clues.length ? '<p class="act">(단서: ' + d.clues.map(x => esc(x.name)).join(', ') + ')</p>' : '') + (d.puzzle ? '<p class="act">(미션: ' + esc(d.puzzle.question) + ')</p>' : '') + '<p>대사와 움직임</p><div class="line"></div><div class="line"></div></div>').join('')), '시나리오-' + (b.title || '이야기'));
 }
 
 /* ===================== 네 컷 만화 · 수필 · 기고문 (이 기기 안에만 저장) ===================== */
 const FORMS = {
-  game: ['map', '방탈출 게임', '걸으며 푸는 이야기'], comic: ['brush', '네 컷 만화', '그림과 말풍선 네 장면'],
+  game: ['map', '방탈출 게임', '걸으며 푸는 이야기'], comic: ['brush', '네 컷 만화', '그림과 말풍선 네 장면'], sihwa: ['image', '시화', '그림 위에 시 한 편'],
   essay: ['pencil', '수필', '본 것에서 내 마음으로'], column: ['script', '기고문', '알리고 싶은 일을 모두에게'] };
 const CUTS = ['시작', '문제', '해결', '결말'];
 /* [이름, 짧은 안내, 막힐 때 하나씩 보여 주는 질문]. 인터넷과 AI 없이도 도와줍니다 */
@@ -684,16 +844,18 @@ const PARTS = {
     ['중요한 까닭', '왜 지금 이야기해야 하는지 적어요', ['그대로 두면 어떻게 될까요?', '누구에게 영향을 주나요?', '왜 지금 이야기해야 하나요?', '나에게는 왜 중요한가요?']],
     ['근거', '직접 본 것과 찾은 자료를 적어요', ['직접 세거나 재어 본 것이 있나요?', '누구에게 물어보았나요?', '어느 책이나 기관의 자료인가요?', '반대하는 사람은 뭐라고 할까요?']],
     ['함께 할 일', '읽는 사람이 할 수 있는 일을 적어요', ['오늘 바로 할 수 있는 일은 무엇인가요?', '누가 무엇을 하면 좋을까요?', '한 달 뒤에는 무엇이 달라질까요?', '돈과 시간이 적게 드는 방법이 있나요?']]],
+  sihwa: [['시', '', ['지금 눈앞의 것을 한 줄로 적으면요?', '그것은 무엇을 닮았나요?', '소리나 냄새를 한 줄 넣어 볼까요?', '가장 짧은 줄은 어디에 두면 좋을까요?', '마지막 줄을 지우면 어떤가요?']]],
   comic: [
     ['시작', '', ['누가 어디에 있나요?', '무엇을 하고 있었나요?', '어떤 날씨인가요?']], ['문제', '', ['무슨 일이 생겼나요?', '무엇이 길을 막았나요?', '누가 놀랐나요?']],
     ['해결', '', ['누가 도와주었나요?', '무엇을 알아챘나요?', '생각이 어떻게 바뀌었나요?']], ['결말', '', ['무엇이 달라졌나요?', '마지막에 웃음이나 뜻밖의 일이 있나요?', '말없이 그림으로만 끝내 볼까요?']]] };
 const WRITE_EX = {
+  sihwa: { title: '모자 걸이 나무', text: '곧게 자라지 못해\n미안하다던 소나무 아래\n\n오늘도 누가 와서\n모자를 걸어 두고 쉰다\n\n굽은 자리마다\n그늘이 조금 더 넓다', scene: 'autumn' },
   comic: { title: '달고나 나무', faces: ['🐿️', '🐦'], panels: [['왜 이렇게 달콤한 냄새가 나지?', '', '가을 아침, 숲 입구'], ['', '코를 따라가 보자!', '둘은 냄새를 따라 걸었다'], ['잎이 지면서 내는 향이래!', '계수나무였구나.', ''], ['', '떠나면서 선물을 주고 갔네.', '그날부터 둘은 가을을 냄새로 기억했다']] },
   essay: { title: '모자를 걸어 두는 나무', parts: ['학교 뒤 숲길에 허리가 굽은 소나무가 있다. 오늘도 누군가 그 위에 모자를 걸어 두고 쉬고 있었다.', '할머니 댁 마당의 낮은 의자가 떠올랐다. 다리 하나가 짧았지만 모두 그 의자부터 찾았다.', '반듯한 것은 멀리서 보기 좋고, 굽은 것은 가까이 기대기 좋다. 쓸모는 모양이 아니라 사이에서 생기는지도 모른다.', '나도 누군가 잠시 모자를 걸어 둘 수 있는 사람이면 좋겠다.'] },
   column: { title: '운동장 나무에게 이름표를 달아 주자', parts: ['우리 학교 운동장에는 나무가 많지만 이름을 아는 친구는 드물다.', '이름을 모르면 자세히 보지 않게 된다. 가지가 꺾여도 모르고 지나간다.', '우리 반 ○○명에게 물어보니, 다섯 그루의 이름을 모두 아는 친구는 ○명이었다. (직접 물어보고 숫자를 채워요)', '학급마다 나무 한 그루를 맡아 이름표를 만들어 달자. 한 달 뒤에는 나무 이름을 부르는 친구가 늘어날 것이다.'] } };
-let wr = null, wdb = null, writes = {}, wtimer = null, wtPic = [], wtTip = [0, 0, 0, 0];
+let wr = null, wdb = null, writes = {}, wtimer = null, wtPic = [], wtFace = [], wtTip = [0, 0, 0, 0];
 const WKEY = 'forest-escape.writes.v1';
-const newWrite = kind => ({ id: uid() + uid(), kind, title: '', by: '', seed: 'free', q: '', know: '', two: [], book: '', turn: '', poem: [], cuts: [], img: '', faces: ['🐿️', '🐦'], tall: false,
+const newWrite = kind => ({ id: uid() + uid(), kind, title: '', by: '', seed: 'free', q: '', know: '', two: [], book: '', turn: '', poem: [], cuts: [], img: '', faces: ['🐿️', '🐦'], pics: ['', ''], who: ['', ''], tall: false, text: '', scene: ['winter', 'spring', 'summer', 'autumn'][Math.floor((new Date().getMonth() + 1) % 12 / 3)], look: 'sky', font: 'clear', paint: true, date: '', sky: SKIES[0], link: '',
   panels: CUTS.map(() => ({ img: '', a: '', b: '', note: '' })), parts: ['', '', '', ''], ai: false, aiNote: '', thumb: '', created: Date.now(), updated: Date.now() });
 async function wtLoad(){
   wdb = await new Promise(res => { try { const r = indexedDB.open('forest-escape-writes', 1); r.onupgradeneeded = () => r.result.createObjectStore('writes', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = r.onblocked = () => res(null); } catch (e) { res(null); } });
@@ -719,7 +881,7 @@ function makeWrite(kind){
   const b = bk, j = plotJournal(), k = kind || b.kind, w = newWrite(k), t = b.seed === 'think' && thinkOf(b.q), tree = b.seed === 'tree' && HUMAN.find(x => x.key === b.tree), fromGame = b.kind === 'game';
   const cut = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
   Object.assign(w, { seed: b.seed, by: b.by.trim(), q: b.q.trim(), know: t ? t[3] : tree ? tree.text : '', two: hasTwo() ? [b.a.trim(), b.b.trim()] : [], book: b.book.trim(), turn: b.book ? b.turn : '', poem: b.poem.map(x => x.trim()).filter(Boolean), img: b.img || '', title: fromGame ? b.title.trim() : '' });
-  if (fromGame || k === 'comic') { w.faces = [b.hero.icon, b.pal.icon]; if (tree && !fromGame) w.faces[1] = '🌳'; }
+  if (fromGame || k === 'comic') { w.faces = [b.hero.icon, b.pal.icon]; w.pics = [castSrc(b.hero.pic), castSrc(b.pal.pic)]; w.who = [b.hero.name.trim(), b.pal.name.trim()]; if (tree && !fromGame) w.faces[1] = '🌳'; }
   const cuts = ['start', 'problem', 'solve', 'end'].map(x => cut(b.cuts[x], 60)); if (fromGame) w.cuts = cuts.filter(Boolean);
   const E = j ? j.order.map(x => j.entries[x]).filter(jHas) : [], say = f => E.map(f).filter(Boolean).join('\n');
   if (k === 'comic') {
@@ -729,6 +891,9 @@ function makeWrite(kind){
     if (w.two.length && !cuts[1]) { P[0].note = cut(w.book ? '「' + w.book + '」을 읽다가' : w.q, 60); P[1].a = cut(w.two[0], 45); P[2].b = cut(w.two[1], 45); }
     if (w.img) P[0].img = w.img; w.img = '';
     E.slice(0, 4).forEach((e, i) => { P[i].img = e.img || e.draw; if (!P[i].note) P[i].note = cut(e.see || e.name, 60); });
+  } else if (k === 'sihwa') {
+    w.text = w.poem.join('\n'); w.scene = { 봄: 'spring', 여름: 'summer', 가을: 'autumn', 겨울: 'winter' }[b.season] || w.scene;
+    if (E.length) { w.text = w.text || (j.insight || '').slice(0, 300); w.cuts = E.map(e => cut(e.see || e.think, 60)).filter(Boolean).slice(0, 6); const p = E.find(e => e.img || e.draw); if (p && !w.img) { w.img = p.img || p.draw; w.paint = !!p.img; } }
   } else {
     if (E.length) { w.parts[k === 'essay' ? 0 : 2] = say(e => e.see); w.parts[k === 'essay' ? 2 : 1] = [say(e => e.think), j.answer, j.insight].filter(Boolean).join('\n'); const p = E.find(e => e.img || e.draw); if (p) w.img = p.img || p.draw; }
   }
@@ -738,27 +903,27 @@ function makeWrite(kind){
 function writeFrom(kind){ bk = Object.assign(newPlot('forest'), { kind: 'write' }); useJournal(jn.id); makeWrite(kind); }
 function openWrite(id, done){ const w = writes[id]; if (!w) return; toPage(FORMS[w.kind][1]); wr = w; wtTip = [0, 0, 0, 0]; wtView(done); }
 async function wtView(done, stay){
-  const w = wr, y = window.scrollY; wtPic = await Promise.all(w.kind === 'comic' ? w.panels.map(p => wtImg(p.img)) : []); if (wr !== w) return;
+  const w = wr, y = window.scrollY; wtPic = await Promise.all(w.kind === 'comic' ? w.panels.map(p => wtImg(p.img)) : w.kind === 'sihwa' ? [wtImg(w.img)] : []); wtFace = await Promise.all(w.kind === 'comic' ? w.pics.map(wtImg) : []); if (done && w.kind === 'sihwa') await handFonts(w); if (wr !== w) return;
   if (done) drawDone(); else drawWrite();
   window.scrollTo(0, stay ? y : 0);
 }
 const wtImg = src => new Promise(res => { if (!cPhoto(src)) { res(null); return; } const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 function wtSet(path, v){ const k = path.split('.'); let o = wr; while (k.length > 1) o = o[k.shift()]; o[k[0]] = v; wtSave(wr); }
-const wtHas = w => w.kind === 'comic' ? w.panels.some(p => p.img || p.a.trim() || p.b.trim() || p.note.trim()) : w.parts.some(x => x.trim());
+const wtHas = w => w.kind === 'comic' ? w.panels.some(p => p.img || p.a.trim() || p.b.trim() || p.note.trim()) : w.kind === 'sihwa' ? !!w.text.trim() : w.parts.some(x => x.trim());
 const wtName = w => w.title.trim() || '제목 없는 ' + FORMS[w.kind][1];
-function wtNext(){ if (!wtHas(wr)) { toast(wr.kind === 'comic' ? '한 컷이라도 채워 주세요' : '한 문장이라도 적어 주세요'); return; } wtView(true); }
+function wtNext(){ if (!wtHas(wr)) { toast(wr.kind === 'comic' ? '한 컷이라도 채워 주세요' : wr.kind === 'sihwa' ? '시를 한 줄이라도 적어 주세요' : '한 문장이라도 적어 주세요'); return; } wtView(true); }
 function wtAsk(i){ const L = PARTS[wr.kind][i][2]; wtTip[i] = (wtTip[i] + 1) % L.length; $id('tip' + i).textContent = L[wtTip[i]]; }
 function wtCount(){ const o = $id('wtcount'); if (!o) return; const n = wr.parts.join('').replace(/\n/g, '').length; o.textContent = n ? n + '자 · 200자 원고지로 약 ' + Math.max(1, Math.ceil(n / 200)) + '장' : ''; }
 function wtExample(){
   if ((wtHas(wr) || wr.title) && !confirm('적은 것을 지우고 예시로 채울까요?')) return;
   const x = JSON.parse(JSON.stringify(WRITE_EX[wr.kind])); wr.title = x.title;
-  if (x.parts) wr.parts = x.parts; else { wr.faces = x.faces; wr.panels = x.panels.map(p => ({ img: '', a: p[0], b: p[1], note: p[2] })); }
+  if (x.text) Object.assign(wr, x, { img: '' }); else if (x.parts) wr.parts = x.parts; else { wr.faces = x.faces; wr.panels = x.panels.map(p => ({ img: '', a: p[0], b: p[1], note: p[2] })); }
   wtSave(wr); wtView(); toast('예시를 채웠어요. 마음대로 바꿔 보세요');
 }
 function wtDel(){ if (!confirm('이 작품을 지울까요? 되돌릴 수 없어요.')) return; const id = wr.id; delete writes[id]; wtDirty.add(id); wtFlush(); renderHome(); }
 
 /* ----- 쓰는 화면 ----- */
-const trail3 = (w, at) => '<div class="ptrail">' + [SEEDS.find(s => s[0] === w.seed)[1] + ' 시작', w.kind === 'comic' ? '네 장면' : '글쓰기', '완성'].map((t, i) => '<span class="' + (i + 1 === at ? 'on' : i + 1 < at ? 'v' : '') + '">' + t + '</span>').join('') + '</div>';
+const trail3 = (w, at) => '<div class="ptrail">' + [SEEDS.find(s => s[0] === w.seed)[1] + ' 시작', w.kind === 'comic' ? '네 장면' : w.kind === 'sihwa' ? '시와 그림' : '글쓰기', '완성'].map((t, i) => '<span class="' + (i + 1 === at ? 'on' : i + 1 < at ? 'v' : '') + '">' + t + '</span>').join('') + '</div>';
 /* 글감: 누르면 펼쳐지는 한 줄 */
 function wtSource(w){
   const s = SEEDS.find(x => x[0] === w.seed), head = w.q || (w.book ? '「' + w.book + '」' : '') || w.poem[0] || '';
@@ -774,21 +939,22 @@ function aiCard(w){
     (w.aiNote ? '<details class="ainote" open><summary>AI가 남긴 말</summary><p>' + esc(w.aiNote) + '</p></details>' : '') + '</div>';
 }
 function drawWrite(){
-  const w = wr, c = w.kind === 'comic', head = c ? '네 장면으로 그려요' : w.kind === 'essay' ? '네 걸음으로 써요' : '네 문단이면 충분해요';
-  const face = i => '<select class="pface" aria-label="나오는 이 ' + (i + 1) + '" onchange="wtSet(\'faces.' + i + '\',this.value);wtView(false,true)">' + (FACES.includes(w.faces[i]) ? FACES : [w.faces[i], ...FACES]).map(x => '<option' + (x === w.faces[i] ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>';
+  const w = wr, c = w.kind === 'comic', v = w.kind === 'sihwa', head = c ? '네 장면으로 그려요' : v ? '그림에 시를 얹어요' : w.kind === 'essay' ? '네 걸음으로 써요' : '네 문단이면 충분해요';
+  const who = i => ({ icon: w.faces[i], pic: w.pics[i] }), face = i => '<div><div class="prow">' + faceBox(who(i), '나오는 이 ' + (i + 1), "wtSet('faces." + i + "',this.value);wtView(false,true)") + '<span class="muted">' + ['왼쪽', '오른쪽'][i] + '</span></div>' + faceBtns(String(i), who(i), 'wtFacePut') + '</div>';
   const line = (i, k, icon, ph, max) => '<div class="prow"><em class="who2" aria-hidden="true">' + icon + '</em><input maxlength="' + max + '" value="' + esc(w.panels[i][k]) + '" aria-label="' + (i + 1) + '컷 ' + ph + '" placeholder="' + ph + '" oninput="wtSet(\'panels.' + i + '.' + k + '\',this.value);cutShow(' + i + ')"></div>';
-  $id('home').innerHTML = '<div class="plot' + (c ? ' wide' : '') + '">' + trail3(w, 2) + '<div class="hello"><h2>' + head + '</h2><button class="ghost" onclick="wtExample()">' + ic('bulb') + '예시로 채우기</button></div>' + wtSource(w) +
-    '<div class="card two"><div><label style="margin-top:0">제목</label><input maxlength="40" value="' + esc(w.title) + '" placeholder="다 만든 뒤에 지어도 돼요" oninput="wtSet(\'title\',this.value)"></div><div><label>별명</label><input maxlength="12" value="' + esc(w.by) + '" placeholder="본명은 쓰지 않아요" oninput="wtSet(\'by\',this.value)"></div>' +
-      (c ? '<div><label>나오는 이</label><div class="prow">' + face(0) + face(1) + '</div></div>' : '') + '</div>' +
-    (c ? '<div class="cuts">' + w.panels.map((p, i) => '<div class="card cut"><b><i>' + (i + 1) + '</i>' + CUTS[i] + '</b><canvas id="cut' + i + '" width="800" height="600" role="img"></canvas>' + tipBtn('comic', i) +
-        line(i, 'a', esc(w.faces[0]), '왼쪽 말풍선', 45) + line(i, 'b', esc(w.faces[1]), '오른쪽 말풍선', 45) + line(i, 'note', '📝', '아래 설명', 60) +
+  $id('home').innerHTML = '<div class="plot' + (c || v ? ' wide' : '') + '">' + trail3(w, 2) + '<div class="hello"><h2>' + head + '</h2><button class="ghost" onclick="wtExample()">' + ic('bulb') + '예시로 채우기</button></div>' + wtSource(w) +
+    (v ? sihwaForm(w) : '<div class="card two"><div><label style="margin-top:0">제목</label><input maxlength="40" value="' + esc(w.title) + '" placeholder="다 만든 뒤에 지어도 돼요" oninput="wtSet(\'title\',this.value)"></div><div><label>별명</label><input maxlength="12" value="' + esc(w.by) + '" placeholder="본명은 쓰지 않아요" oninput="wtSet(\'by\',this.value)"></div>' +
+      '</div>' + (c ? '<div class="card"><label style="margin-top:0">나오는 이</label><div class="two">' + face(0) + face(1) + '</div></div>' : '')) +
+    (v ? '' : c ? '<div class="cuts">' + w.panels.map((p, i) => '<div class="card cut"><b><i>' + (i + 1) + '</i>' + CUTS[i] + '</b><canvas id="cut' + i + '" width="800" height="600" role="img"></canvas>' + tipBtn('comic', i) +
+        line(i, 'a', castTag(who(0), 'fmini'), '왼쪽 말풍선', 45) + line(i, 'b', castTag(who(1), 'fmini'), '오른쪽 말풍선', 45) + line(i, 'note', '📝', '아래 설명', 60) +
         picBtns('cf' + i, p.img, v => 'cutPut(' + i + ',' + (v || '&quot;&quot;') + ')', 'cutPad(' + i + ')', 'openArt(d=>cutPut(' + i + ',d))') + '</div>').join('') + '</div>'
       : PARTS[w.kind].map((x, i) => '<div class="card part"><label for="wp' + i + '" style="margin-top:0"><i>' + (i + 1) + '</i>' + x[0] + '</label><textarea id="wp' + i + '" rows="4" maxlength="1500" placeholder="' + x[1] + '" oninput="wtSet(\'parts.' + i + '\',this.value);wtCount()">' + esc(w.parts[i]) + '</textarea>' + tipBtn(w.kind, i) + '</div>').join('') +
         '<div class="card">' + (w.img ? '<img class="placephoto" src="' + cPhoto(w.img) + '" alt="글에 넣은 그림">' : '<b>그림 한 장</b><p class="help">없어도 괜찮아요.</p>') + picBtns('wf', w.img, v => '(wtSet(\'img\',' + (v || '&quot;&quot;') + '),wtView(false,true))', 'wtPad()', 'openArt(d=>(wtSet(\'img\',d),wtView(false,true)))') + '</div>') +
     aiCard(w) + '<div class="row"><span id="wtcount" class="muted" role="status"></span><button class="ghost" onclick="wtBlank()">' + ic('print') + '빈 종이로 인쇄</button></div>' +
     '<div class="shbar"><button class="ghost" onclick="renderHome()">닫기</button><button class="go" onclick="wtNext()">완성 보기</button></div></div>';
-  if (c) for (let i = 0; i < 4; i++) cutShow(i); else wtCount();
+  if (c) for (let i = 0; i < 4; i++) cutShow(i); else if (v) shShow(); else wtCount();
 }
+function wtFacePut(i, d){ wtSet('pics.' + i, d); wtView(false, true); }
 function cutPut(i, d){ wtSet('panels.' + i + '.img', d); wtView(false, true); }
 function cutPad(i){ openPad('', { old: wr.panels[i].img, ask: (i + 1) + '컷 · ' + CUTS[i] + (wr.panels[i].note ? ' · ' + wr.panels[i].note : ''), ok: '만화에 넣기', put: d => cutPut(i, d) }); }
 function wtPad(){ openPad('', { old: wr.img, ask: '글에 어울리는 장면을 그려 보세요.', ok: '글에 넣기', put: d => { wtSet('img', d); wtView(false, true); } }); }
@@ -797,6 +963,12 @@ function wtPad(){ openPad('', { old: wr.img, ask: '글에 어울리는 장면을
 const CUT_BG = [['#dcf0f3', '#b5d8b6', '#86b67f'], ['#e4e2ee', '#b3b8d0', '#878eac'], ['#fdf1d2', '#e2d08f', '#b3b566'], ['#fbe1d3', '#eeb99c', '#c98d6d']];
 function box(cx, x, y, w, h, r){ cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 function fitText(cx, t, max, lines, big, small){ let n = big, L; for (;; n -= 2) { cx.font = 'bold ' + n + 'px ' + VFONT; L = wrapText(cx, t, max); if (L.length <= lines || n <= small) return [n, L]; } }
+/* 투명한 인물은 그대로 세우고, 네모난 그림은 흰 테두리를 둘러 붙입니다 */
+function faceDraw(cx, im, x, y, h, cut){
+  const s = Math.min(h / im.height, h * 1.25 / im.width), W = im.width * s, H = im.height * s;
+  if (!cut) { cx.save(); cx.shadowColor = 'rgba(20,48,42,.35)'; cx.shadowBlur = 12; cx.fillStyle = '#fff'; box(cx, x - W / 2 - 7, y - H - 13, W + 14, H + 14, 14); cx.fill(); cx.restore(); cx.save(); box(cx, x - W / 2, y - H - 6, W, H, 9); cx.clip(); cx.drawImage(im, x - W / 2, y - H - 6, W, H); cx.restore(); return; }
+  cx.save(); cx.fillStyle = 'rgba(20,48,42,.2)'; cx.beginPath(); cx.ellipse(x, y - 4, W * .38, 9, 0, 0, 7); cx.fill(); cx.drawImage(im, x - W / 2, y - H, W, H); cx.restore();
+}
 function cutDraw(cx, w, i, im){
   const p = w.panels[i], a = p.a.trim(), b = p.b.trim(), note = p.note.trim(), T = CUT_BG[i], N = note ? fitText(cx, note, 730, 2, 32, 22) : null, foot = N ? N[1].length * N[0] * 1.35 + 30 : 0, H = 600 - foot;
   cx.save(); cx.fillStyle = T[0]; cx.fillRect(0, 0, 800, 600);
@@ -806,8 +978,8 @@ function cutDraw(cx, w, i, im){
     for (const [x, y, r] of [[90 + i * 40, 330, 46], [690 - i * 55, 310, 58], [430 + i * 20, 345, 34]]) { cx.fillStyle = '#7a5b41'; cx.fillRect(x - r / 7, y, r / 3.5, r * 1.3); cx.fillStyle = T[2]; cx.beginPath(); cx.arc(x, y - r * .4, r, 0, 7); cx.fill(); }
     cx.fillStyle = T[2]; cx.beginPath(); cx.moveTo(0, 470); cx.quadraticCurveTo(400, 410, 800, 470); cx.lineTo(800, 600); cx.lineTo(0, 600); cx.fill();
     cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#14302a';
-    const who = !!a === !!b ? [[w.faces[0], 215, 170], [w.faces[1], 585, 170]] : a ? [[w.faces[0], 300, 250], [w.faces[1], 660, 110]] : [[w.faces[1], 500, 250], [w.faces[0], 140, 110]];
-    for (const [f, x, n] of who) { cx.save(); cx.translate(x, H - 8 - n * .17); if (x < 400) cx.scale(-1, 1); cx.font = n + 'px ' + VFONT; cx.fillText(f, 0, 0); cx.restore(); } // 왼쪽 친구는 오른쪽을 보게 뒤집습니다
+    const who = !!a === !!b ? [[0, 215, 170], [1, 585, 170]] : a ? [[0, 300, 250], [1, 660, 110]] : [[1, 500, 250], [0, 140, 110]];
+    for (const [k, x, n] of who) { const f = w.faces[k], pic = wtFace[k]; if (pic) { faceDraw(cx, pic, x, H - 6, n * (cutout(w.pics[k]) ? 1.45 : 1.1), cutout(w.pics[k])); continue; } cx.save(); cx.translate(x, H - 8 - n * .17); if (x < 400) cx.scale(-1, 1); cx.font = n + 'px ' + VFONT; cx.fillText(f, 0, 0); cx.restore(); } // 왼쪽 친구는 오른쪽을 보게 뒤집습니다
   }
   const bub = (t, right, wide) => {
     const [n, L] = fitText(cx, t, wide ? 560 : 312, wide ? 3 : 4, 38, 24), bw = Math.max(110, ...L.map(l => cx.measureText(l).width)) + 48, bh = L.length * n * 1.3 + 34, x = right ? 776 - bw : 24, y = right && !wide ? 44 : 22, tx = right ? x + bw * .62 : x + bw * .38;
@@ -837,17 +1009,19 @@ function comicCanvas(w, pics, blank){
 
 /* ----- 완성 화면 ----- */
 const AI_LINE = '만드는 동안 AI의 도움을 받았어요';
-const wtParas = w => w.parts.flatMap(x => x.split(/\n+/)).map(x => x.trim()).filter(Boolean);
-const wtPlain = w => [wtName(w), w.by.trim(), '', ...wtParas(w).map(x => x + '\n'), w.ai ? AI_LINE + '.' : ''].join('\n').trim();
+const wtParas = w => w.kind === 'sihwa' ? shLines(w).filter(Boolean) : w.parts.flatMap(x => x.split(/\n+/)).map(x => x.trim()).filter(Boolean);
+const wtPlain = w => [wtName(w), w.by.trim(), '', ...(w.kind === 'sihwa' ? [...shLines(w), ''] : wtParas(w).map(x => x + '\n')), w.ai ? AI_LINE + '.' : ''].join('\n').trim();
 const wtSpeak = () => speakText(wr.kind === 'comic' ? wtName(wr) + '. ' + wr.panels.map(cutText).join('. ') : wtName(wr) + '. ' + wtParas(wr).join(' '));
 let wtOut = null;
 function drawDone(){
-  const w = wr, c = w.kind === 'comic';
-  if (c) { wtOut = comicCanvas(w, wtPic); const s = document.createElement('canvas'), k = 400 / wtOut.width; s.width = 400; s.height = Math.round(Math.min(wtOut.height * k, 460)); s.getContext('2d').drawImage(wtOut, 0, 0, 400, wtOut.height * k); w.thumb = s.toDataURL('image/jpeg', .7); wtSave(w); }
-  $id('home').innerHTML = '<div class="plot">' + trail3(w, 3) + '<div class="hello"><h2>완성했어요</h2>' + (c ? '<div class="seg" role="group" aria-label="모양">' + ['네모로', '길게'].map((t, i) => '<button class="' + (!!i === w.tall ? 'on' : '') + '" aria-pressed="' + (!!i === w.tall) + '" onclick="wtSet(\'tall\',' + !!i + ');wtView(true,true)">' + t + '</button>').join('') + '</div>' : '') + '</div>' +
-    (c ? '<img class="comic" alt="' + esc(wtName(w) + '. ' + w.panels.map(cutText).join('. ')) + '" src="' + wtOut.toDataURL('image/jpeg', .85) + '">'
+  const w = wr, v = w.kind === 'sihwa', c = v || w.kind === 'comic';
+  if (v) { wtOut = sihwaCanvas(w, wtPic[0]); w.thumb = toJpeg(wtOut, 640, .82); wtSave(w); }
+  else if (c) { wtOut = comicCanvas(w, wtPic); const s = document.createElement('canvas'), k = 400 / wtOut.width; s.width = 400; s.height = Math.round(Math.min(wtOut.height * k, 460)); s.getContext('2d').drawImage(wtOut, 0, 0, 400, wtOut.height * k); w.thumb = s.toDataURL('image/jpeg', .7); wtSave(w); }
+  $id('home').innerHTML = '<div class="plot">' + trail3(w, 3) + '<div class="hello"><h2>완성했어요</h2>' + (c && !v ? '<div class="seg" role="group" aria-label="모양">' + ['네모로', '길게'].map((t, i) => '<button class="' + (!!i === w.tall ? 'on' : '') + '" aria-pressed="' + (!!i === w.tall) + '" onclick="wtSet(\'tall\',' + !!i + ');wtView(true,true)">' + t + '</button>').join('') + '</div>' : '') + '</div>' +
+    (c ? '<img class="comic' + (v ? ' tall' : '') + '" alt="' + esc(v ? shAlt(w) : wtName(w) + '. ' + w.panels.map(cutText).join('. ')) + '" src="' + wtOut.toDataURL('image/jpeg', .85) + '">'
       : '<article class="paper art2 ' + w.kind + '">' + (w.kind === 'column' ? '<span class="kick">기고</span>' : '') + '<h1>' + esc(wtName(w)) + '</h1>' + (w.by.trim() ? '<p class="by2">' + esc(w.by) + '</p>' : '') + (cPhoto(w.img) ? '<img src="' + w.img + '" alt="">' : '') + '<div>' + wtParas(w).map(x => '<p>' + esc(x) + '</p>').join('') + '</div>' + (w.ai ? '<p class="by2">' + AI_LINE + '</p>' : '') + '</article>') +
-    '<div class="row"><button onclick="wtSpeak()">' + ic('speaker') + '들어 보기</button>' + (c ? '<button class="ghost" onclick="wtPrint()">' + ic('print') + '인쇄</button>' : '<button class="ghost" onclick="copyText(wtPlain(wr),this)">글 복사</button>') + '</div>' +
+    '<div class="row"><button onclick="wtSpeak()">' + ic('speaker') + '들어 보기</button>' + (c ? '<button class="ghost" onclick="wtPrint()">' + ic('print') + '인쇄</button>' : '') + (c && !v ? '' : '<button class="ghost" onclick="copyText(wtPlain(wr),this)">글 복사</button>') + '</div>' +
+    (v ? '<div class="card"><b style="font-size:1.12rem">시화전 이름표</b><label>노래나 낭독 주소 <span class="muted">없어도 돼요</span></label><input type="url" maxlength="100" value="' + esc(w.link) + '" placeholder="https://" oninput="wtSet(\'link\',this.value.trim());$id(\'lkno\').hidden=!this.value.trim()||!!linkOk(this.value)"><p class="help" id="lkno"' + (!w.link || linkOk(w.link) ? ' hidden' : '') + '>https:// 로 시작하는 100자 안의 주소만 QR이 돼요.</p><p class="help">적으면 이름표에 QR이 들어가요. 이 기기의 시화가 한 장에 여덟 개씩 모여요.</p><button onclick="printTags()">' + ic('print') + '이름표 인쇄</button></div>' : '') +
     '<label class="chk"><input type="checkbox"' + (w.ai ? ' checked' : '') + ' onchange="wtSet(\'ai\',this.checked);wtView(true,true)"> AI의 도움을 받았다고 밝히기</label>' +
     (w.kind === 'column' ? '<div class="card"><b>보내기 전에</b><ul class="checks"><li><span>본 것과 내 생각을 나누어 적었나요?</span></li><li><span>숫자와 남의 말이 어디에서 왔는지 밝혔나요?</span></li><li><span>신문에 보낼 때 이름과 연락처는 어른과 함께 적어요.</span></li></ul></div>' : '') +
     hangHtml(w) + '<button class="danger" onclick="wtDel()">' + ic('trash') + '이 작품 지우기</button>' +
@@ -856,17 +1030,19 @@ function drawDone(){
 function wtFile(){ const n = safeName(wtName(wr)); wtOut.toBlob(b => { saveBlob(b, n + '.jpg'); toast('그림으로 저장했어요'); }, 'image/jpeg', .92); }
 function wtPrint(){
   const w = wr, col = w.kind === 'column';
-  openPrint(sheetHtml(wtName(w), w.kind === 'comic' ? '<img src="' + wtOut.toDataURL('image/jpeg', .92) + '" style="display:block;margin:auto;max-width:100%;max-height:255mm" alt="">'
+  openPrint(sheetHtml(wtName(w), w.kind === 'comic' || w.kind === 'sihwa' ? '<img src="' + wtOut.toDataURL('image/jpeg', .92) + '" style="display:block;margin:auto;max-width:100%;max-height:255mm" alt="">'
     : (col ? '<p style="margin:0;font-weight:bold;border-bottom:3px solid #222;padding-bottom:4px">기고</p>' : '') + '<h1 style="font-size:' + (col ? 30 : 26) + 'px;margin:18px 0 6px' + (col ? '' : ';text-align:center') + '">' + esc(wtName(w)) + '</h1><p style="text-align:' + (col ? 'left' : 'right') + ';color:#444">' + esc(w.by) + '</p>' +
       (cPhoto(w.img) ? '<p style="text-align:center"><img src="' + w.img + '" style="max-width:70%;max-height:300px;border-radius:6px" alt=""></p>' : '') + '<div style="line-height:1.95;font-size:17px' + (col ? ';column-count:2;column-gap:28px' : '') + '">' + wtParas(w).map(x => '<p style="margin:0 0 12px;text-indent:1em">' + esc(x) + '</p>').join('') + '</div>' + (w.ai ? '<p style="color:#555;font-size:14px">' + AI_LINE + '</p>' : '')), FORMS[w.kind][1] + '-' + wtName(w));
 }
 function wtBlank(){
   const w = wr;
+  if (w.kind === 'sihwa') { openPrint(sheetHtml('시화', '<h1>시화</h1><p>제목 ______________________________ &nbsp; 별명 ______________</p>' + (w.q ? '<div class="box" style="min-height:0">글감: ' + esc(w.q) + '</div>' : '') + '<div style="border:2px solid #444;border-radius:6px;padding:10px 26px;break-inside:avoid;height:' + (w.q ? 196 : 210) + 'mm;box-sizing:border-box">' + '<div style="border-bottom:1px dotted #999;height:11mm"></div>'.repeat(7) + '<p style="color:#666;font-size:14px;margin:8px 0 0">시를 적고, 그 아래에 그림을 그려요. 글 뒤의 하늘은 물을 많이 섞어 옅게 칠해요.</p></div>'), '빈 시화'); return; }
   openPrint(sheetHtml(FORMS[w.kind][1], w.kind === 'comic' ? '<img src="' + comicCanvas(Object.assign({}, w, { tall: false }), [], true).toDataURL('image/png') + '" style="display:block;margin:auto;max-width:100%" alt="빈 네 컷"><p style="text-align:center">' + (w.q ? '글감: ' + esc(w.q) : '누가 · 어디에서 · 무슨 일이 · 어떻게 끝났나요?') + '</p>'
     : '<h1>' + FORMS[w.kind][1] + '</h1><p>제목 ______________________________ &nbsp; 별명 ______________</p>' + (w.q ? '<div class="box">글감: ' + esc(w.q) + (w.know ? '<br>' + esc(w.know) : '') + '</div>' : '') + PARTS[w.kind].map((x, i) => '<div style="page-break-inside:avoid"><h2>' + (i + 1) + '. ' + x[0] + ' <span style="font-weight:normal;font-size:14px;color:#555">' + x[2][0] + '</span></h2>' + '<div class="line"></div>'.repeat(4) + '</div>').join('')), '빈 ' + FORMS[w.kind][1]);
 }
 /* 전시에 걸 때는 한 컷, 한 문단이 한 장이 됩니다 */
 function wtScenes(w){
+  if (w.kind === 'sihwa') return wtHas(w) ? [{ title: wtName(w), icon: '🖼️', img: toJpeg(wtOut || sihwaCanvas(w, wtPic[0]), 1200, .82), say: shLines(w).join('\n') + (w.ai ? '\n\n' + AI_LINE + '.' : '') }] : [];
   const c = w.kind === 'comic', one = document.createElement('canvas'); one.width = 800; one.height = 600;
   const L = c ? w.panels.map((p, i) => { cutDraw(one.getContext('2d'), w, i, wtPic[i]); return { title: (i + 1) + '컷', icon: '🎞️', img: one.toDataURL('image/jpeg', .8), say: [p.note.trim(), p.a.trim() && '“' + p.a.trim() + '”', p.b.trim() && '“' + p.b.trim() + '”'].filter(Boolean).join('\n') }; }) : PARTS[w.kind].map((x, i) => ({ title: x[0], icon: ['👀', '💭', '🌱', '✨'][i], img: '', say: w.parts[i].trim() })).filter(s => s.say);
   if (!c && L.length && cPhoto(w.img)) L[0].img = w.img; if (w.ai && L.length) L[L.length - 1].say = (L[L.length - 1].say + '\n\n' + AI_LINE + '.').trim();
@@ -874,10 +1050,176 @@ function wtScenes(w){
 }
 const wtFirst = w => { const t = w.kind === 'comic' ? w.panels.map(p => p.note || p.a || p.b).find(Boolean) : wtParas(w)[0]; return (t || w.q || FORMS[w.kind][2]).slice(0, 60); };
 function writeTile(w){
-  const id = w.id, img = cPhoto(w.kind === 'comic' ? w.thumb : w.img);
+  const id = w.id, img = cPhoto(w.kind === 'comic' || w.kind === 'sihwa' ? w.thumb : w.img);
   return '<article class="tile"><button class="cover" onclick="openWrite(\'' + id + '\',' + wtHas(w) + ')" aria-label="' + esc(wtName(w)) + ' 보기">' + (img ? '<img src="' + img + '" alt="" style="object-position:top">' : '<span class="wcov"><span>' + esc(wtFirst(w)) + '</span></span>') + '</button><div class="tb"><div><b>' + esc(wtName(w)) + '</b><span class="muted">' + FORMS[w.kind][1] + ' · ' + jDate(w.created) + '</span></div><button onclick="openWrite(\'' + id + '\')">' + ic('pencil') + '고치기</button></div></article>';
 }
 
+/* ===================== 시화: 그림 위에 시 한 편 (1200 × 1600) ===================== */
+const SCENES = [['spring', '봄'], ['summer', '여름'], ['autumn', '가을'], ['winter', '겨울']];
+const LOOKS = [['sky', '하늘에'], ['side', '옆에'], ['diary', '그림일기'], ['night', '밤빛']];
+const HANDS = [['clear', '또박또박'], ['brush', '붓글씨'], ['hand', '손글씨'], ['book', '바탕글씨']];
+const SKIES = ['🌞', '⛅', '☁️', '🌧️', '❄️'];
+const HFONT = { brush: 'Nanum Brush Script', hand: 'Nanum Pen Script', book: 'Gowun Batang' };
+const hf = k => k === 'clear' ? n => 'bold ' + n + 'px ' + VFONT : n => (k === 'book' ? 'bold ' : '') + n + 'px "' + HFONT[k] + '",' + VFONT;
+let hfReady = null;
+/* 붓글씨와 손글씨는 시화를 열 때만 받아 옵니다. 인터넷이 없으면 기본 글씨로 그립니다 */
+async function handFonts(w){
+  const need = w.font === 'clear' ? [w.look === 'diary' ? 'hand' : 'brush'] : [w.font], text = (w.title + w.text + w.date + w.by + '글—').replace(/\s/g, '') || '가', late = ms => new Promise(r => setTimeout(() => r(false), ms));
+  if (!document.fonts) return;
+  if (!hfReady) hfReady = new Promise(r => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.onload = () => r(true); l.onerror = () => { l.remove(); hfReady = null; r(false); }; l.href = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Nanum+Brush+Script&family=Nanum+Pen+Script&display=swap'; document.head.appendChild(l); });
+  if (await Promise.race([hfReady, late(4000)])) await Promise.race([Promise.all(need.map(k => document.fonts.load(hf(k)(40), text))).catch(() => {}), late(5000)]);
+}
+
+/* ----- 수채화로 칠하기 ----- */
+const sm = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+const rndOf = s => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
+function shNoise(seed){
+  const T = Array.from({ length: 4096 }, rndOf(seed)), at = (x, y) => T[((x & 63) + (y & 63) * 64)];
+  return (x, y) => { const a = Math.floor(x), b = Math.floor(y), u = sm(0, 1, x - a), v = sm(0, 1, y - b); return (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v; };
+}
+/* 비슷한 색끼리 뭉쳐 붓 자국처럼 만들고, 물을 탄 듯 맑게 합니다 */
+function waterPaint(c, size){
+  const w = c.width, h = c.height, x = c.getContext('2d', { willReadFrequently: true }), I = x.getImageData(0, 0, w, h), d = I.data, W = w + 1, S = [0, 1, 2, 3, 4].map(() => new Float64Array(W * (h + 1))), R = size || Math.max(3, Math.round(Math.max(w, h) / 210)), n = shNoise(7);
+  for (let j = 0; j < h; j++) { const s = [0, 0, 0, 0, 0]; for (let i = 0; i < w; i++) { const p = (j * w + i) * 4, r = d[p], g = d[p + 1], b = d[p + 2], l = r * .3 + g * .59 + b * .11, V = [r, g, b, l, l * l], q = (j + 1) * W + i + 1; for (let k = 0; k < 5; k++) { s[k] += V[k]; S[k][q] = S[k][q - W] + s[k]; } } }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    let best = Infinity, worst = 0, B = null;
+    for (let q = 0; q < 4; q++) {
+      const x0 = q & 1 ? i : Math.max(0, i - R), x1 = (q & 1 ? Math.min(w - 1, i + R) : i) + 1, y0 = q & 2 ? j : Math.max(0, j - R), y1 = (q & 2 ? Math.min(h - 1, j + R) : j) + 1, m = (x1 - x0) * (y1 - y0), a = y0 * W, b = y1 * W;
+      const sum = k => S[k][b + x1] - S[k][a + x1] - S[k][b + x0] + S[k][a + x0], L = sum(3) / m, v = sum(4) / m - L * L;
+      if (v > worst) worst = v; if (v < best) { best = v; B = [a, b, x0, x1, m]; }
+    }
+    const [a, b, x0, x1, m] = B, r = (S[0][b + x1] - S[0][a + x1] - S[0][b + x0] + S[0][a + x0]) / m, g = (S[1][b + x1] - S[1][a + x1] - S[1][b + x0] + S[1][a + x0]) / m, bl = (S[2][b + x1] - S[2][a + x1] - S[2][b + x0] + S[2][a + x0]) / m;
+    const av = (r + g + bl) / 3, pool = (n(i / 90, j / 90) - .5) * 26 + (n(i / 13, j / 13) - .5) * 12, edge = Math.min(20, Math.sqrt(worst) * .32), p = (j * w + i) * 4;
+    const f = v => { v = av + (v - av) * 1.2; v = 255 - (255 - v) * .86; return v + pool * (1 - v / 300) - edge; };
+    d[p] = f(r); d[p + 1] = f(g); d[p + 2] = f(bl); d[p + 3] = 255;
+  }
+  const O = x.createImageData(w, h), from = new Uint32Array(d.buffer), to = new Uint32Array(O.data.buffer), z = R * 1.9;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = Math.round(i + (n(i / 15, j / 15) - .5) * z * 2 + (n(i / 5 + 9, j / 5) - .5) * z), b = Math.round(j + (n(i / 15 + 31, j / 15 + 17) - .5) * z * 2 + (n(i / 5, j / 5 + 23) - .5) * z); to[j * w + i] = from[(b < 0 ? 0 : b >= h ? h - 1 : b) * w + (a < 0 ? 0 : a >= w ? w - 1 : a)]; }
+  x.putImageData(O, 0, 0); return c;
+}
+/* 사진이 없을 때 쓰는 네 계절의 숲 (직접 그린 그림) */
+function shScene(k){
+  const c = cvOf(900, 1200), x = c.getContext('2d'), R = rndOf({ spring: 21, summer: 34, autumn: 55, winter: 89 }[k] || 55), W = 900, H = 1200;
+  const P = { spring: [['#93c5e4', '#fdf1ea'], ['#cfe0d2', '#aecfa6', '#8bb87f'], ['#c3d992', '#8fb860'], ['#f7c3d2', '#f29bb8', '#fde3ea', '#e98bac'], '#6b4c3b', ['#f6d23c', '#ffffff', '#f2a0bd'], 0],
+    summer: [['#74b7e3', '#ecf7f5'], ['#bcdad3', '#8cbc9f', '#609e76'], ['#a4cc6c', '#5f9a48'], ['#4f9148', '#78b557', '#a6cf66', '#37743f'], '#5f4636', ['#ffffff', '#f7e06a', '#ffffff'], 1],
+    autumn: [['#86bbe2', '#fff1dd'], ['#dbd2bd', '#d3a672', '#b07a48'], ['#dcac58', '#b87d38'], ['#e2612b', '#f29732', '#c93a2a', '#f8c64c'], '#553b2e', ['#e2612b', '#f6c04a', '#c93a2a'], 1],
+    winter: [['#93b0cb', '#f1f2f4'], ['#e2e9ef', '#c6d3de', '#a8b9c8'], ['#ffffff', '#e4ecf3'], ['#ffffff', '#eef4f9'], '#4c4340', ['#c9464a', '#ffffff', '#c9464a'], 0] }[k];
+  const [sky, hill, land, leaf, bark, dot, water] = P, blob = (a, b, r, col, al) => { x.globalAlpha = al; x.fillStyle = col; x.beginPath(); x.ellipse(a, b, r, r * (.7 + R() * .4), R() * 3, 0, 7); x.fill(); };
+  let g = x.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, sky[0]); g.addColorStop(1, sky[1]); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9; i++) { const a = R() * W, b = 60 + R() * 420; for (let j = 0; j < 46; j++) blob(a + (R() - .5) * (R() + .3) * 260, b + (R() - .5) * 50, 12 + R() * 34, '#fff', .075); }
+  x.globalAlpha = 1;
+  hill.forEach((col, i) => { const y0 = 600 + i * 48, p = R() * 9; x.fillStyle = col; x.beginPath(); x.moveTo(0, H); for (let a = 0; a <= W; a += 10) x.lineTo(a, y0 + Math.sin(a / 130 + p) * 42 + Math.sin(a / 47 + p * 2) * 13); x.lineTo(W, H); x.fill(); for (let j = 0; j < 70; j++) blob(R() * W, y0 + 40 + R() * 70, 8 + R() * 16, i ? leaf[Math.floor(R() * leaf.length)] : col, i === 2 ? .35 : .12); });
+  x.globalAlpha = 1;
+  if (water) { g = x.createLinearGradient(0, 770, 0, 950); g.addColorStop(0, '#dcebf0'); g.addColorStop(1, '#7fb0cd'); x.fillStyle = g; x.fillRect(0, 770, W, 200); for (let i = 0; i < 150; i++) { x.globalAlpha = .16; x.fillStyle = [...leaf, '#fff', '#fff', hill[1]][Math.floor(R() * (leaf.length + 3))]; x.fillRect(R() * W - 40, 775 + R() * 180, 30 + R() * 120, 3 + R() * 6); } x.globalAlpha = 1; }
+  g = x.createLinearGradient(0, 880, 0, H); g.addColorStop(0, land[0]); g.addColorStop(1, land[1]); x.fillStyle = g; x.beginPath(); x.moveTo(0, H); for (let a = 0; a <= W; a += 10) x.lineTo(a, 948 - a * .055 + Math.sin(a / 120) * 14); x.lineTo(W, H); x.fill();
+  // 굽은 오솔길
+  x.fillStyle = k === 'winter' ? '#cfdbe6' : '#ecd9b0'; x.globalAlpha = .85; x.beginPath(); x.moveTo(170, H); x.bezierCurveTo(300, 1090, 560, 1060, 470, 925); x.lineTo(506, 922); x.bezierCurveTo(640, 1060, 430, 1100, 420, H); x.fill(); x.globalAlpha = 1;
+  const tree = (X, Y, size, wide) => {
+    const tips = [], go = (a, b, t, l, w, n) => { const a2 = a + Math.cos(t) * l, b2 = b + Math.sin(t) * l; x.strokeStyle = bark; x.lineCap = 'round'; x.lineWidth = w; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo((a + a2) / 2 + (R() - .5) * l * .3, (b + b2) / 2, a2, b2); x.stroke(); if (n < 4) tips.push([a2, b2, n]); if (!n) return; const m = R() > .55 ? 3 : 2; for (let i = 0; i < m; i++) go(a2, b2, t + (i - (m - 1) / 2) * (.62 + R() * .3) + (R() - .5) * .22, l * (.66 + R() * .16), w * .62, n - 1); };
+    x.globalAlpha = .42; x.fillStyle = k === 'winter' ? '#b9c9d8' : land[1]; x.beginPath(); x.ellipse(X - wide, Y + wide * .1, wide * 5.2, wide * .55, 0, 0, 7); x.fill(); x.globalAlpha = 1; go(X, Y + wide * .2, -1.62, size, wide, 5);
+    if (k === 'winter') { for (const [a, b] of tips) for (let i = 0; i < 4; i++) blob(a + (R() - .5) * size * .3, b + (R() - .5) * size * .2, size * .016 + R() * size * .034, leaf[Math.floor(R() * 2)], .85); }
+    else for (let pass = 0; pass < 3; pass++) for (const [a, b] of tips) for (let i = 0; i < 6; i++) { const u = R() * 6.3, v = Math.sqrt(R()) * size * (.36 - pass * .05); blob(a + Math.cos(u) * v, b + Math.sin(u) * v * .74 - pass * size * .03, size * (.052 - pass * .013) + R() * size * .03, leaf[pass === 2 ? (R() > .5 ? 3 : 1) : Math.floor(R() * leaf.length)], pass ? .7 : .34); }
+    x.globalAlpha = 1;
+  };
+  tree(96, 900, 74, 13); tree(212, 872, 48, 8); tree(700, 1040, 168, 38);
+  for (let i = 0; i < 420; i++) { const y = 950 + Math.pow(R(), .8) * 250, s = (y - 900) / 200; if (k !== 'winter') { x.globalAlpha = .5; x.strokeStyle = R() > .5 ? land[0] : land[1]; x.lineWidth = 2 + s * 2; const a = R() * W; x.beginPath(); x.moveTo(a, y); x.lineTo(a + (R() - .5) * 14, y - 12 - s * 16); x.stroke(); } if (i % (k === 'winter' ? 9 : 2) === 0) blob(R() * W, y, 2.5 + s * 5, dot[Math.floor(R() * 3)], .9); }
+  for (let i = 0; i < (k === 'winter' ? 170 : k === 'summer' ? 0 : 60); i++) blob(R() * W, 120 + R() * 900, 3 + R() * 6, k === 'winter' ? '#fff' : leaf[Math.floor(R() * leaf.length)], .85);
+  x.globalAlpha = 1; return c;
+}
+
+/* ----- 글 자리 잡기와 한 장으로 그리기 ----- */
+const shLines = w => String(w.text || '').split('\n').map(l => l.trim()).join('\n').replace(/^\n+|\n+$/g, '').replace(/\n{3,}/g, '\n\n').split('\n');
+function shLay(x, w){
+  const look = w.look, dia = look === 'diary', mid = look === 'night', side = look === 'side', X = mid ? 600 : 118, max = side ? 540 : 964, t = dia ? '' : w.title.trim(), tf = hf(w.font === 'clear' ? 'brush' : w.font), bf = hf(w.font === 'clear' && dia ? 'hand' : w.font), thin = w.font === 'brush' || w.font === 'hand' || (dia && w.font === 'clear'), lh = (thin ? 1.3 : 1.66) - (shLines(w).length > 18 ? .24 : 0);
+  let ts = w.font === 'book' ? 92 : 138, TL = [], rows = [], s = dia ? (thin ? 92 : 60) : thin ? 78 : 52, h = 0, wide = 0;
+  if (t) for (;; ts -= 4) { x.font = tf(ts); TL = wrapText(x, t, max); if (TL.length <= (ts > 88 ? 1 : 2) || ts <= 44) break; }
+  const th = TL.length * ts * 1.06, room = (dia ? 800 : side || mid ? 1230 : 960) - (t ? th + 40 : 0);
+  for (;; s -= 2) {
+    x.font = bf(s); rows = []; let bent = false; h = 0; wide = 0;
+    for (const l of shLines(w)) { if (!l) { rows.push(''); h += s * lh * .62; continue; } const L = wrapText(x, l, max); bent = bent || L.length > 1; for (const z of L) { rows.push(z); h += s * lh; wide = Math.max(wide, x.measureText(z).width); } }
+    if ((h <= room && (!bent || s <= (thin ? 52 : 38))) || (s <= (thin ? 40 : 30) && h + s * 1.5 <= (dia ? 1250 : 1390 - (t ? th + 40 : 0))) || s <= 14) break;
+  }
+  x.font = tf(ts); for (const z of TL) wide = Math.max(wide, x.measureText(z).width);
+  const by = w.by.trim() && !dia ? s * 1.5 : 0, all = (t ? th + 40 : 0) + h + by, top = dia ? 250 : mid ? Math.max(120, 760 - all / 2) : 104;
+  return { X, mid, dia, side, tf, bf, ts, TL, th, rows, s, lh, wide, top, bottom: top + all, body: top + (t ? th + 40 : 0) };
+}
+let shArt = { key: '', cv: null };
+/* 그림은 한 번만 칠해 두고, 글을 고칠 때는 다시 칠하지 않습니다 */
+function shPaint(w, im){
+  const key = im ? w.id + im.src.length + im.src.slice(-80) + w.paint : 'scene ' + w.scene; if (shArt.key === key) return shArt.cv;
+  let c; if (im) { c = canvasFromImage(im, 1200); if (w.paint) waterPaint(c); } else c = waterPaint(shScene(w.scene), 2);
+  shArt = { key, cv: c }; return c;
+}
+function sihwaCanvas(w, im){
+  const W = 1200, H = 1600, c = cvOf(W, H), x = c.getContext('2d'), L = shLay(x, w), art = shPaint(w, im), a = cvOf(W, H), ax = a.getContext('2d'), night = L.mid;
+  x.fillStyle = '#fffefb'; x.fillRect(0, 0, W, H);
+  // 가로로 긴 그림은 글 아래쪽에 놓고, 세로로 긴 그림은 종이를 가득 채웁니다
+  const top = night || L.side ? 0 : Math.max(0, Math.min(H - W * art.height / art.width, L.bottom - 170)), s = Math.max(W / art.width, (H - top) / art.height);
+  ax.imageSmoothingQuality = 'high'; ax.save(); ax.beginPath(); ax.rect(0, top, W, H - top); ax.clip(); ax.drawImage(art, (W - art.width * s) / 2, top + (H - top - art.height * s) / 2, art.width * s, art.height * s); ax.restore();
+  if (night) { ax.globalCompositeOperation = 'source-atop'; ax.fillStyle = 'rgba(14,24,34,.44)'; ax.fillRect(0, 0, W, H); const g = ax.createRadialGradient(600, 700, 100, 600, 700, 1000); g.addColorStop(0, 'rgba(10,18,26,.3)'); g.addColorStop(1, 'rgba(10,18,22,0)'); ax.fillStyle = g; ax.fillRect(0, 0, W, H); }
+  // 물감이 번진 가장자리와, 글 뒤로 옅어지는 하늘
+  const m = cvOf(300, 400), mx = m.getContext('2d'), I = mx.createImageData(300, 400), n = shNoise(97), rx = L.X + L.wide;
+  for (let j = 0; j < 400; j++) for (let i = 0; i < 300; i++) {
+    const X = i * 4 + 2, Y = j * 4 + 2, k = n(X / 170, Y / 170) * .55 + n(X / 48, Y / 48) * .3 + n(X / 17, Y / 17) * .15; let v = sm(0, 16, Math.min(X, W - X, Y, H - Y) - 20 - k * 46);
+    if (top) v *= sm(top, top + 230, Y - (k - .5) * 190);
+    if (!night) { const fy = L.side ? 0 : sm(L.bottom - 30, L.bottom + 250, Y + (k - .5) * 230), fx = sm(rx + 10, rx + 330, X + (k - .5) * 200); v *= .14 + .86 * Math.max(fy, fx); }
+    I.data[(j * 300 + i) * 4 + 3] = v * 255;
+  }
+  mx.putImageData(I, 0, 0); ax.globalCompositeOperation = 'destination-in'; ax.drawImage(m, 0, 0, W, H); x.drawImage(a, 0, 0);
+  // 종이결
+  const p = cvOf(160, 160), px = p.getContext('2d'), J = px.createImageData(160, 160), R = rndOf(5); for (let i = 0; i < 160 * 160; i++) { const v = 238 + R() * 17; J.data[i * 4] = J.data[i * 4 + 1] = v; J.data[i * 4 + 2] = v - 2; J.data[i * 4 + 3] = 255; } px.putImageData(J, 0, 0);
+  x.globalCompositeOperation = 'multiply'; x.fillStyle = x.createPattern(p, 'repeat'); x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over';
+  // 글
+  const ink = night ? '#fffdf4' : '#1c2622'; x.textAlign = night ? 'center' : 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = ink; x.shadowColor = night ? 'rgba(0,0,0,.55)' : 'rgba(255,254,250,.95)'; x.shadowBlur = night ? 14 : 18;
+  if (L.dia) { x.font = L.bf(64); x.fillText(w.date || shToday(), L.X, 158); const dw = x.measureText(w.date || shToday()).width; x.font = '66px ' + VFONT; x.fillText(w.sky, L.X + dw + 34, 158); x.shadowBlur = 0; x.fillStyle = '#aeb8b2'; x.fillRect(84, 196, W - 168, 3); x.fillStyle = ink; x.shadowBlur = 18; }
+  x.font = L.tf(L.ts); let y = L.top; for (const z of L.TL) { x.fillText(z, L.X, y + L.ts * .86); y += L.ts * 1.06; }
+  x.font = L.bf(L.s); y = L.body; for (const z of L.rows) { if (!z) { y += L.s * L.lh * .62; continue; } x.fillText(z, L.X, y + L.s * (L.lh * .5 + .36)); y += L.s * L.lh; }
+  if (w.by.trim()) { x.font = L.bf(L.dia ? 50 : L.s * .82); x.globalAlpha = .86; if (L.dia) { x.textAlign = 'right'; x.fillText(w.by.trim(), W - 100, 158); } else x.fillText('— ' + w.by.trim(), L.X, y + L.s * 1.16); x.globalAlpha = 1; }
+  x.shadowBlur = 0; if (w.ai) { x.font = '22px ' + VFONT; x.textAlign = 'center'; x.fillStyle = '#6b7a72'; x.fillText(AI_LINE, W / 2, H - 9); }
+  return c;
+}
+const shToday = () => { const d = new Date(); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
+const shAlt = w => '시화 ' + wtName(w) + '. ' + shLines(w).filter(Boolean).join(' ');
+
+/* ----- 시화 만드는 화면 ----- */
+let shT = 0, shN = 0;
+function shShow(soon){
+  clearTimeout(shT); const go = async () => { const w = wr, n = ++shN; if (!w || w.kind !== 'sihwa') return;
+    const draw = () => { const o = $id('shcv'); if (wr !== w || n !== shN || !o) return; o.getContext('2d').drawImage(sihwaCanvas(w, wtPic[0]), 0, 0, o.width, o.height); o.setAttribute('aria-label', shAlt(w)); o.dataset.on = n; const m = $id('shmini').getContext('2d'); m.imageSmoothingQuality = 'high'; m.drawImage(o, 0, 0, 300, 400); }, f = handFonts(w).then(() => 1);
+    // 글씨체가 늦게 오면 기본 글씨로 먼저 보여 주고, 오면 다시 그립니다
+    if (!await Promise.race([f, new Promise(r => setTimeout(r, 350, 0))])) { draw(); await f; } draw(); };
+  if (soon) shT = setTimeout(go, 260); else return go();
+}
+function shSet(k, v){ wtSet(k, v); wtView(false, true); }
+/* 그린 그림과 화첩 작품은 이미 그림이라 그대로 두고, 사진만 수채화로 바꿉니다 */
+function shPut(d, paint){ wr.paint = !!paint; wtSet('img', d); wtView(false, true); }
+const pickRow = (L, on, f) => '<div class="pchips">' + L.map(([k, t]) => '<button type="button" class="' + (k === on ? 'on' : '') + '" aria-pressed="' + (k === on) + '" onclick="' + f + '\'' + k + '\')">' + t + '</button>').join('') + '</div>';
+function sihwaForm(w){
+  const im = cPhoto(w.img);
+  return '<div class="shed"><div class="shl"><canvas id="shcv" width="900" height="1200" role="img" aria-label="시화 미리보기"></canvas></div><div>' +
+    '<div class="card part"><div class="two"><div><label style="margin-top:0">제목</label><input maxlength="24" value="' + esc(w.title) + '" placeholder="예: 숲이 건넨 말" oninput="wtSet(\'title\',this.value);shShow(1)"></div><div><label>별명</label><input maxlength="12" value="' + esc(w.by) + '" placeholder="본명은 쓰지 않아요" oninput="wtSet(\'by\',this.value);shShow(1)"></div></div>' +
+      '<label for="shtext" style="font-size:1rem">시</label><textarea id="shtext" rows="8" maxlength="500" placeholder="한 줄에 한 숨씩 적어요.&#10;빈 줄을 넣으면 연이 나뉘어요." oninput="wtSet(\'text\',this.value);shShow(1)">' + esc(w.text) + '</textarea>' + tipBtn('sihwa', 0) + '</div>' +
+    '<div class="card shops"><div><label style="margin-top:0">그림</label>' + pickRow(SCENES, im ? '' : w.scene, 'wr.img=\'\';shSet(\'scene\',') +
+      '<div class="row pics"><button class="ghost" onclick="pickPhoto(\'shf\')">' + ic('image') + '사진</button><button class="ghost" onclick="shPad()">' + ic('brush') + '그리기</button>' + artButton('openArt(d=>shPut(d,0),2)') + (im ? '<button class="ghost" onclick="shPut(\'\',1)">' + ic('x') + '빼기</button>' : '') + '</div><input type="file" id="shf" accept="image/*" style="display:none" onchange="readImage(this,1200,.86,d=>shPut(d,1))">' +
+      (im ? '<label class="chk" style="margin-top:.7rem"><input type="checkbox"' + (w.paint ? ' checked' : '') + ' onchange="shSet(\'paint\',this.checked)"> 수채화로 바꾸기</label>' : '') +
+      '<label>글 자리</label>' + pickRow(LOOKS, w.look, 'shSet(\'look\',') +
+      (w.look === 'diary' ? '<div class="prow"><input maxlength="20" aria-label="날짜" value="' + esc(w.date || shToday()) + '" oninput="wtSet(\'date\',this.value);shShow(1)"><select class="pface" aria-label="날씨" onchange="shSet(\'sky\',this.value)">' + SKIES.map(s => '<option' + (s === w.sky ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div>' : '') +
+      '<label>글씨</label>' + pickRow(HANDS, w.font, 'shSet(\'font\',') + '</div><canvas id="shmini" width="300" height="400" aria-hidden="true"></canvas></div></div></div>';
+}
+function shPad(){ openPad('', { old: wr.paint ? '' : wr.img, ask: (wr.title.trim() || '시') + '에 어울리는 장면을 그려 보세요. 하늘은 비워 두면 좋아요.', ok: '시화에 넣기', put: d => shPut(d, 0) }); }
+
+/* ----- 전시 이름표: 이 기기의 시화를 한 장에 여덟 개씩 모아 인쇄합니다 ----- */
+const TAG_INK = ['#b5781a', '#9a951f', '#b03a2e', '#2f7d4f', '#a8536f', '#3b5fa0', '#8f7a1f', '#8a4b2b'];
+const linkOk = u => /^https?:\/\/[^\s<>"']{4,98}$/.test(String(u || '').trim()) ? String(u).trim() : '';
+async function printTags(){
+  const L = Object.values(writes).filter(w => w.kind === 'sihwa' && wtHas(w)).sort((a, b) => a.created - b.created);
+  for (const w of L) if (!w.thumb) { await handFonts(w); w.thumb = toJpeg(sihwaCanvas(w, await wtImg(w.img)), 640, .82); wtSave(w); }
+  const tag = (w, i) => { const col = TAG_INK[i % TAG_INK.length], u = linkOk(w.link), q = u && qrSvg(u);
+    return '<div class="tg" style="border-top-color:' + col + '"><img src="' + cPhoto(w.thumb) + '" alt=""><div><small style="color:' + col + ';font-weight:bold">' + (w.ai ? 'AI와 함께 만든 시화' : '숲에서 만든 시화') + ' · No.' + String(i + 1).padStart(2, '0') + '</small><h2' + (wtName(w).length > 11 ? ' class="long"' : '') + '>' + esc(wtName(w)) + '</h2><i style="background:' + col + '"></i><b>' + esc(w.by) + '</b><small>시 · 그림</small>' +
+      (q ? '<div class="tq"><span><b style="color:' + col + '">♪ 들어 보기</b><small>카메라로<br>비추세요</small></span><span class="tqr" style="border-color:' + col + '">' + q + '</span></div>' : '') + '</div></div>'; };
+  const rows = []; for (let i = 0; i < L.length; i += 2) rows.push('<div class="tgr">' + tag(L[i], i) + (L[i + 1] ? tag(L[i + 1], i + 1) : '<div></div>') + '</div>');
+  openPrint(sheetHtml('시화 이름표', '<style>body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.tgr{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-bottom:4mm;break-inside:avoid}.tg{box-sizing:border-box;height:62mm;display:flex;gap:4mm;padding:4mm;border:1px solid #ddd8c6;border-top:1.6mm solid;background:#fdfaf2;overflow:hidden}.tg>img{width:37mm;height:50mm;object-fit:contain;object-position:top;filter:drop-shadow(0 1mm 1.4mm rgba(60,50,20,.35))}.tg>div{flex:1;min-width:0;display:flex;flex-direction:column}.tg h2{font-family:"Gowun Batang","Batang",serif;font-size:19px;line-height:1.35;margin:1.5mm 0 1mm;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.tg h2.long{font-size:15px}.tg i{display:block;width:9mm;height:.7mm;margin-bottom:2mm;flex:none}.tg b{font-size:15px}.tg small{font-size:10.5px;color:#777;line-height:1.5;display:block}.tq{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end}.tq b{font-size:12px}.tqr{width:19mm;height:19mm;border:1px solid;border-radius:2mm;padding:1mm;background:#fff;box-sizing:border-box}.tqr svg{width:100%;height:100%;display:block}</style>' + rows.join('')), '시화 이름표');
+}
 /* ----- AI 도움: 부탁하는 글을 만들어 줍니다. 앱이 AI로 직접 보내지는 않습니다 ----- */
 const AI_AGES = ['초등학생', '중고등학생', '어른'], AI_LINKS = [['ChatGPT', 'https://chatgpt.com/'], ['Gemini', 'https://gemini.google.com/app']];
 const AI_ASKS = {
@@ -889,19 +1231,20 @@ const AI_ASKS = {
   other: ['반대 생각 듣기', '저와 생각이 다른 사람이 할 만한 말을 두 가지 알려 주세요. 제가 어떤 근거를 더 찾으면 좋을지도 말해 주세요.'],
   proof: ['자료 찾는 길', '제 주장에 도움이 될 자료를 어디에서 찾으면 좋을지 세 곳 알려 주세요. 숫자나 자료 이름을 지어내지 말고, 확인이 필요하면 그렇다고 말해 주세요.'],
   pic: ['그림 부탁하기', ''] };
-const AI_FOR = { comic: ['scene', 'ask', 'title', 'pic'], essay: ['ask', 'fix', 'word', 'title'], column: ['ask', 'fix', 'other', 'proof', 'title'] };
+const AI_FOR = { comic: ['scene', 'ask', 'title', 'pic'], sihwa: ['ask', 'fix', 'word', 'title', 'pic'], essay: ['ask', 'fix', 'word', 'title'], column: ['ask', 'fix', 'other', 'proof', 'title'] };
 let aid = null;
 function aiText(w, how, age, cut){
   const V = v => v && v.trim() ? v.trim() : '(아직 비어 있어요)', L = [];
+  if (how === 'pic' && w.kind === 'sihwa') return ['시화에 넣을 그림 한 장을 그려 주세요.', '', '제목: ' + V(w.title), '시:', V(w.text), '', '그림: 시에 나오는 장면과 계절', '모양: 세로 4, 가로 3. 물을 많이 섞은 수채화. 가장자리에 흰 종이가 남게.', { sky: '위쪽 절반', side: '왼쪽 절반', diary: '위쪽 절반', night: '가운데' }[w.look] + '은 옅게 비워 주세요. 나중에 시를 적을 자리예요.', '글자는 넣지 말아 주세요. 실제 사람을 닮게 그리지 말아 주세요.'].join('\n').replace('가운데은', '가운데는');
   if (how === 'pic') {
-    const p = w.panels[cut], f = w.faces.map(x => FACE_NAMES[x] || x);
+    const p = w.panels[cut], f = w.faces.map((x, i) => w.who[i] || (w.pics[i] ? '내가 그린 인물' : FACE_NAMES[x] || x));
     return ['네 컷 만화에 넣을 그림 한 장을 그려 주세요.', '', p.note ? '장면: ' + p.note.trim() : '', (p.a || p.b) ? '나누는 말: ' + [p.a, p.b].filter(Boolean).join(' / ') : '', '나오는 이: ' + f.join(', '), '배경: 숲', '모양: 가로 4, 세로 3. 따뜻한 그림책 느낌.', '글자와 말풍선은 넣지 말아 주세요. 실제 사람을 닮게 그리지 말아 주세요.'].filter((x, i) => x || i === 1).join('\n');
   }
-  L.push('저는 ' + age + '이고 ' + FORMS[w.kind][1] + (w.kind === 'comic' ? '를 만들고 있어요. ' : '을 쓰고 있어요. ') + (age === '어른' ? '짧고 또렷하게 답해 주세요.' : age === '초등학생' ? '아주 쉬운 말로 짧게 답해 주세요.' : '쉬운 말로 짧게 답해 주세요.'));
+  L.push('저는 ' + age + '이고 ' + FORMS[w.kind][1] + (w.kind === 'comic' || w.kind === 'sihwa' ? '를 만들고 있어요. ' : '을 쓰고 있어요. ') + (age === '어른' ? '짧고 또렷하게 답해 주세요.' : age === '초등학생' ? '아주 쉬운 말로 짧게 답해 주세요.' : '쉬운 말로 짧게 답해 주세요.'));
   const src = [w.q && '질문: ' + w.q, w.know && '알고 있는 것: ' + w.know, w.two.length && '두 가지 생각: ' + w.two.join(' / '), w.book && '책: ' + w.book, w.poem.length && '시: ' + w.poem.join(' / '), w.cuts.length && '이야기: ' + w.cuts.join(' ')].filter(Boolean);
   if (src.length) L.push('', '[글감]', ...src);
   L.push('', '[제가 쓴 것]', '제목: ' + V(w.title));
-  if (w.kind === 'comic') w.panels.forEach((p, i) => L.push((i + 1) + '컷 ' + CUTS[i] + ': ' + V([p.note, p.a && '“' + p.a + '”', p.b && '“' + p.b + '”'].filter(Boolean).join(' ')))); else PARTS[w.kind].forEach((x, i) => L.push((i + 1) + '. ' + x[0] + ': ' + V(w.parts[i])));
+  if (w.kind === 'sihwa') L.push('시:', V(w.text)); else if (w.kind === 'comic') w.panels.forEach((p, i) => L.push((i + 1) + '컷 ' + CUTS[i] + ': ' + V([p.note, p.a && '“' + p.a + '”', p.b && '“' + p.b + '”'].filter(Boolean).join(' ')))); else PARTS[w.kind].forEach((x, i) => L.push((i + 1) + '. ' + x[0] + ': ' + V(w.parts[i])));
   L.push('', '[부탁]', AI_ASKS[how][1], '', '[지켜 주세요]', '글을 대신 써 주지 마세요. 제가 직접 고칠 거예요.', '확실하지 않은 사실은 모른다고 말해 주세요.', '제 이름, 학교, 사는 곳은 묻지 마세요.');
   return L.join('\n');
 }
@@ -911,11 +1254,11 @@ function drawAid(){
   const w = wr, a = aid, chips = (L, on, f) => '<div class="pchips">' + L.map(([k, t]) => '<button type="button" class="' + (k === on ? 'on' : '') + '" aria-pressed="' + (k === on) + '" onclick="' + f + '\'' + k + '\')">' + t + '</button>').join('') + '</div>';
   const top = $id('aid').firstChild ? $id('aid').firstChild.scrollTop : 0;
   $id('aid').innerHTML = '<div class="aidp" role="dialog" aria-modal="true" aria-label="AI 도움"><div class="hpt"><h2>AI에게 부탁하기</h2><button class="ghost" onclick="closeAid()">닫기</button></div>' +
-    '<label style="margin-top:0">무엇을 부탁할까요?</label>' + chips(AI_FOR[w.kind].map(k => [k, AI_ASKS[k][0]]), a.how, 'aidSet(\'how\',') + (a.how === 'pic' ? '<label>몇째 컷인가요?</label>' + chips(CUTS.map((t, i) => [String(i), (i + 1) + ' ' + t]), String(a.cut), 'aidSet(\'cut\',') : '<label>나는</label>' + chips(AI_AGES.map(x => [x, x]), a.age, 'aidSet(\'age\',')) +
+    '<label style="margin-top:0">무엇을 부탁할까요?</label>' + chips(AI_FOR[w.kind].map(k => [k, AI_ASKS[k][0]]), a.how, 'aidSet(\'how\',') + (a.how === 'pic' && w.kind === 'sihwa' ? '' : a.how === 'pic' ? '<label>몇째 컷인가요?</label>' + chips(CUTS.map((t, i) => [String(i), (i + 1) + ' ' + t]), String(a.cut), 'aidSet(\'cut\',') : '<label>나는</label>' + chips(AI_AGES.map(x => [x, x]), a.age, 'aidSet(\'age\',')) +
     '<label for="aitext">이 글을 AI에게 보여 줘요</label><textarea id="aitext" rows="8">' + esc(aiText(w, a.how, a.age, a.cut)) + '</textarea>' +
     '<button class="big-btn gold" onclick="aidCopy(this)">복사하기</button><div class="row">' + AI_LINKS.map(x => '<a class="outlink" href="' + x[1] + '" target="_blank" rel="noopener noreferrer">' + x[0] + ' 열기 ↗</a>').join('') + (navigator.share ? '<button class="ghost" onclick="navigator.share({text:$id(\'aitext\').value}).then(aidUsed,()=>{})">' + ic('send') + '다른 앱으로</button>' : '') + '</div>' +
     '<p class="help">열린 AI에 붙여 넣어요. 이름, 학교, 얼굴 사진은 넣지 않아요. <b>만 14세가 안 되었으면 선생님이 대신 물어보고, 18세가 안 되었으면 보호자의 허락을 받아요.</b></p>' +
-    (a.how === 'pic' ? '<p class="help">받은 그림은 저장한 뒤 그 컷의 ‘사진’으로 넣어요.</p>' : '<label for="ainote">AI의 답 붙여 두기</label><textarea id="ainote" rows="4" maxlength="4000" placeholder="마음에 드는 생각만 내 말로 바꿔 써요" oninput="wtSet(\'aiNote\',this.value);if(this.value.trim())wr.ai=true">' + esc(w.aiNote) + '</textarea>') + '</div>';
+    (a.how === 'pic' ? '<p class="help">받은 그림은 저장한 뒤 ' + (w.kind === 'sihwa' ? '‘사진’으로 넣고, ‘수채화로 바꾸기’는 꺼요.' : '그 컷의 ‘사진’으로 넣어요.') + '</p>' : '<label for="ainote">AI의 답 붙여 두기</label><textarea id="ainote" rows="4" maxlength="4000" placeholder="마음에 드는 생각만 내 말로 바꿔 써요" oninput="wtSet(\'aiNote\',this.value);if(this.value.trim())wr.ai=true">' + esc(w.aiNote) + '</textarea>') + '</div>';
   $id('aid').firstChild.scrollTop = top;
 }
 function aidSet(k, v){ aid[k] = k === 'cut' ? +v : v; if (k === 'age') try { localStorage.setItem('forest-escape.age', v); } catch (e) {} drawAid(); }
@@ -1171,7 +1514,7 @@ function renderWork(){
       '<button class="step" onclick="printScript()"><b><svg class="i" aria-hidden="true"><use href="#i-script"/></svg>시나리오</b>연극이나 촬영에 쓰는 대본</button>' +
       '<button class="step" onclick="workToGame()"><b><svg class="i" aria-hidden="true"><use href="#i-board"/></svg>내 방탈출</b>장면이 장소가 되는 새 게임</button>' +
       '<button class="step" onclick="startPlot(\'forest\',jn.id)"><b><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg>인물 · 배경 · 사건</b>오늘 걸은 숲을 새 이야기로 바꾸는 게임</button>' +
-      ['comic', 'essay', 'column'].map(k => '<button class="step" onclick="writeFrom(\'' + k + '\')"><b>' + ic(FORMS[k][0]) + FORMS[k][1] + '</b>' + FORMS[k][2] + '</button>').join('') + '</div>' +
+      ['comic', 'sihwa', 'essay', 'column'].map(k => '<button class="step" onclick="writeFrom(\'' + k + '\')"><b>' + ic(FORMS[k][0]) + FORMS[k][1] + '</b>' + FORMS[k][2] + '</button>').join('') + '</div>' +
       '<label class="chk"><input type="checkbox"' + (w.music ? ' checked' : '') + ' onchange="wTop(\'music\',this.checked)"> 영상에 잔잔한 음악 넣기</label>' +
       '<p class="help">나누기 전에, 얼굴이나 이름이 나온 사진이 없는지 살펴보세요.</p></div>' +
     hangHtml(w) + '<button class="ghost" onclick="openJournal()">일지로 돌아가기</button>';
@@ -1346,7 +1689,7 @@ function cleanGame(raw){
   }
   g.start = Object.hasOwn(map, raw.start) ? map[raw.start] : g.order[0];
   const m = cObj(raw.map); g.map = { img: cImg(m.img), orig: cImg(m.orig), draw: cImg(m.draw), style: cStr(m.style, 20), blank: !!m.blank };
-  g.story = cStoryPart(raw.story);
+  g.story = cStoryPart(raw.story); const cast = castClean(raw.cast); if (cast.length) g.cast = cast;
   g.notes = cArr(raw.notes).slice(0, 60).map(n => ({ id: 'n' + uid(), x: cPos(cObj(n).x) || 0, y: cPos(cObj(n).y) || 0, t: cStr(cObj(n).t, 2000) }));
   const c = cObj(raw.cv), X = g.order.map(id => g.places[id].cx).filter(num), Y = g.order.map(id => g.places[id].cy).filter(num);
   if (X.length) g.cv = { s: cXY(c.s) || [Math.min(...X) - 350, Y[0]], e: cXY(c.e) || [Math.max(...X) + 330, Y[Y.length - 1]] };
@@ -1407,7 +1750,7 @@ function renderHome(){
     '<div class="hello"><h2>' + (list.length ? '오늘은 어느 숲으로 갈까요?' : '숲을 걸으며 이야기를 풀어요') + '</h2>' +
       (NET ? '<div class="joinrow"><input id="gcode" maxlength="6" placeholder="게임 코드" aria-label="게임 코드 6자리" onkeydown="if(event.key===\'Enter\')joinCode(this.value)"><button class="go" onclick="joinCode($id(\'gcode\').value)">들어가기</button></div>' : '') + '</div>' +
     (list.length ? '' : '<div class="sech"><h3>먼저 해 보기</h3></div><div class="tiles">' + STORIES.slice().reverse().map(s => storyTile(s, 'tryStory', '해 보기')).join('') + '</div>') +
-    '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>방탈출, 네 컷 만화, 수필, 기고문을 만들어요</small></button></div>' + list.map(gameTile).join('') + '</div>' +
+    '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>방탈출, 만화, 시화, 수필, 기고문을 만들어요</small></button></div>' + list.map(gameTile).join('') + '</div>' +
     '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div><div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
     '<div class="sech"><h3>더 하기</h3></div><div class="links"><button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button>' +
       (NET ? '<button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 전시와 게임</button><button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button>' : '') +
@@ -1421,8 +1764,8 @@ function openStoryPick(){
   toPage('새로 만들기');
   $id('home').innerHTML = '<div class="hello"><h2>무엇으로 시작할까요?</h2></div><div class="tiles">' +
     '<div class="tile new"><button onclick="startBlank()">' + ic('board') + '빈 캔버스<small>장소 카드를 놓고 길을 이어 만들어요</small></button></div>' +
-    '<div class="tile new"><button onclick="openPlot()">' + ic('pencil') + '인물 · 배경 · 사건으로<small>이야기를 정하면 게임이 생겨요. 책, 시화, 철학 질문에서도 시작해요</small></button></div>' +
-    '<div class="tile new"><button onclick="openPlot(\'comic\')">' + ic('note') + '만화와 글<small>네 컷 만화, 수필, 기고문을 AI 도움과 함께 만들어요</small></button></div></div>' +
+    '<div class="tile new"><button onclick="openPlot()">' + ic('pencil') + '인물 · 배경 · 사건으로<small>이야기를 정하면 게임이 생겨요. 책, 시, 철학 질문에서도 시작해요</small></button></div>' +
+    '<div class="tile new"><button onclick="openPlot(\'comic\')">' + ic('note') + '만화와 글<small>네 컷 만화, 시화, 수필, 기고문을 AI 도움과 함께 만들어요</small></button></div></div>' +
     '<div class="sech"><h3>준비된 이야기</h3></div><div class="tiles">' + STORIES.map(s => storyTile(s, 'makeStory', '이걸로 만들기')).join('') + '</div>';
 }
 function startBlank(){ const g = makeBlank('새 방탈출'); g.map.img = 'maps/hill.jpg'; g.map.style = 'hill'; g.story = { question: '', cuts: {} }; db.games[g.id] = g; save(); openGame(g.id); pickCard(g.order[0]); }
@@ -1446,7 +1789,7 @@ function importFile(input){
 
 /* ===================== 도움 영상 =====================
    지금 화면에 맞는 영상을 앱 위에 겹쳐 연다. 하던 일은 그대로 남는다 */
-const HELP_PAGE = { '새로 만들기': 'plot', '이야기로 만들기': 'plot', '탐방일지': 'note', '작품 만들기': 'share', '우리 반': 'share', '선생님 화면': 'teacher', '네 컷 만화': 'write', '수필': 'write', '기고문': 'write' };
+const HELP_PAGE = { '새로 만들기': 'plot', '이야기로 만들기': 'plot', '탐방일지': 'note', '작품 만들기': 'share', '우리 반': 'share', '선생님 화면': 'teacher', '네 컷 만화': 'write', '시화': 'sihwa', '수필': 'write', '기고문': 'write' };
 const HELP_TAB = { '장소': 'canvas', '지도': 'print', '활동지': 'print', '배포': 'teacher' };
 let helpList = null, helpOff = null;
 function helpBtn(){ return '<button class="icon" aria-label="도움 영상 보기" onclick="openHelp()">' + ic('help') + '</button>'; }
@@ -1458,7 +1801,7 @@ function helpKey(){
     return p && curStep(p) === 'j' ? 'note' : 'play';
   }
   const v = document.body.dataset.v;
-  if (v === 'page' && $id('ttl').textContent === '이야기로 만들기' && (bk ? bk.kind : plotKind) !== 'game') return 'write';
+  if (v === 'page' && $id('ttl').textContent === '이야기로 만들기' && (bk ? bk.kind : plotKind) !== 'game') return (bk ? bk.kind : plotKind) === 'sihwa' ? 'sihwa' : 'write';
   return v === 'edit' ? HELP_TAB[editTab] : v === 'page' ? HELP_PAGE[$id('ttl').textContent] || '' : '';
 }
 function closeHelp(){ if (helpOff) helpOff(); }
@@ -1621,8 +1964,11 @@ function talkLines(p){
   return String(p.talk || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 20).map(x => { const m = x.match(/^([^::]{1,12})[::]\s*(.+)$/); return m ? { who: m[1].trim(), t: m[2] } : { who: '', t: x }; });
 }
 function talkHtml(p){
-  const L = talkLines(p); if (!L.length) return '';
-  return '<div class="talk">' + L.map((x, i) => '<div class="say' + (x.who === '나' ? ' me' : x.who ? '' : ' nar') + '" style="animation-delay:' + (pl.talked[p.id] ? 0 : i * 0.7) + 's">' + (x.who && x.who !== '나' ? '<b>' + esc(x.who) + '</b>' : '') + esc(x.t) + '</div>').join('') + '</div>';
+  const L = talkLines(p), C = cArr(G().cast); if (!L.length) return '';
+  return '<div class="talk">' + L.map((x, i) => {
+    const d = ' style="animation-delay:' + (pl.talked[p.id] ? 0 : i * 0.7) + 's"', c = x.who && C.find(c => c.name === x.who), say = '<div class="say' + (x.who === '나' ? ' me' : x.who ? '' : ' nar') + '"' + d + '>' + (x.who && x.who !== '나' ? '<b>' + esc(x.who) + '</b>' : '') + esc(x.t) + '</div>';
+    return c ? '<div class="sayer' + (x.who === '나' ? ' me' : '') + '">' + castTag(c, 'av').replace(' ', d + ' ') + say + '</div>' : say;
+  }).join('') + '</div>';
 }
 
 /* ----- 갈림길: 고른 길에 따라 다음 장소가 달라집니다 ----- */
@@ -1919,7 +2265,7 @@ function renderInsp(){
     head = '<button class="face" aria-label="그림 기호 바꾸기" onclick="openSecs.face=!openSecs.face;renderInsp()">' + esc(p.icon || '📍') + '</button><input class="iname" maxlength="30" aria-label="장소 이름" value="' + esc(p.name) + '" oninput="setF(\'name\',this.value)">' + x;
     tabs = (openSecs.face ? '<div class="faces">' + ICONS.map(i => '<button onclick="setF(\'icon\',\'' + i + '\');openSecs.face=false;renderInsp()">' + i + '</button>').join('') + '</div>' : '') +
       '<div class="seg" role="tablist">' + T.map(t => '<button role="tab" aria-selected="' + (t[0] === inspTab) + '" class="' + (t[0] === inspTab ? 'on' : '') + (t[2] ? '' : ' blank') + '" onclick="inspTab=\'' + t[0] + '\';renderInsp()">' + t[1] + '</button>').join('') + '</div>';
-    body = { scene: () => inp('한 줄 장면', p.short, "setF('short',this.value)", '예: 표지판에 숫자가 보여요', 40) + area('인물의 말', p.talk, "setF('talk',this.value)", '부엉이: 어서 와!&#10;나: 여기는 어디야?').replace('<textarea', '<textarea rows="5"') + area('더 자세한 설명', p.text, "setF('text',this.value)", '안 써도 돼요'),
+    body = { scene: () => inp('한 줄 장면', p.short, "setF('short',this.value)", '예: 표지판에 숫자가 보여요', 40) + area('인물의 말', p.talk, "setF('talk',this.value)", '부엉이: 어서 와!&#10;나: 여기는 어디야?').replace('<textarea', '<textarea id="saybox" rows="5"') + castBar(g) + area('더 자세한 설명', p.text, "setF('text',this.value)", '안 써도 돼요'),
       mission: () => missionBody(p, inp, area), human: () => humanBody(p, inp, area), clue: () => clueBody(p, inp, area), pic: () => picBody(p), road: () => roadBody(g, p) }[inspTab]();
   }
   o.innerHTML = '<div class="ih">' + head + '</div>' + tabs + '<div class="ibody">' + body + '</div>';
@@ -2912,7 +3258,7 @@ const through = async (bytes, tr) => new Uint8Array(await new Response(new Blob(
 function forShare(g){ const o = JSON.parse(JSON.stringify(g)); for (const k of ['pub', 'from', 'dogamSeen', 'updated']) delete o[k]; if (o.map) delete o.map.orig; return o; }
 async function packGame(g){
   const o = forShare(g);
-  o.mapTpl = g.map && g.map.img ? (TPL_COLORS[g.map.style] || /^maps\//.test(g.map.img) ? g.map.style : 'gouache') : ''; delete o.map;
+  o.mapTpl = g.map && g.map.img ? (TPL_COLORS[g.map.style] || /^maps\//.test(g.map.img) ? g.map.style : 'gouache') : ''; delete o.map; if (o.cast) o.cast = o.cast.map(c => ({ name: c.name, icon: c.icon }));
   for (const p of Object.values(o.places)) {
     delete p.photo; delete p.drawing; delete p.sheet;
     if (p.human && p.human.key && humanOf(p.human.key)) p.human = { key: p.human.key };
@@ -3086,7 +3432,7 @@ async function hangWork(){
   wait('');
   if (!r.ok) { alert(why(r)); return; }
   localStorage.setItem('forest-escape.room', room);
-  w.pub = { id: r.id, key: r.key, at: Date.now(), open: !!r.open }; at.save();
+  w.pub = { id: r.id, key: r.key, at: Date.now(), open: !!r.open }; at.save(); wtFlush(); jFlush();
   if (at.here() && $id('hang')) $id('hang').outerHTML = hangHtml(w);
   toast(r.open ? '우리 반 전시에 걸었어요' : '올렸어요. 선생님이 확인하면 친구들에게 보여요');
 }
@@ -3266,18 +3612,19 @@ async function artList(){
   if (!box) return [];
   const all = name => new Promise(res => { try { const q = box.transaction(name).objectStore(name).getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } });
   const L = [...await all('work'), ...await all('past')]; box.close();
-  return L.map(x => ({ at: +x.at || 0, n: cStr(x.n, 30) || '지난 그림', src: x.src || x.s })).filter(x => typeof x.src === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.src)).sort((a, b) => b.at - a.at).slice(0, 80);
+  return L.map(x => ({ at: +x.at || 0, toon: x.kind === 'toon', n: cStr(x.n, 30) || '지난 그림', src: x.src || x.s })).filter(x => typeof x.src === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.src)).sort((a, b) => b.at - a.at).slice(0, 80);
 }
 let artPick = null;
-async function openArt(put){
-  const L = await artList(), o = document.getElementById('art'); artPick = { L, put }; o.style.display = 'flex';
+/* how: 1이면 인물(캐릭터를 먼저 보여 주고 바탕을 비움), 2이면 시화에 쓸 큰 그림 */
+async function openArt(put, how){
+  const L = await artList(), o = document.getElementById('art'); if (how === 1) L.sort((a, b) => b.toon - a.toon); artPick = { L, put, how }; o.style.display = 'flex';
   o.innerHTML = '<div class="paper" style="width:100%;max-width:760px;max-height:100%;overflow:auto"><div class="row" style="justify-content:space-between"><b style="font-size:20px"><svg class="i" aria-hidden="true"><use href="#i-brush"/></svg>사계절 화첩에서 가져오기</b><button class="ghost" onclick="closeArt()">닫기</button></div>' +
     (L.length ? '<div class="arts">' + L.map((x, i) => '<button onclick="takeArt(' + i + ')"><img loading="lazy" src="' + x.src + '" alt=""><span>' + esc(x.n) + '</span></button>').join('') + '</div>'
       : '<p style="font-size:18px">이 기기의 화첩에 아직 작품이 없어요.<br>화첩에서 그린 뒤 저장하면 여기에 나타나요.</p>') +
     '<p><a href="' + FRIENDS[0].url + '" target="_blank" rel="noopener">사계절 화첩 열기 ↗</a> <span class="help">그리고 이 화면으로 돌아와 다시 눌러 주세요.</span></p></div>';
 }
 function closeArt(){ document.getElementById('art').style.display = 'none'; artPick = null; }
-function takeArt(i){ const a = artPick; closeArt(); loadImage(a.L[i].src, im => a.put(toJpeg(im, 800, 0.8))); }
+function takeArt(i){ const a = artPick; closeArt(); loadImage(a.L[i].src, im => { const d = a.how === 1 ? castPic(im) : a.how === 2 ? toJpeg(im, 1200, .86) : toJpeg(im, 800, 0.8); if (d) a.put(d); else alert('이 작품에서는 인물을 찾지 못했어요. 다른 작품을 골라 주세요.'); }); }
 function jArt(pid){ openArt(d => { jSet(pid, 'draw', d); jRefresh(); }); }
 function wArt(i){ openArt(d => { wSet(i, 'img', d); renderWork(); }); }
 function artButton(on){ return location.hostname === '80gina.github.io' || window.__artTest ? '<button class="ghost" onclick="' + on + '"><svg class="i" aria-hidden="true"><use href="#i-brush"/></svg>화첩에서</button>' : ''; }
