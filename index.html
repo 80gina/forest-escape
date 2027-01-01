@@ -443,7 +443,7 @@ if (localStorage.getItem('forest-escape.big') === '1') document.body.classList.a
 function setTop(t){ document.getElementById('ttl').textContent = t; }
 
 /* ===================== 숲 이야기 카드 (생태 + 인문학 + 예술) ===================== */
-const KIND_ICON = { '미술': '🎨', '음악': '🎵', '글': '📝', '몸짓': '🤸', '사진': '📷' };
+const KIND_ICON = { '미술': '🎨', '음악': '🎵', '글': '📝', '몸짓': '🤸', '사진': '📷', '색': '🌈' };
 const HUMAN = [
   { key: 'zelkova', plant: '느티나무', title: '마을이 모이던 그늘', text: '느티나무는 마을 어귀에 많이 심었어요. 사람들은 그 그늘에서 쉬고, 마을 일을 함께 의논했어요.', ask: '우리 동네에서 사람들이 저절로 모이는 곳은 어디일까요? 왜 그곳일까요?', kind: '미술', art: '나무 그늘 모양을 그리고, 함께 쉬고 싶은 사람을 그 안에 그려 보세요.' },
   { key: 'ginkgo', plant: '은행나무', title: '공룡 시대부터 온 나무', text: '은행나무 무리는 공룡이 살던 때에도 있었어요. 지금은 한 종만 남아, 옛 서원과 향교 마당을 지키고 있어요.', ask: '오래 남는다는 것은 변하지 않는 것일까요, 잘 변하는 것일까요?', kind: '글', art: '은행나무가 되어, 백 년 뒤 사람에게 한 줄 편지를 써 보세요.' },
@@ -465,7 +465,8 @@ const HUMAN = [
   { key: 'frog', title: '물과 뭍 사이', text: '개구리는 물과 뭍을 오가며 살고, 살갗으로도 숨을 쉬어요. 그래서 물이 더러워지면 먼저 힘들어져요.', ask: '우리 곁에서 가장 먼저 힘들어지는 생명은 누구일까요?', kind: '음악', art: '빗소리와 개구리 소리를 손과 입으로 나누어 함께 연주해 보세요.' },
   { key: 'owl', title: '조용한 날개', text: '부엉이는 깃털 가장자리가 부드러워서 거의 소리 없이 날아요. 어두운 밤에는 귀로 먹이를 찾아요.', ask: '조용히 있어야만 들리는 것은 무엇일까요?', kind: '음악', art: '1분 동안 눈을 감고, 들린 소리를 종이 위에 점과 선으로 그려 보세요.' },
   { key: 'mirror', title: '물에 비친 나', text: '잔잔한 물은 거울이 돼요. 바람이 불면 그림자가 흩어지고, 멈추면 다시 모여요.', ask: '내 마음이 잔잔할 때와 흔들릴 때, 세상은 어떻게 달라 보이나요?', kind: '미술', art: '물에 비친 풍경을 거꾸로 그려 보세요.' },
-  { key: 'road', title: '길을 알려 주던 얼굴', text: '옛 마을 길에는 장승이 서 있었어요. 장승은 마을을 지키는 뜻도 있었고, 거리와 방향을 알려 주기도 했어요.', ask: '처음 온 사람에게 우리 동네의 무엇을 가장 먼저 알려 주고 싶나요?', kind: '미술', art: '우리 숲을 지키는 장승의 얼굴을 그려 보세요.' }
+  { key: 'road', title: '길을 알려 주던 얼굴', text: '옛 마을 길에는 장승이 서 있었어요. 장승은 마을을 지키는 뜻도 있었고, 거리와 방향을 알려 주기도 했어요.', ask: '처음 온 사람에게 우리 동네의 무엇을 가장 먼저 알려 주고 싶나요?', kind: '미술', art: '우리 숲을 지키는 장승의 얼굴을 그려 보세요.' },
+  { key: 'color', title: '색 보물찾기', text: '숲의 색은 한 가지가 아니에요. 같은 초록도 잎마다, 시간마다 달라요.', ask: '오늘 숲에서 가장 마음에 든 색은 무엇이고, 어디에서 찾았나요?', kind: '색', art: '눈에 띈 색 세 가지를 찾아 그림판의 색 뽑기로 모아 보세요.' }
 ];
 function humanOf(key){
   const h = HUMAN.find(x => x.key === key);
@@ -2096,6 +2097,22 @@ function roleBar(){
   return '<div class="rolebar" role="group" aria-label="화면 고르기">' + b('', '모두') + b('stu', '학생') + b('tea', '선생님') + '</div>';
 }
 
+/* ----- 색 보물찾기: 사진에서 색을 뽑아 오늘의 색으로 모은다 ----- */
+function colorPad(pid){
+  const e = jn.entries[pid]; openPad(pid);
+  if (e && (e.img || e.draw)) padUsePhoto(e.img || e.draw);
+  setTimeout(() => { if (pad) { pad.picking = true; padBar(); } }, 400);
+}
+/* ----- 수업 전 점검표 (두 기기 리허설) ----- */
+function checkSheet(){
+  const L = [['두 기기로 한 번 해 봐요', ['선생님 기기와 학생 기기에서 같은 주소를 열어 첫 화면이 같은지 봐요', '게임 코드(또는 QR)로 학생 기기에서 들어가요', '학생 기기에서 별명을 적고 끝까지 한 장소를 풀어요', '선생님 화면에서 참가 현황에 학생이 보이는지 봐요']],
+    ['숲에서 끊겨도 되는지 봐요', ['첫 화면에 초록 표시("인터넷이 없어도 앱이 열려요")가 뜨는지 봐요', '새소리 숲길을 쓰면 새소리를 미리 한 번 들어 둬요', '지도 사진이 있는 게임은 지도 탭을 미리 한 번 열어 둬요', '비행기 모드로 바꿔 앱이 열리는지 봐요']],
+    ['위치와 사진', ['도착 미션이 있으면 위치 허용과 거부를 모두 해 봐요(거부해도 코드로 풀 수 있어요)', '사진 미션에서 카메라 허용과 "고르기"를 모두 해 봐요', '위치는 가까운지 셈할 때만 쓰고 어디에도 보내지 않는다고 알려 줘요']],
+    ['접속이 막혔을 때', ['"파일로 받기"로 받은 게임 파일을 학생에게 보내 "받은 파일 열기"로 여는 연습을 해요', '학생 일지는 "파일로 받기"로 저장해 선생님이 모아요(반 도감 합치기)', '프린트한 활동지를 여분으로 챙겨요']]];
+  const body = '<h1>수업 전 점검표</h1><p>숲에 가기 전날 한 번씩 확인해요. ☐ 칸에 표시하세요.</p>' + L.map(s => '<h2>' + esc(s[0]) + '</h2>' + s[1].map(x => '<p>☐ ' + esc(x) + '</p>').join('')).join('');
+  openPrint(sheetHtml('수업 전 점검표', body), '수업전점검표');
+}
+
 function jForm(pid){
   const e = jn.entries[pid];
   const shot = pl && pl.shot && pl.shot[pid];
@@ -2104,7 +2121,7 @@ function jForm(pid){
     '<label>보고, 듣고, 맡은 것</label>' + ta('see', '예: 껍질이 거칠고 흙냄새가 났다') +
     (e.ask ? '<label>' + esc(e.ask) + '</label>' + ta('think', '정답은 없어요. 떠오른 대로 적어요') : '') +
     (e.art ? '<label>' + kindIcon(e.kind) + ' ' + esc(e.art) + '</label>' + ta('artNote', '해 본 것, 느낀 것 (안 적어도 돼요)') : '') +
-    paletteHtml(e) + (e.img ? '<img class="placephoto" src="' + e.img + '" alt="일지 사진"><button class="ghost" onclick="jDrop(\'' + pid + '\',\'img\')">사진 빼기</button>' : '') +
+    paletteHtml(e) + (e.kind === '색' ? '<button onclick="colorPad(\'' + pid + '\')">' + ic('brush') + '색 모으기</button>' : '') + (e.img ? '<img class="placephoto" src="' + e.img + '" alt="일지 사진"><button class="ghost" onclick="jDrop(\'' + pid + '\',\'img\')">사진 빼기</button>' : '') +
     (e.draw ? '<img class="placephoto" src="' + e.draw + '" alt="내가 그린 그림"><button class="ghost" onclick="jDrop(\'' + pid + '\',\'draw\')">그림 빼기</button>' : '') +
     '<div class="row" style="margin-top:10px">' +
       '<button onclick="pickPhoto(\'jcam' + pid + '\')"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg>찍기</button>' +
@@ -2150,7 +2167,7 @@ function padUsePhoto(src){ loadImage(src, im => { pad.photo = padFitPhoto(im); p
 function padPhoto(input){ readImage(input, 800, .75, d => { if (pad) padUsePhoto(d); }); input.value = ''; }
 function openPad(pid, o2){
   const en = pid && jn && jn.entries[pid];
-  const put = o2 || { old: en.draw, ask: (['미술', '음악'].includes(en.kind) && en.art) || '이곳에서 본 것이나 떠오른 것을 그려 보세요.', ok: '일지에 붙이기', put: d => { jSet(pid, 'draw', d); jRefresh(); } };
+  const put = o2 || { old: en.draw, ask: (['미술', '음악', '색'].includes(en.kind) && en.art) || '이곳에서 본 것이나 떠오른 것을 그려 보세요.', ok: '일지에 붙이기', put: d => { jSet(pid, 'draw', d); jRefresh(); } };
   const o = document.getElementById('pad'); o.style.display = 'flex';
   const cv = document.getElementById('padcv'), pp = document.getElementById('padpaper'), gd = document.getElementById('padguide');
   cv.width = pp.width = gd.width = 800; cv.height = pp.height = gd.height = 600;
@@ -2593,7 +2610,7 @@ function renderHome(){
     '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div><div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
     '<div class="sech"><h3>더 하기</h3></div><div class="links"><button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button>' +
       (NET ? '<button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 전시와 게임</button><button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button>' : '') +
-      '<button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
+      '<button class="ghost" onclick="checkSheet()">' + ic('check') + '수업 전 점검표</button><button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
   $id('home').dataset.role = roleGet();
   offlineCheck();
 }
@@ -2768,7 +2785,7 @@ function missionCard(p){
     return top + '<div class="dials">' + d.map((x, i) => '<div><button aria-label="' + (i + 1) + '번째 올리기" onclick="turnDial(' + i + ',1)">▲</button><span>' + x + '</span><button aria-label="' + (i + 1) + '번째 내리기" onclick="turnDial(' + i + ',9)">▼</button></div>').join('') + '</div>' +
       '<div class="act"><button class="big-btn" onclick="tryLock()">열기</button>' + hint + '</div></div>';
   }
-  if (m === 'gps') return top + '<div class="act"><button class="big-btn" onclick="checkHere()"' + (pl.finding ? ' disabled' : '') + '><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>' + (pl.finding ? '위치를 찾는 중…' : '여기 왔어요') + '</button>' + hint + '</div>' +
+  if (m === 'gps') return top + '<div class="act"><p class="help">위치는 가까운지 셈할 때만 쓰고 어디에도 보내지 않아요.</p><button class="big-btn" onclick="checkHere()"' + (pl.finding ? ' disabled' : '') + '><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>' + (pl.finding ? '위치를 찾는 중…' : '여기 왔어요') + '</button>' + hint + '</div>' +
     '<details class="more"><summary>위치가 안 잡히나요?</summary><p class="help">장소 카드의 4자리 코드를 적으면 도착으로 인정돼요.</p><div class="row"><input id="gpscode" maxlength="4" placeholder="코드 4자리" style="text-transform:uppercase"><button onclick="hereByCode()">확인</button></div></details></div>';
   return top + '<input id="ans" class="bigin" placeholder="답을 적어 주세요" onkeydown="if(event.key===\'Enter\')tryAnswer()">' +
     '<div class="act"><button class="big-btn" onclick="tryAnswer()">정답 확인</button>' + hint + '</div></div>';
