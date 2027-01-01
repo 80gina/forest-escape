@@ -260,6 +260,103 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   .snd{background:#fff6da;border:2px solid #e8d49a;border-radius:16px;padding:.7rem .8rem;margin:.7rem 0}
   .snd audio{width:100%;margin:.3rem 0 .5rem;display:block}
+
+/* ===== 고급 테마: 한지빛 종이, 먹빛 숲, 붉은 낙관 (화첩의 종이·먹·낙관 느낌을 이어받아 더 차분하게) ===== */
+:root{--ink:#1f2a25;--ink2:#566158;--line:#e3dac7;--paper:#f6f1e6;--card:#fffdf8;--moss:#ece5d4;--pine:#1f5a47;--pine2:#154135;--rib:#9b2f48;--rib2:#7c2239;--ribl:#f7e6e9;--sun:#c9a24a;--sunl:#f8efd6;--red:#a8382c;--r:16px;--gold:#b8923c;
+  --sh:0 1px 1px rgba(70,50,20,.05),0 10px 26px -10px rgba(70,50,20,.22);--serif:"Noto Serif KR","Nanum Myeongjo","Batang","AppleMyungjo","Noto Serif CJK KR",serif}
+html{background:var(--paper)}
+body{background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");background-attachment:fixed}
+h1,h2,h3,.hello h2,.sech h3,.tb b,.node b,.iname,#gname{font-family:var(--serif)}
+h1,h2,h3{letter-spacing:-.025em}
+::placeholder{color:#6f7a73}
+a{color:var(--pine2)}
+/* 머리: 비치는 종이 + 붉은 낙관 */
+header{background:rgba(255,253,248,.82);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
+header h1{font-weight:700;font-size:1.12rem;letter-spacing:-.03em}
+header h1::before{content:"숲";display:inline-grid;place-items:center;width:1.6em;height:1.6em;margin-right:.55em;background:var(--rib);color:#fff6ee;border-radius:5px;font-size:.78em;font-weight:800;transform:rotate(-4deg);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+body[data-v=edit] header h1::before{display:none}
+/* 단추 */
+button,.btn{border-radius:12px;background:var(--moss);transition:background-color .15s,box-shadow .15s,transform .12s,filter .15s}
+button:active{transform:translateY(1px) scale(.985)}
+button:hover{filter:none;background:#e5dcc6}
+button.ghost{background:transparent;box-shadow:inset 0 0 0 1px #d3c7ac}button.ghost:hover{background:rgba(236,229,212,.6)}
+button.gold,button.big-btn:not(.opt){background:linear-gradient(180deg,#2b6f58,#1f5a47);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px -2px rgba(31,90,71,.45)}
+button.gold:hover,button.big-btn:not(.opt):hover{background:linear-gradient(180deg,#2f7560,#1c5141)}
+button.big-btn.gold,button.go{background:linear-gradient(180deg,#ab3552,#8c2a42);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 10px -2px rgba(140,42,66,.5)}
+button.big-btn.gold:hover,button.go:hover{background:linear-gradient(180deg,#b03a57,#8c2a42)}
+button.big-btn{border-radius:16px;letter-spacing:-.01em}
+button.danger{background:transparent}button.danger:hover{background:var(--ribl)}
+input,textarea,select{background:#fffefb;border:1px solid #d9cdb2;border-radius:12px;box-shadow:inset 0 1px 2px rgba(70,50,20,.06)}
+input:focus,textarea:focus,select:focus{border-color:var(--pine);box-shadow:0 0 0 3px rgba(31,90,71,.16)}
+.seg{background:#ebe3cf;box-shadow:inset 0 1px 2px rgba(70,50,20,.1)}.seg button.on{background:#fffdf8;box-shadow:0 1px 3px rgba(70,50,20,.2)}
+/* 카드와 타일 */
+.card,details.ed{border:1px solid rgba(150,120,60,.14);box-shadow:var(--sh);background:var(--card)}
+.tile{border:1px solid rgba(150,120,60,.14);border-radius:20px;transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s}.tile:hover{transform:translateY(-3px);box-shadow:0 2px 2px rgba(70,50,20,.05),0 18px 34px -12px rgba(70,50,20,.3)}
+.tile.new{border:1.5px dashed #c9b98f;background:rgba(255,253,248,.5)}.tile.new:hover{background:rgba(255,253,248,.9)}
+.cover{border-radius:19px 19px 0 0}
+.cover::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(180deg,transparent,rgba(30,20,10,.38));pointer-events:none}
+.cover .go{z-index:2;background:rgba(255,253,248,.94);color:var(--rib2);box-shadow:0 2px 10px rgba(0,0,0,.25);font-weight:800}.cover:hover .go{background:#fff}
+.tb b{font-size:1.1rem;font-weight:700}
+.notice{border:1px solid #ecdcae;background:var(--sunl)}
+.chip{background:#efe7d3}
+.sech{margin:2.2rem 0 .8rem}.sech h3{font-size:1.25rem;font-weight:700;display:flex;align-items:center;gap:.6rem}.sech h3::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent);min-width:2rem}
+.sech{justify-content:flex-start}
+/* 처음 화면의 그림 머리 */
+.hero{position:relative;margin:.4rem 0 1.2rem;border-radius:24px;overflow:hidden;min-height:clamp(210px,34vw,330px);background:linear-gradient(160deg,#dfe8d8,#efe4c8);box-shadow:var(--sh);border:1px solid rgba(150,120,60,.18);isolation:isolate}
+.hero .art{position:absolute;inset:0;opacity:0;animation:heroFade 21s infinite}.hero .art svg{width:100%;height:100%;display:block;aspect-ratio:auto!important}@keyframes heroFade{0%{opacity:0}6%,33%{opacity:1}39%,100%{opacity:0}}@media (prefers-reduced-motion:reduce){.hero .art{animation:none}.hero .art:first-child{opacity:1}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,250,238,.05) 20%,rgba(28,22,12,.5) 100%);z-index:1}
+.hero .in{position:absolute;inset:auto 0 0;z-index:2;padding:1.2rem 1.4rem 1.3rem;color:#fff8ee;display:flex;flex-wrap:wrap;gap:.9rem 1.5rem;align-items:flex-end;justify-content:space-between}
+.hero small{display:block;font-size:.85rem;letter-spacing:.14em;opacity:.92;margin-bottom:.3rem;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.hero h2{margin:0;font-size:clamp(1.55rem,4.6vw,2.4rem);font-weight:700;letter-spacing:-.03em;line-height:1.25;text-shadow:0 2px 16px rgba(0,0,0,.55)}
+.hero .joinrow input{background:rgba(255,253,248,.95);border-color:transparent}
+.hero .stamp{position:absolute;right:1.1rem;top:1.1rem;z-index:2;width:2.6rem;height:2.6rem;border-radius:7px;background:rgba(155,47,72,.92);color:#fff3e6;display:grid;place-items:center;font-family:var(--serif);font-weight:800;transform:rotate(5deg);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.3)}
+.hello{padding-top:.6rem}
+/* 캔버스(만드는 화면)와 장소 카드 */
+#board{background-color:#ece6d6}
+.node{border:1px solid rgba(150,120,60,.16);border-radius:16px}.node:hover{border-color:#c9b98f}
+.node.story{background:linear-gradient(160deg,#27664f,#154135)}.node.end{background:linear-gradient(160deg,#33403a,#1b2521)}
+.tools,.etool,#insp,.menu>div{border:1px solid rgba(150,120,60,.16)}
+.tools .main{background:linear-gradient(180deg,#2b6f58,#1f5a47)}
+#insp{background:var(--card)}
+/* 방탈출 하는 화면 */
+.phead{border-radius:18px}
+.paper{background:#fffdf6;border:1px solid #e8dcbc;border-radius:16px;box-shadow:var(--sh)}
+.scene.big{font-family:var(--serif);font-weight:600}
+.mission{background:linear-gradient(180deg,#fff8dc,#fff3cc);border:1px solid #ecd892;border-radius:18px;box-shadow:var(--sh)}
+.hint{border-radius:14px}
+.snd{background:linear-gradient(180deg,#fffaea,#fff3d0);border-color:#ecd892}
+.feel button{border-radius:14px}
+.trail,.ptop{backdrop-filter:none}
+.win{border-radius:18px}
+.dgimg{display:block;width:100%;max-width:220px;border-radius:12px;margin:.5rem 0 .2rem;border:3px solid #fff;box-shadow:0 2px 8px rgba(70,50,20,.3)}
+.dogamlist>div{overflow:hidden}
+/* 숲 화판 */
+#pad{background:linear-gradient(180deg,#f3ecdb,#e8dfc9);color:var(--ink);justify-content:flex-start;gap:.5rem;padding:.6rem .7rem max(.8rem,env(safe-area-inset-bottom))}
+.padtop{display:flex;align-items:center;gap:.6rem;width:100%;max-width:860px}.padtop #padask{flex:1;text-align:center;font-family:var(--serif);font-size:1.02rem;font-weight:600;line-height:1.35}
+.padtop button{flex:none}
+#padstage{position:relative;width:100%;max-width:min(820px,calc((100vh - 290px)*4/3));aspect-ratio:4/3;border-radius:6px;box-shadow:0 1px 1px rgba(0,0,0,.1),0 14px 30px -10px rgba(70,50,20,.45);outline:10px solid #fffdf6;outline-offset:0;margin:10px 0}
+#padstage canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:2px;background:none}
+#padcv{touch-action:none;cursor:crosshair;max-width:none;aspect-ratio:auto}
+#padguide,#padpaper{pointer-events:none}
+#padbar{display:flex;flex-direction:column;gap:.35rem;width:100%;max-width:860px}
+#padbar .pr{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;justify-content:center}
+#padbar .pr.sc{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:2px}#padbar .pr.sc::-webkit-scrollbar{display:none}
+#padbar .pr.sc button{flex:none}#padbar .pr.sc i{width:1px;height:22px;background:#cdbf9f;flex:none;margin:0 .15rem}
+#padbar button{min-height:40px;padding:.3rem .8rem;font-size:.95rem;background:rgba(255,253,248,.85);box-shadow:inset 0 0 0 1px #d7cbae;color:var(--ink)}
+#padbar button.on{background:var(--pine);color:#fff;box-shadow:0 2px 8px -2px rgba(31,90,71,.5)}
+#padbar .sw{width:36px;min-height:36px;height:36px;padding:0;border-radius:50%;border:3px solid #fffdf6;box-shadow:0 0 0 1px #cdbf9f,0 2px 4px rgba(0,0,0,.2)}#padbar .sw.on{box-shadow:0 0 0 3px var(--rib),0 2px 6px rgba(0,0,0,.25)}
+#padbar .eye{border-radius:999px}#padbar .eye.on{background:var(--rib)}
+#padbar .size{gap:.6rem}#padbar .size label{margin:0;display:flex;align-items:center;gap:.5rem;font-size:.9rem;flex:1;min-width:150px;max-width:260px}#padbar .size input{margin:0;padding:0;min-height:30px;accent-color:var(--pine);border:0;box-shadow:none;background:none}
+#paddot{display:inline-block;border-radius:50%;flex:none}
+.load{display:inline-block;width:70px;height:10px;border-radius:9px;background:#d9cfb5;overflow:hidden;flex:none}.load u{display:block;height:100%;background:linear-gradient(90deg,#3f78b5,#2a2a2a)}
+@media (max-width:520px){#padbar button{padding:.25rem .6rem;font-size:.9rem}.padtop{flex-wrap:wrap}.padtop #padask{order:-1;flex-basis:100%}.padtop button{flex:1}}
+
+#pad button.ghost{color:var(--ink);box-shadow:inset 0 0 0 1px #cdbf9f;background:rgba(255,253,248,.7)}
+#padbar .size label{white-space:nowrap}#padbar .size label input{flex:1;min-width:90px}
+#padbar .pr.sws{gap:.4rem}
+#pad{overflow-x:hidden}#padbar>*{min-width:0;max-width:100%}#padbar{min-width:0}
+button.opt{background:#fffdf6;box-shadow:inset 0 0 0 1.5px #e6d08a,0 1px 2px rgba(70,50,20,.08);font-weight:700}button.opt:hover{background:#fff6d2}button.opt.gold{background:linear-gradient(180deg,#2b6f58,#1f5a47);color:#fff;box-shadow:0 2px 8px -2px rgba(31,90,71,.45)}
+
 </style>
 </head>
 <body data-v="home">
@@ -288,10 +385,10 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
 </div>
 
 <div id="pad">
-  <div id="padask"></div>
-  <canvas id="padcv" width="800" height="600" onpointerdown="padDown(event)" onpointermove="padMove(event)" onpointerup="padUp()" onpointercancel="padUp()"></canvas>
+  <div class="padtop"><button class="ghost" onclick="closePad(false)">그만두기</button><div id="padask"></div><button class="gold" id="padok" onclick="closePad(true)">일지에 붙이기</button></div>
+  <div id="padstage"><canvas id="padpaper"></canvas><canvas id="padguide"></canvas><canvas id="padcv" width="800" height="600" onpointerdown="padDown(event)" onpointermove="padMove(event)" onpointerup="padUp()" onpointercancel="padUp()"></canvas></div>
   <div id="padbar"></div>
-  <div class="row"><button class="gold" id="padok" onclick="closePad(true)">일지에 붙이기</button><button class="ghost" onclick="closePad(false)">그만두기</button></div>
+  <input type="file" id="padfile" accept="image/*" style="display:none" onchange="padPhoto(this)">
 </div>
 
 <div id="maker">
@@ -1911,40 +2008,138 @@ function jForm(pid){
     '<input type="file" id="jfile' + pid + '" accept="image/*" style="display:none" onchange="jPhoto(this,\'' + pid + '\')">';
 }
 
-/* ----- 그림판 ----- */
+/* ----- 숲 화판: 색연필·수채·먹붓·펜, 밑그림과 사진 깔기, 스포이트, 대칭, 그리는 모습 보기 ----- */
 let pad = null;
-const PAD_COLORS = ['#2a2a2a', '#7a4a24', '#3f7a4f', '#8fbf4d', '#d9a52b', '#c8503c', '#3f78b5', '#ffffff'];
+const PAD_COLORS = [['#2b2a28', '먹'], ['#7a4a24', '갈색'], ['#3f7a4f', '초록'], ['#8fbf4d', '연두'], ['#d9a52b', '노랑'], ['#d8742c', '주황'], ['#c8503c', '빨강'], ['#c6708f', '분홍'], ['#7b5aa6', '보라'], ['#3f78b5', '파랑'], ['#8a8f94', '회색'], ['#ffffff', '흰색']];
+const PAD_BRUSH = [['pencil', '색연필'], ['water', '수채'], ['ink', '먹붓'], ['pen', '펜'], ['eraser', '지우개']];
+const PAD_PAPER = [['paper', '흰 종이'], ['han', '한지'], ['grid', '모눈']];
+const PAD_GUIDE = [['', '없음'], ['leaf', '잎'], ['flower', '꽃'], ['bird', '새'], ['fly', '나비'], ['tree', '나무']];
+const padRng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function padPaperDraw(){
+  const c = pad.px, W = pad.paper.width, H = pad.paper.height, k = pad.paperKind, r = padRng(11);
+  c.globalAlpha = 1; c.fillStyle = k === 'han' ? '#f1e6cc' : '#fffdf6'; c.fillRect(0, 0, W, H);
+  if (k === 'han') { c.strokeStyle = 'rgba(150,120,70,.10)'; c.lineWidth = 1; for (let i = 0; i < 260; i++) { const x = r() * W, y = r() * H, a = r() * 6.28, l = 8 + r() * 26; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } }
+  if (k === 'grid') { c.strokeStyle = 'rgba(120,150,130,.22)'; c.lineWidth = 1; for (let x = 40; x < W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } for (let y = 40; y < H; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } }
+  if (k !== 'grid') { c.fillStyle = 'rgba(120,100,60,.05)'; for (let i = 0; i < 900; i++) c.fillRect(r() * W, r() * H, 1.4, 1.4); }
+}
+function padGuidePath(c, kind, s){
+  const P = () => c.beginPath();
+  if (kind === 'leaf') { P(); c.moveTo(0, .9 * s); c.bezierCurveTo(.78 * s, .5 * s, .72 * s, -.5 * s, 0, -.95 * s); c.bezierCurveTo(-.72 * s, -.5 * s, -.78 * s, .5 * s, 0, .9 * s); c.stroke(); P(); c.moveTo(0, 1.15 * s); c.lineTo(0, -.85 * s); for (let i = 0; i < 5; i++) { const y = .6 * s - i * .32 * s, w = (.5 - Math.abs(y / s) * .28) * s; c.moveTo(0, y); c.lineTo(w, y - .26 * s); c.moveTo(0, y); c.lineTo(-w, y - .26 * s); } c.stroke(); }
+  else if (kind === 'flower') { for (let i = 0; i < 5; i++) { c.save(); c.rotate(i * 1.2566); P(); c.ellipse(0, -.5 * s, .26 * s, .42 * s, 0, 0, 6.2832); c.stroke(); c.restore(); } P(); c.arc(0, 0, .16 * s, 0, 6.2832); c.stroke(); P(); c.moveTo(0, .16 * s); c.bezierCurveTo(.05 * s, .6 * s, -.05 * s, .9 * s, 0, 1.2 * s); c.stroke(); P(); c.ellipse(.3 * s, .8 * s, .26 * s, .1 * s, -.5, 0, 6.2832); c.stroke(); }
+  else if (kind === 'bird') { P(); c.ellipse(0, .1 * s, .62 * s, .4 * s, -.25, 0, 6.2832); c.stroke(); P(); c.arc(.66 * s, -.25 * s, .24 * s, 0, 6.2832); c.stroke(); P(); c.moveTo(.86 * s, -.3 * s); c.lineTo(1.1 * s, -.2 * s); c.lineTo(.86 * s, -.12 * s); c.stroke(); P(); c.moveTo(-.55 * s, .2 * s); c.lineTo(-1.1 * s, .5 * s); c.lineTo(-.95 * s, .1 * s); c.stroke(); P(); c.moveTo(-.25 * s, 0); c.bezierCurveTo(0, -.3 * s, .3 * s, -.1 * s, .3 * s, .2 * s); c.stroke(); P(); c.moveTo(0, .45 * s); c.lineTo(-.05 * s, .85 * s); c.moveTo(.2 * s, .45 * s); c.lineTo(.2 * s, .85 * s); c.stroke(); }
+  else if (kind === 'fly') { for (const m of [1, -1]) { P(); c.moveTo(0, -.1 * s); c.bezierCurveTo(m * .5 * s, -.9 * s, m * 1.1 * s, -.7 * s, m * .95 * s, -.1 * s); c.bezierCurveTo(m * .8 * s, .15 * s, m * .3 * s, .1 * s, 0, -.1 * s); c.stroke(); P(); c.moveTo(0, .05 * s); c.bezierCurveTo(m * .6 * s, .1 * s, m * .8 * s, .6 * s, m * .45 * s, .75 * s); c.bezierCurveTo(m * .2 * s, .8 * s, 0, .4 * s, 0, .05 * s); c.stroke(); P(); c.moveTo(0, -.3 * s); c.bezierCurveTo(m * .1 * s, -.6 * s, m * .3 * s, -.75 * s, m * .4 * s, -.85 * s); c.stroke(); } P(); c.ellipse(0, .2 * s, .05 * s, .42 * s, 0, 0, 6.2832); c.stroke(); }
+  else if (kind === 'tree') { P(); c.moveTo(-.1 * s, 1.05 * s); c.lineTo(-.07 * s, .2 * s); c.lineTo(-.4 * s, -.15 * s); c.moveTo(.1 * s, 1.05 * s); c.lineTo(.07 * s, .2 * s); c.lineTo(.4 * s, -.1 * s); c.stroke(); P(); c.arc(0, -.5 * s, .5 * s, Math.PI * .85, Math.PI * .15, false); c.arc(.42 * s, -.22 * s, .3 * s, -1.2, 1.3); c.arc(-.42 * s, -.22 * s, .3 * s, 1.85, 4.3); c.closePath(); c.stroke(); }
+}
+function padGuideDraw(){
+  const g = pad.gx, W = pad.guide.width, H = pad.guide.height; g.clearRect(0, 0, W, H);
+  if (pad.photo && pad.showPhoto) { g.globalAlpha = .42; g.drawImage(pad.photo, 0, 0, W, H); g.globalAlpha = 1; }
+  if (pad.guideKind) { g.save(); g.translate(W / 2, H / 2 + 10); g.setLineDash([2, 9]); g.lineWidth = 4; g.lineCap = 'round'; g.strokeStyle = 'rgba(120,95,55,.8)'; padGuidePath(g, pad.guideKind, Math.min(W, H) * .36); g.restore(); }
+}
+function padFitPhoto(im){
+  const c = document.createElement('canvas'); c.width = 800; c.height = 600; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 800, 600);
+  const k = Math.min(800 / im.width, 600 / im.height), w = im.width * k, h = im.height * k; x.drawImage(im, (800 - w) / 2, (600 - h) / 2, w, h); return c;
+}
+function padUsePhoto(src){ loadImage(src, im => { pad.photo = padFitPhoto(im); pad.showPhoto = true; padGuideDraw(); padBar(); }); }
+function padPhoto(input){ readImage(input, 800, .75, d => { if (pad) padUsePhoto(d); }); input.value = ''; }
 function openPad(pid, o2){
-  const put = o2 || { old: jn.entries[pid].draw, ask: (['미술', '음악'].includes(jn.entries[pid].kind) && jn.entries[pid].art) || '이곳에서 본 것이나 떠오른 것을 그려 보세요.', ok: '일지에 붙이기', put: d => { jSet(pid, 'draw', d); jRefresh(); } };
+  const en = pid && jn && jn.entries[pid];
+  const put = o2 || { old: en.draw, ask: (['미술', '음악'].includes(en.kind) && en.art) || '이곳에서 본 것이나 떠오른 것을 그려 보세요.', ok: '일지에 붙이기', put: d => { jSet(pid, 'draw', d); jRefresh(); } };
   const o = document.getElementById('pad'); o.style.display = 'flex';
-  const cv = document.getElementById('padcv'), cx = cv.getContext('2d');
-  pad = { pid, put: put.put, cv, cx, color: PAD_COLORS[0], size: 10, last: null, undo: [], used: false };
-  cx.globalCompositeOperation = 'source-over'; cx.fillStyle = '#fffdf6'; cx.fillRect(0, 0, cv.width, cv.height);
-  const old = put.old;
-  if (old) { const im = new Image(); im.onload = () => cx.drawImage(im, 0, 0, cv.width, cv.height); im.src = old; }
+  const cv = document.getElementById('padcv'), pp = document.getElementById('padpaper'), gd = document.getElementById('padguide');
+  cv.width = pp.width = gd.width = 800; cv.height = pp.height = gd.height = 600;
+  pad = { pid, put: put.put, cv, cx: cv.getContext('2d'), paper: pp, px: pp.getContext('2d'), guide: gd, gx: gd.getContext('2d'), color: PAD_COLORS[0][0], size: 9, brush: 'pencil', load: 1, paperKind: 'paper', guideKind: '', sym: false, strokes: [], undo: [], used: false, cur: null, photo: null, showPhoto: true, picking: false, mine: [], old: null, replaying: false, tab: 'brush' };
+  pad.cx.clearRect(0, 0, 800, 600); padPaperDraw(); padGuideDraw();
+  if (put.old) loadImage(put.old, im => { if (pad) pad.cx.drawImage(im, 0, 0, 800, 600); });
+  if (put.guide) { pad.guideKind = put.guide; padGuideDraw(); padBar(); }
+  if (en && en.img) pad.hasEntryPhoto = en.img;
   document.getElementById('padask').textContent = put.ask; document.getElementById('padok').textContent = put.ok;
   padBar();
 }
+function padSw(c, i){ return '<button class="sw' + (c === pad.color && pad.brush !== 'eraser' ? ' on' : '') + '" style="background:' + c + '" aria-label="' + (PAD_COLORS[i] ? PAD_COLORS[i][1] : '내 색') + '" onclick="padColor(\'' + c + '\')"></button>'; }
+function padColor(c){ pad.color = c; if (pad.brush === 'eraser') pad.brush = 'pencil'; padBar(); }
+function padSet(k, v){ pad[k] = v; if (k === 'paperKind') padPaperDraw(); if (k === 'guideKind') padGuideDraw(); padBar(); }
 function padBar(){
+  const b = (k, t, on, fn) => '<button class="' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '" onclick="' + fn + '">' + t + '</button>';
+  const wet = pad.brush === 'water' || pad.brush === 'ink';
+  const photoBtn = pad.photo ? b('', pad.showPhoto ? '사진 숨기기' : '사진 보기', pad.showPhoto, 'padSet(\'showPhoto\',' + !pad.showPhoto + ')') + b('', '사진 빼기', 0, 'pad.photo=null;padGuideDraw();padBar()') :
+    (pad.hasEntryPhoto ? b('', '일지 사진 깔기', 0, 'padUsePhoto(pad.hasEntryPhoto)') : '') + '<button onclick="$id(\'padfile\').click()">' + ic('camera') + '사진 깔기</button>';
   document.getElementById('padbar').innerHTML =
-    PAD_COLORS.map((c, i) => '<button class="sw' + (c === pad.color ? ' on' : '') + '" style="background:' + c + '" aria-label="색 ' + (i + 1) + '" onclick="pad.color=PAD_COLORS[' + i + '];padBar()"></button>').join('') +
-    [[4, '가늘게'], [10, '보통'], [26, '굵게']].map(s => '<button class="' + (s[0] === pad.size ? 'gold' : 'ghost') + '" onclick="pad.size=' + s[0] + ';padBar()">' + s[1] + '</button>').join('') +
-    '<button class="ghost" onclick="padUndo()"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg>되돌리기</button>';
+    '<div class="pr">' + PAD_BRUSH.map(x => b(x[0], x[1], pad.brush === x[0], 'padSet(\'brush\',\'' + x[0] + '\')')).join('') + '</div>' +
+    '<div class="pr sws">' + PAD_COLORS.map((c, i) => padSw(c[0], i)).join('') + pad.mine.map(c => padSw(c, -1)).join('') + '<button class="eye' + (pad.picking ? ' on' : '') + '" aria-label="사진이나 그림에서 색 뽑기" onclick="pad.picking=!pad.picking;padBar()">' + ic('search') + '색 뽑기</button></div>' +
+    '<div class="pr size"><label>굵기<input type="range" min="2" max="44" value="' + pad.size + '" oninput="pad.size=+this.value;padDot()" aria-label="굵기"></label><i id="paddot"></i>' +
+      (wet ? '<span class="load" aria-label="물감 양"><u style="width:' + Math.round(pad.load * 100) + '%"></u></span><button onclick="pad.load=1;padBar()">' + (pad.brush === 'ink' ? '먹물 찍기' : '물감 찍기') + '</button><button onclick="pad.load=.3;padBar()">물 찍기</button>' : '') + '</div>' +
+    '<div class="pr row2"><button onclick="padUndo()">' + ic('undo') + '되돌리기</button>' + b('', '대칭', pad.sym, 'padSet(\'sym\',' + !pad.sym + ')') + photoBtn + '<button onclick="padReplay()"' + (pad.strokes.length ? '' : ' disabled') + '>' + ic('play') + '그리는 모습</button></div>' +
+    '<div class="pr sc">' + PAD_PAPER.map(x => b(x[0], x[1], pad.paperKind === x[0], 'padSet(\'paperKind\',\'' + x[0] + '\')')).join('') + '<i></i>' +
+      PAD_GUIDE.map(x => b(x[0], x[0] ? '밑그림 ' + x[1] : '밑그림 없음', pad.guideKind === x[0], 'padSet(\'guideKind\',\'' + x[0] + '\')')).join('') + '</div>';
+  padDot();
 }
-function padPt(e){ const r = pad.cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * pad.cv.width, y: (e.clientY - r.top) / r.height * pad.cv.height }; }
+function padDot(){ const d = document.getElementById('paddot'); if (!d) return; const s = Math.max(4, Math.min(34, pad.size)); d.style.cssText = 'width:' + s + 'px;height:' + s + 'px;background:' + (pad.brush === 'eraser' ? '#ddd' : pad.color) + ';opacity:' + (pad.brush === 'water' ? .55 : 1); }
+function padPt(e){ const r = pad.cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * pad.cv.width, y: (e.clientY - r.top) / r.height * pad.cv.height, p: e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 1, t: e.timeStamp || performance.now() }; }
+function padMix(a, b, t){ const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), x = h(a), y = h(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+/* 한 마디씩 그리기. st는 한 획 안에서 이어지는 상태(물감 양, 굵기, 무작위) */
+function padSeg(cx, st, a, b){
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < .01 && st.started) return; st.started = true;
+  const v = d / Math.max(1, b.t - a.t), k = st.brush;
+  const press = st.pen ? .45 + b.p * .9 : 1;
+  if (k === 'eraser') { cx.save(); cx.globalCompositeOperation = 'destination-out'; cx.lineCap = 'round'; cx.lineWidth = st.size * 2; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x + .01, b.y); cx.stroke(); cx.restore(); return; }
+  if (k === 'pen') { const w = st.size * press; st.w = st.w == null ? w : st.w + (w - st.w) * .35; cx.strokeStyle = st.color; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.lineWidth = st.w; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x + .01, b.y); cx.stroke(); return; }
+  if (k === 'ink') { const w = Math.max(1.2, st.size * (1.55 - Math.min(1.2, v * 1.1)) * press); st.w = st.w == null ? w : st.w + (w - st.w) * .25; st.load = Math.max(.18, st.load - d * .0006);
+    cx.strokeStyle = padMix(st.color, '#fffdf6', 1 - Math.min(1, st.load * 1.05)); cx.globalAlpha = .93; cx.lineCap = 'round'; cx.lineWidth = st.w; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x + .01, b.y); cx.stroke(); cx.globalAlpha = 1; return; }
+  if (k === 'water') { const r0 = Math.max(5, st.size * 1.15 * press); st.load = Math.max(.2, st.load - d * .0005); const n = Math.max(1, Math.ceil(d / (r0 * .22)));
+    for (let i = 1; i <= n; i++) { const x = a.x + dx * i / n, y = a.y + dy * i / n, wob = 1 + (st.rng() - .5) * .18, r = r0 * wob;
+      cx.globalAlpha = .04 * st.load + .008; cx.fillStyle = st.color; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill();
+      if (i === n) { cx.globalAlpha = .05 * st.load; cx.strokeStyle = st.color; cx.lineWidth = Math.max(1, r * .1); cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.stroke(); } }
+    cx.globalAlpha = 1; return; }
+  /* 색연필: 종이 결에 걸린 작은 알갱이 */
+  const s = st.size, n = Math.max(1, Math.ceil(d / Math.max(1.5, s * .22)));
+  cx.fillStyle = st.color;
+  for (let i = 1; i <= n; i++) { const x = a.x + dx * i / n, y = a.y + dy * i / n, m = Math.ceil(s * .9 * press);
+    for (let j = 0; j < m; j++) { const an = st.rng() * 6.2832, rr = Math.sqrt(st.rng()) * s * .5 * press; cx.globalAlpha = .28 + st.rng() * .5; cx.fillRect(x + Math.cos(an) * rr, y + Math.sin(an) * rr, .9 + st.rng() * 1.3, .9 + st.rng() * 1.3); } }
+  cx.globalAlpha = 1;
+}
+function padDrawSeg(st, a, b, mirror){
+  padSeg(pad.cx, st, a, b);
+  if (st.sym) { const W = pad.cv.width, m = p => ({ x: W - p.x, y: p.y, p: p.p, t: p.t }); padSeg(pad.cx, st.m || (st.m = Object.assign({}, st, { rng: padRng(st.seed + 7), w: null, started: false })), m(a), m(b)); }
+}
 function padDown(e){
-  e.preventDefault(); pad.cv.setPointerCapture(e.pointerId);
-  pad.undo.push(pad.cx.getImageData(0, 0, pad.cv.width, pad.cv.height)); if (pad.undo.length > 8) pad.undo.shift();
-  pad.last = padPt(e); pad.used = true; padLine(pad.last, pad.last);
+  if (!pad || pad.replaying) return; e.preventDefault(); if (e.pointerType === 'touch' && pad.penSeen) return; if (e.pointerType === 'pen') pad.penSeen = true;
+  const p = padPt(e);
+  if (pad.picking) { const c = padSample(p.x, p.y); if (c) { pad.color = c; pad.mine = [c].concat(pad.mine.filter(x => x !== c)).slice(0, 6); if (pad.brush === 'eraser') pad.brush = 'pencil'; } pad.picking = false; padBar(); return; }
+  try { pad.cv.setPointerCapture(e.pointerId); } catch (x) {}
+  pad.undo.push({ im: pad.cx.getImageData(0, 0, pad.cv.width, pad.cv.height), n: pad.strokes.length, load: pad.load }); if (pad.undo.length > 10) pad.undo.shift();
+  const seed = (Math.random() * 1e9) | 0, st = { brush: pad.brush, color: pad.color, size: pad.size, sym: pad.sym, seed, load: pad.load, l0: pad.load, rng: padRng(seed), pen: e.pointerType === 'pen', pts: [p], started: false, w: null };
+  pad.cur = st; pad.last = p; pad.used = true; pad.strokes.push(st); padDrawSeg(st, p, p);
 }
-function padMove(e){ if (!pad || !pad.last) return; const p = padPt(e); padLine(pad.last, p); pad.last = p; }
-function padUp(){ if (pad) pad.last = null; }
-function padLine(a, b){ const x = pad.cx; x.strokeStyle = pad.color; x.lineWidth = pad.size; x.lineCap = 'round'; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x + 0.01, b.y); x.stroke(); }
-function padUndo(){ const im = pad.undo.pop(); if (im) pad.cx.putImageData(im, 0, 0); }
+function padMove(e){
+  if (!pad || !pad.cur || pad.replaying) return; const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  for (const ev of (list.length ? list : [e])) { const q = padPt(ev), a = pad.last, sm = pad.cur.brush === 'pencil' ? 1 : .6, p = { x: a.x + (q.x - a.x) * sm, y: a.y + (q.y - a.y) * sm, p: q.p, t: q.t }; padDrawSeg(pad.cur, a, p); pad.cur.pts.push(p); pad.last = p; }
+}
+function padUp(){ if (!pad || !pad.cur) { if (pad) pad.last = null; return; } pad.load = pad.cur.load; pad.cur = null; pad.last = null; padBar(); }
+function padSample(x, y){
+  const t = document.createElement('canvas'); t.width = 800; t.height = 600; const c = t.getContext('2d');
+  c.drawImage(pad.paper, 0, 0); if (pad.photo && pad.showPhoto) c.drawImage(pad.photo, 0, 0, 800, 600); c.drawImage(pad.cv, 0, 0);
+  const d = c.getImageData(Math.max(0, Math.round(x) - 2), Math.max(0, Math.round(y) - 2), 5, 5).data; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+  return '#' + [r, g, b].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('');
+}
+function padUndo(){ if (!pad || pad.replaying) return; const u = pad.undo.pop(); if (!u) return; pad.cx.clearRect(0, 0, pad.cv.width, pad.cv.height); pad.cx.putImageData(u.im, 0, 0); pad.strokes.length = u.n; pad.load = u.load; padBar(); }
+function padReplay(){
+  if (!pad || !pad.strokes.length || pad.replaying) return; const keep = pad.cx.getImageData(0, 0, pad.cv.width, pad.cv.height), S = pad.strokes, total = S.reduce((n, s) => n + s.pts.length, 0), per = Math.max(2, Math.ceil(total / 150));
+  pad.replaying = true; pad.cx.clearRect(0, 0, pad.cv.width, pad.cv.height); let si = 0, pi = 1, cur = null;
+  const step = () => { if (!pad) return; for (let n = 0; n < per; n++) { if (!cur) { if (si >= S.length) { pad.cx.clearRect(0, 0, pad.cv.width, pad.cv.height); pad.cx.putImageData(keep, 0, 0); pad.replaying = false; padBar(); return; } const o = S[si]; cur = Object.assign({}, o, { rng: padRng(o.seed), load: o.l0, started: false, w: null, m: null }); pi = 1; padDrawSeg(cur, o.pts[0], o.pts[0]); }
+      const pts = S[si].pts; if (pi < pts.length) { padDrawSeg(cur, pts[pi - 1], pts[pi]); pi++; } else { cur = null; si++; } }
+    requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 function closePad(keep){
-  const p = pad; pad = null;
+  const p = pad; if (!p) return; if (p.replaying) return; pad = null;
   document.getElementById('pad').style.display = 'none';
-  if (keep && p.used) p.put(p.cv.toDataURL('image/jpeg', 0.8));
+  if (keep && p.used) { const t = document.createElement('canvas'); t.width = 800; t.height = 600; const c = t.getContext('2d'); c.drawImage(p.paper, 0, 0); c.drawImage(p.cv, 0, 0); p.put(t.toDataURL('image/jpeg', 0.82)); }
+}
+
+function padGuess(icon){ return /🐦|🦅|🦉|🕊|🐤/.test(icon) ? 'bird' : /🦋|🐝|🐞|🪲/.test(icon) ? 'fly' : /🌳|🌲|🌴/.test(icon) ? 'tree' : /🌸|🌼|🌷|🌻|🌺/.test(icon) ? 'flower' : /🍃|🌿|🍂|🍁|☘/.test(icon) ? 'leaf' : ''; }
+function dogamDraw(id){
+  const g = G(), p = g.places[id]; if (!p) return; jTouchPlace(p); const e = jn.entries[id];
+  openPad(id, { old: e.draw, guide: padGuess(p.icon || ''), ask: (p.species && p.species.name ? p.species.name : '도감 친구') + '을(를) 그려 보세요. 밑그림을 따라가도 좋아요.', ok: '도감에 붙이기', put: d => { jSet(id, 'draw', d); renderPlay(); } });
 }
 
 /* ----- 일지 보기 ----- */
@@ -2274,14 +2469,15 @@ function journalTile(j){
     '<div class="tb"><div><b>' + esc(jNick(j)) + '</b><span class="muted">' + esc(j.gameTitle) + ' · ' + jDate(j.created) + '</span></div><button onclick="jn=journals[\'' + id + '\'];openWork()">' + ic('film') + (j.work ? '작품' : '작품 만들기') + '</button></div></article>';
 }
 function pageOf(v){ document.body.dataset.v = v; if (v !== 'edit') { $id('editor').innerHTML = ''; bsel = null; } }
+function heroArts(){ return STORIES.slice(0, 3).map((s, i) => '<div class="art" style="animation-delay:' + (-i * 7) + 's">' + coverSvg(storyGame(s)).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ') + '</div>').join(''); }
 function renderHome(){
   cur = null; wr = null; sel = null; closePlay(); jn = null; pl = null; pageOf('home');
   setTop('숲 야외 방탈출');
   $id('hbtn').innerHTML = ''; $id('editor').style.display = 'none'; $id('home').style.display = 'block';
   const list = Object.values(db.games).sort((a, b) => b.updated - a.updated), js = Object.values(journals).sort((a, b) => b.updated - a.updated), ws = Object.values(writes).sort((a, b) => b.updated - a.updated);
   $id('home').innerHTML =
-    '<div class="hello"><h2>' + (list.length ? '오늘은 어느 숲으로 갈까요?' : '숲을 걸으며 이야기를 풀어요') + '</h2>' +
-      (NET ? '<div class="joinrow"><input id="gcode" maxlength="6" placeholder="게임 코드" aria-label="게임 코드 6자리" onkeydown="if(event.key===\'Enter\')joinCode(this.value)"><button class="go" onclick="joinCode($id(\'gcode\').value)">들어가기</button></div>' : '') + '</div>' +
+    '<div class="hero">' + heroArts() + '<div class="stamp" aria-hidden="true">숲</div><div class="in"><div><small>숲 야외 방탈출</small><h2>' + (list.length ? '오늘은 어느 숲으로 갈까요?' : '숲을 걸으며 이야기를 풀어요') + '</h2></div>' +
+      (NET ? '<div class="joinrow"><input id="gcode" maxlength="6" placeholder="게임 코드" aria-label="게임 코드 6자리" onkeydown="if(event.key===\'Enter\')joinCode(this.value)"><button class="go" onclick="joinCode($id(\'gcode\').value)">들어가기</button></div>' : '') + '</div></div>' +
     (list.length ? '' : '<div class="sech"><h3>먼저 해 보기</h3></div><div class="tiles">' + STORIES.slice().reverse().map(s => storyTile(s, 'tryStory', '해 보기')).join('') + '</div>') +
     '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>방탈출, 만화, 시화, 수필, 기고문을 만들어요</small></button></div>' + list.map(gameTile).join('') + '</div>' +
     '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div><div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
@@ -3624,7 +3820,7 @@ function dogamListHtml(g){
   const items = g.order.filter(id => g.places[id].species && g.places[id].species.name).map(id => {
     const sp = g.places[id].species;
     return jn.dogam[id]
-      ? '<div><b><svg class="i" aria-hidden="true"><use href="#i-leaf"/></svg>' + esc(sp.name) + '</b>' + (sp.latin ? ' <i>' + esc(sp.latin) + '</i>' : '') + (sp.line ? '<br>' + esc(sp.line) : '') + '</div>'
+      ? '<div><b><svg class="i" aria-hidden="true"><use href="#i-leaf"/></svg>' + esc(sp.name) + '</b>' + (sp.latin ? ' <i>' + esc(sp.latin) + '</i>' : '') + (sp.line ? '<br>' + esc(sp.line) : '') + (jn.entries[id] && jn.entries[id].draw ? '<br><img class="dgimg" src="' + jn.entries[id].draw + '" alt="내가 그린 ' + esc(sp.name) + '">' : '') + '<br><button class="ghost" onclick="dogamDraw(\'' + id + '\')">' + ic('brush') + (jn.entries[id] && jn.entries[id].draw ? '다시 그리기' : '그려 보기') + '</button></div>'
       : '<div class="muted">아직 만나지 않은 나무·식물</div>';
   });
   return '<div class="dogamlist">' + (items.join('') || '<div class="muted">이 방탈출에는 도감 카드가 없습니다.</div>') +
