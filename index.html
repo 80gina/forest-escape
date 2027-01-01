@@ -375,6 +375,9 @@ button.opt{background:#fffdf6;box-shadow:inset 0 0 0 1.5px #e6d08a,0 1px 2px rgb
 .safecard{background:#fff3d6;border:2px solid #e3a72f;border-radius:16px;padding:.7rem 1rem;margin:.2rem 0 .9rem;color:#5a3b00}.safecard b{font-size:1.05rem}.safecard p{margin:.2rem 0 0;font-size:1.25rem;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .6rem}.chips button{min-height:38px;padding:.25rem .7rem;font-size:.95rem}
 
+.badges{background:#fff8e6;border:1px solid #e3cf9a;border-radius:16px;padding:.7rem .9rem;margin:.8rem 0}.badges .bg{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}.badges .bg span{display:inline-flex;align-items:center;gap:.25rem;padding:.25rem .6rem;border-radius:999px;background:#eee8d6;color:#8a8470;font-weight:700;font-size:.95rem;filter:grayscale(1);opacity:.6}.badges .bg span.on{background:#fff;color:#3f5f2f;border:2px solid #79a85d;filter:none;opacity:1}.badges .bg i{font-style:normal;font-size:1.2rem}.badges small{color:#6b6b5e}
+#pairbox{position:fixed;inset:0;z-index:9999;background:rgba(40,30,10,.55);display:none;align-items:center;justify-content:center;padding:16px}#pairbox .pb{background:#fffdf8;border-radius:20px;padding:1.1rem;max-width:460px;width:100%;max-height:90vh;overflow:auto}#pairbox .pt{background:#f4efe0;border-radius:12px;padding:.8rem;min-height:90px;margin:.6rem 0;font-size:1.15rem}.pairb{margin:.2rem 0 .8rem}
+
 </style>
 </head>
 <body data-v="home">
@@ -2151,7 +2154,7 @@ function seasonBook(nick){
   const pal = js2 => { const P = []; for (const j of js2) for (const id of j.order) for (const c of (j.entries[id].palette || [])) if (/^#[0-9a-f]{6}$/i.test(c) && !P.includes(c)) P.push(c); return P.slice(0, 10); };
   const total = L.reduce((n, j) => n + j.order.filter(id => jHas(j.entries[id])).length, 0);
   const first = jDate(L[0].created), last = jDate(L[L.length - 1].created);
-  let body = css + '<div class="sbc"><h1>🌳 나의 숲 작품집</h1><h2>' + esc(nick || '이름 없는 탐험가') + '</h2><p>' + first + (first === last ? '' : ' ~ ' + last) + '</p><p>일지 ' + L.length + '권 · 기록 ' + total + '곳</p></div>';
+  let body = css + '<div class="sbc"><h1>🌳 나의 숲 작품집</h1><h2>' + esc(nick || '이름 없는 탐험가') + '</h2><p>' + first + (first === last ? '' : ' ~ ' + last) + '</p><p>일지 ' + L.length + '권 · 기록 ' + total + '곳</p><p style="font-size:26px">' + badgeLine(L) + '</p></div>';
   for (const k of Object.keys(G2).sort((a, b) => a - b)) {
     const g = G2[k], S = SBOOK_SEASONS[g.o.s], P = pal(g.L);
     body += '<div class="sbs"><h1>' + S[1] + ' ' + g.o.y + '년 ' + S[0] + '</h1>' + (P.length ? '<div class="sbp">' + P.map(c => '<i style="background:' + c + '"></i>').join('') + '</div>' : '') +
@@ -2263,6 +2266,68 @@ function safeCard(p){
   const s = cStr(p.safe, 60);
   return s ? '<div class="safecard" role="note"><b>⚠️ 여기서는 조심해요</b><p>' + esc(s) + '</p></div>' : '';
 }
+
+/* ===== 숲 명찰 배지 · 가족 편지 · 짝 미션 ===== */
+/* --- 숲 명찰 배지: 점수가 아니라 "한 것"을 보여 준다 --- */
+const BADGES = [
+  ['🌿', '첫 만남', '도감에 한 종', j => Object.keys(j.dogam || {}).length >= 1],
+  ['🌳', '다섯 친구', '도감에 다섯 종', j => Object.keys(j.dogam || {}).length >= 5],
+  ['✍️', '글 세 곳', '세 곳에 글 적기', j => j.order.filter(id => (j.entries[id].see || '').trim()).length >= 3],
+  ['🎨', '그림 한 장', '그림 그리기', j => j.order.some(id => j.entries[id].draw)],
+  ['📷', '사진 한 장', '사진 붙이기', j => j.order.some(id => j.entries[id].img)],
+  ['🌈', '색 모으기', '오늘의 색 모으기', j => j.order.some(id => (j.entries[id].palette || []).length)],
+  ['🎙️', '소리 담기', '소리 한 토막', j => j.order.some(id => j.entries[id].sound)],
+  ['☀️', '날씨 도장', '날씨·시간 고르기', j => j.order.some(id => j.entries[id].weather || j.entries[id].time)],
+  ['💬', '마무리 글', '오늘의 한마디', j => !!((j.insight || j.answer || '').trim())]
+];
+const badgesOf = L => BADGES.map(b => ({ ic: b[0], name: b[1], hint: b[2], ok: [].concat(L).some(j => b[3](j)) }));
+function badgeCard(j){
+  const B = badgesOf(j), n = B.filter(b => b.ok).length;
+  return '<div class="badges"><b>🏅 내 숲 명찰 ' + n + '/' + B.length + '</b><div class="bg">' + B.map(b => '<span class="' + (b.ok ? 'on' : '') + '" title="' + esc(b.hint) + '"><i>' + b.ic + '</i>' + esc(b.name) + '</span>').join('') + '</div><small>잘하고 못하고가 아니라, 오늘 해 본 것을 보여 줘요.</small></div>';
+}
+const badgeLine = L => badgesOf(L).filter(b => b.ok).map(b => b.ic).join(' ');
+
+/* --- 가족 편지: 오늘 만난 것과 "집에 가서 들려줄 말"을 한 장으로 --- */
+function familyLetter(){
+  const j = jn, E = j.order.map(id => j.entries[id]).filter(e => jHas(e) || e.species), sp = [...new Set(E.map(e => e.species).filter(Boolean))];
+  if (!E.length) { toast('먼저 일지에 한 곳이라도 적어 주세요'); return; }
+  const pal = []; for (const e of E) for (const c of (e.palette || [])) if (/^#[0-9a-f]{6}$/i.test(c) && !pal.includes(c)) pal.push(c);
+  const pics = E.flatMap(e => [e.draw, e.img]).filter(Boolean).slice(0, 2), wx = [...new Set(E.map(e => stampText(e)).filter(Boolean))].slice(0, 2);
+  const css = '<style>.fl{border:3px double #4a7c59;border-radius:16px;padding:22px}.fl h1{font-size:26px;text-align:center}.fl .pic{display:flex;gap:10px;justify-content:center;margin:10px 0}.fl .pic img{max-height:200px;max-width:45%;border-radius:10px}.fl .pal{display:flex;gap:6px;margin:6px 0}.fl .pal i{width:26px;height:26px;border-radius:50%;border:1px solid #777}.fl .say{border:1px dashed #888;border-radius:12px;padding:12px;min-height:70px;font-size:18px;margin:10px 0}.fl small{color:#666;display:block;margin-top:12px}</style>';
+  const body = css + '<div class="fl"><h1>💌 숲에서 온 편지</h1><p><b>' + esc(j.nick || '탐험가') + '</b> 님이 ' + jDate(j.created) + '에 「' + esc(j.gameTitle) + '」 길을 걸었어요.</p>' +
+    (wx.length ? '<p>' + esc(wx.join(' / ')) + '</p>' : '') +
+    '<h2>오늘 만난 곳</h2><p>' + E.map(e => esc(e.icon || '') + ' ' + esc(e.name || '')).join(' · ') + '</p>' +
+    (sp.length ? '<h2>만난 나무와 친구들</h2><p>🌿 ' + sp.map(esc).join(', ') + '</p>' : '') +
+    (pal.length ? '<h2>오늘의 색</h2><div class="pal">' + pal.slice(0, 10).map(c => '<i style="background:' + c + '"></i>').join('') + '</div>' : '') +
+    (pics.length ? '<div class="pic">' + pics.map(s => '<img src="' + s + '" alt="">').join('') + '</div>' : '') +
+    '<h2>집에 가서 들려줄 말</h2><div class="say">' + (j.home ? para(j.home) : '&nbsp;') + '</div>' +
+    '<p>' + (badgeLine(j) ? '오늘 해 본 것: ' + badgeLine(j) : '') + '</p>' +
+    '<p>함께 물어봐 주세요: <i>“오늘 숲에서 가장 마음에 남은 건 뭐였어?”</i></p>' +
+    '<small>이 편지에는 별명만 적혀 있고, 사진과 그림은 본인이 숲에서 만든 기록이에요. 다른 사람에게 보여 주기 전에 본인과 먼저 이야기해 주세요.</small></div>';
+  openPrint(sheetHtml('가족 편지', body), '가족편지-' + (j.nick || '탐험가'));
+}
+
+/* --- 짝 미션: 한 기기에서 둘이 단서를 반씩 나눠 갖고, 말로 주고받아 풀기 --- */
+function pairParts(p){
+  const src = [p.short || '', p.text || ''].concat(talkLines(p).map(x => x.t));
+  const S = src.join('\n').split(/(?<=[.!?。])\s+|\n+/).map(x => x.trim()).filter(x => x.length > 1);
+  const seen = [], out = []; for (const s of S) if (!seen.includes(s)) { seen.push(s); out.push(s); }
+  return [out.filter((_, i) => i % 2 === 0), out.filter((_, i) => i % 2 === 1)];
+}
+function pairBtn(g, p){
+  if (!hasPuzzle(p) || pl.solved[p.id]) return '';
+  const P = pairParts(p); if (!P[0].length || !P[1].length) return '';
+  return '<button class="ghost pairb" onclick="pairOpen(\'' + p.id + '\')">🤝 짝과 나눠 풀기</button>';
+}
+function pairOpen(pid){
+  const p = G().places[pid], P = pairParts(p); let box = document.getElementById('pairbox');
+  if (!box) { box = document.createElement('div'); box.id = 'pairbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '짝과 나눠 풀기'); document.body.appendChild(box); }
+  window.__pair = P; box.innerHTML = '<div class="pb"><h2>🤝 짝과 나눠 풀기</h2><p>두 사람이 한 장씩 가져요. 자기 카드를 <b>남에게 보이지 않게</b> 보고, <b>말로만</b> 서로 알려 주세요. 다 듣고 나서 함께 답을 정해요.</p>' +
+    '<div class="row"><button onclick="pairShow(0)">가 카드 보기</button><button onclick="pairShow(1)">나 카드 보기</button></div><div id="pairtxt" class="pt" aria-live="polite">카드를 누르면 여기에 나와요.</div><button class="ghost" onclick="pairShow(-1)">가리기</button> <button onclick="pairClose()">답 고르러 가기</button></div>';
+  box.style.display = 'flex';
+}
+function pairShow(i){ const t = document.getElementById('pairtxt'); if (!t) return; t.innerHTML = i < 0 ? '가렸어요. 다음 사람 차례예요.' : '<b>' + (i ? '나' : '가') + ' 카드</b><ul>' + window.__pair[i].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>'; }
+function pairClose(){ const b = document.getElementById('pairbox'); if (b) { b.style.display = 'none'; b.innerHTML = ''; } window.__pair = null; }
 
 function jForm(pid){
   const e = jn.entries[pid];
@@ -2429,7 +2494,8 @@ function finalFields(){
   const f = (k, label, ph) => '<label>' + label + '</label><textarea rows="2" placeholder="' + ph + '" oninput="jTop(\'' + k + '\',this.value)">' + esc(jn[k]) + '</textarea>';
   return (jn.question ? f('answer', esc(jn.question), '오늘의 질문에 내 생각으로 답해요') : '') +
     f('insight', '오늘 숲이 나에게 건넨 한마디', '예: 천천히 자라도 괜찮아') +
-    f('toMaker', '이 방탈출을 만든 사람에게', '재미있던 곳, 고치면 좋을 곳');
+    f('toMaker', '이 방탈출을 만든 사람에게', '재미있던 곳, 고치면 좋을 곳') +
+    f('home', '집에 가서 들려줄 말', '예: 연못에서 개구리를 봤어요') + badgeCard(jn) + '<button class="ghost" onclick="familyLetter()">💌 가족 편지 인쇄</button>';
 }
 function renderJournal(){
   const j = jn, n = j.order.filter(id => jHas(j.entries[id])).length;
@@ -2703,7 +2769,7 @@ function cleanGame(raw){
 }
 function cleanJournal(raw){
   const j = { id: uid() + uid(), gameId: cId(raw.gameId), gameSrc: cId(raw.gameSrc), gameTitle: cStr(raw.gameTitle, 80), question: cStr(raw.question, 120), nick: cStr(raw.nick, 20), created: Number(raw.created) || Date.now(), updated: Date.now(),
-    order: [], entries: {}, dogam: {}, answer: cStr(raw.answer, 3000), insight: cStr(raw.insight, 3000), toMaker: cStr(raw.toMaker, 3000), prog: null, work: null };
+    order: [], entries: {}, dogam: {}, answer: cStr(raw.answer, 3000), insight: cStr(raw.insight, 3000), home: cStr(raw.home, 400), toMaker: cStr(raw.toMaker, 3000), prog: null, work: null };
   const src = cObj(raw.entries);
   for (const id of cArr(raw.order).slice(0, 60)) {
     if (!cId(id) || !Object.hasOwn(src, id) || j.entries[id]) continue;
@@ -4050,7 +4116,7 @@ function renderPlay(){
   let html = '<div class="ptop"><button class="icon" aria-label="나가기" onclick="leavePlay()">' + ic('x') + '</button>' + trailHtml(g) + helpBtn() + '<button class="icon" aria-label="읽어 주기" onclick="speakPlace()">' + ic('speaker') + '</button></div>' +
     '<div class="phead t' + hashOf(p.icon + p.name) % 5 + (img ? ' ph' : '') + '">' + (img ? '<img src="' + img + '" alt="">' : '<span class="bigicon">' + esc(p.icon || '📍') + '</span>') + '<h2>' + esc(p.name) + '</h2></div>' +
     '<div class="seg">' + tab('m', hasPuzzle(p) ? '미션' : '도착') + (hasStory(p) ? tab('s', '숲 이야기') : '') + tab('j', '일지') + '</div>';
-  if (st === 'm') html += safeCard(p) + missionHtml(g, p);
+  if (st === 'm') html += safeCard(p) + pairBtn(g, p) + missionHtml(g, p);
   else if (st === 's') html += storyHtml(p);
   else html += '<div class="paper" style="margin-top:0">' + jForm(p.id) + '</div>' + nextHtml(g, p);
   html += '<details class="more"' + (pl.more ? ' open' : '') + ' ontoggle="pl.more=this.open"><summary>지도, 모은 것, 도감 보기</summary>' +
