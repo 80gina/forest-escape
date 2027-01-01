@@ -389,6 +389,7 @@ button.opt{background:#fffdf6;box-shadow:inset 0 0 0 1.5px #e6d08a,0 1px 2px rgb
 #b14 .sitt{font-size:56px;font-weight:800;text-align:center;margin:.4rem 0}#b14 .sitin{display:block;width:100%;margin:.3rem 0;padding:.6rem;border:1px solid #bbb;border-radius:10px;font-size:16px}
 #b14 .yr{display:flex;gap:8px;overflow:auto}#b14 .yc{flex:0 0 150px;background:#f3f7ee;border-radius:12px;padding:8px}#b14 .yc img{width:100%;height:90px;object-fit:cover;border-radius:8px}#b14 .yc p{font-size:13px;margin:.3rem 0}
 #b14 .yc b,#b14 .yc small{display:block}#b14 .yc small{color:#6b6b5e;font-size:12px}
+#b14 .actlist{display:grid;gap:8px;margin:.6rem 0}#b14 .actlist button{display:grid;grid-template-columns:40px 1fr;column-gap:8px;text-align:left;padding:.6rem;border:1.5px solid #cdd8c5;border-radius:14px;background:#fff}#b14 .actlist span{grid-row:1/3;font-size:28px}#b14 .actlist small{color:#6b6b5e}
 </style>
 </head>
 <body data-v="home">
@@ -2555,6 +2556,87 @@ function famCard(){
   openPrint(sheetHtml('가족 숲 나들이 카드', body), '가족나들이카드');
 }
 
+/* ===== 자연 그림 활동지와 새 밑그림 (참고 그림의 분위기를 새로 그려 넣음) ===== */
+const actR = s => { let a = s | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const actSvg = (w, h, inner, st) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;' + (st || '') + '" role="img" aria-hidden="true">' + inner + '</svg>';
+const LEAF_W = { round: t => 70 * Math.pow(Math.sin(Math.PI * t), .7), willow: t => 22 * Math.pow(Math.sin(Math.PI * t), .9), oak: t => 56 * Math.pow(Math.sin(Math.PI * t), .8) * (1 + .3 * Math.sin(t * Math.PI * 7)) };
+function leafSvg(kind, o){
+  o = o || {}; const st = 'fill="' + (o.fill || 'none') + '" stroke="' + (o.stroke || '#3b4a3a') + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"', vs = 'fill="none" stroke="' + (o.vein || '#7b8a70') + '" stroke-width="1.6" stroke-linecap="round"';
+  let d = '', V = '';
+  if (kind === 'ginkgo') {
+    d = 'M100 188 L28 62 C42 20 86 12 100 46 C114 12 158 20 172 62 Z';
+    for (let i = -5; i <= 5; i++) V += 'M100 188 L' + (100 + i * 13) + ' ' + (58 - Math.abs(i) * -1) + ' ';
+    V += 'M100 188 L100 206';
+  } else if (kind === 'maple') {
+    const P = []; for (let k = 0; k < 14; k++) { const a = -Math.PI / 2 + k * Math.PI / 7, r = k % 2 ? 58 : 92; P.push([100 + r * Math.cos(a), 104 + r * Math.sin(a)]); }
+    d = 'M' + P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + ' Z';
+    for (let k = 0; k < 14; k += 2) V += 'M100 120 L' + P[k][0].toFixed(1) + ' ' + P[k][1].toFixed(1) + ' ';
+    V += 'M100 120 L100 200';
+  } else {
+    const W = LEAF_W[kind] || LEAF_W.round, L = [], R = [];
+    for (let i = 0; i <= 40; i++) { const t = i / 40, y = 186 - 170 * t, w = W(t); L.push([100 - w, y]); R.push([100 + w, y]); }
+    d = 'M' + L.concat(R.reverse()).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + ' Z';
+    V = 'M100 200 L100 16 '; for (let s = 1; s <= 6; s++) { const t = s / 7, w = W(t) * .85, y = 186 - 170 * t; V += 'M100 ' + y.toFixed(1) + ' L' + (100 - w).toFixed(1) + ' ' + (y - 16).toFixed(1) + ' M100 ' + y.toFixed(1) + ' L' + (100 + w).toFixed(1) + ' ' + (y - 16).toFixed(1) + ' '; }
+  }
+  return actSvg(200, 210, '<path d="' + d + '" ' + st + '/>' + (o.noVein ? '' : '<path d="' + V + '" ' + vs + '/>'));
+}
+function treeSvg(kind, o){
+  o = o || {}; const f = o.fill || 'none', s = o.stroke || '#3b4a3a', at = 'fill="' + f + '" stroke="' + s + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+  const trunk = (w, h) => '<rect x="' + (100 - w / 2) + '" y="' + (230 - h) + '" width="' + w + '" height="' + h + '" ' + at + '/>';
+  let b = '<path d="M20 230 H180" fill="none" stroke="' + s + '" stroke-width="2"/>';
+  if (kind === 'round') b += trunk(14, 70) + '<circle cx="100" cy="100" r="58" ' + at + '/>';
+  else if (kind === 'cone') b += trunk(12, 30) + [[150, 60, 100], [110, 50, 84], [70, 44, 66]].map(x => '<path d="M' + (100 - x[2] / 1) * 1 + ' ' + (x[0] + 40) + ' L100 ' + (x[0] - x[1] * 1.2 + 20) + ' L' + (100 + x[2]) + ' ' + (x[0] + 40) + ' Z" ' + at + '/>').join('');
+  else if (kind === 'umbrella') b += '<path d="M100 230 C96 170 104 140 90 96" ' + at + '/><ellipse cx="96" cy="86" rx="84" ry="32" ' + at + '/>';
+  else if (kind === 'weeping') { b += trunk(12, 90) + '<path d="M30 120 C30 40 170 40 170 120" ' + at + '/>'; for (let i = 0; i < 13; i++) { const x = 36 + i * 10.5; b += '<path d="M' + x + ' ' + (120 - 52 * Math.sin((x - 30) / 140 * Math.PI) * .95 + 4) + ' V' + (150 + (i % 3) * 18) + '" ' + at + '/>'; } }
+  else if (kind === 'tall') b += trunk(10, 60) + '<ellipse cx="100" cy="120" rx="32" ry="92" ' + at + '/>';
+  else if (kind === 'wide') b += trunk(18, 80) + [[60, 120, 40], [100, 96, 50], [142, 120, 40], [80, 140, 34], [122, 142, 34]].map(c => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" ' + at + '/>').join('');
+  else if (kind === 'winter') { const r = actR(7), seg = (x, y, a, l, dep) => { if (dep <= 0 || l < 6) return ''; const x2 = x + Math.sin(a) * l, y2 = y - Math.cos(a) * l; return '<path d="M' + x.toFixed(1) + ' ' + y.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" fill="none" stroke="' + s + '" stroke-width="' + (dep * .9 + .6).toFixed(1) + '" stroke-linecap="round"/>' + seg(x2, y2, a - .45 - r() * .2, l * .72, dep - 1) + seg(x2, y2, a + .45 + r() * .2, l * .72, dep - 1); }; b += seg(100, 230, 0, 62, 6); }
+  else if (kind === 'blossom') { b += trunk(12, 70); const r = actR(3); b += '<circle cx="100" cy="100" r="60" fill="none" stroke="' + s + '" stroke-width="2.6"/>'; for (let i = 0; i < 26; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 52; b += '<circle cx="' + (100 + Math.cos(a) * d).toFixed(1) + '" cy="' + (100 + Math.sin(a) * d).toFixed(1) + '" r="5" fill="none" stroke="' + s + '" stroke-width="1.8"/>'; } }
+  return actSvg(200, 240, b);
+}
+function gapSvg(){
+  const r = actR(21); let b = '<rect width="300" height="300" fill="#dff0fa"/>';
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const cx = 50 + j * 100 + (r() - .5) * 16, cy = 50 + i * 100 + (r() - .5) * 16, n = 9, P = [];
+    for (let k = 0; k < n; k++) { const a = k / n * 6.2832 + r() * .25, rr = 40 + r() * 6; P.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
+    b += '<path d="M' + P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + ' Z" fill="#7fae7a" stroke="#3b6b4a" stroke-width="2" stroke-linejoin="round"/>';
+    for (let k = 0; k < 7; k++) b += '<circle cx="' + (cx + (r() - .5) * 50).toFixed(1) + '" cy="' + (cy + (r() - .5) * 50).toFixed(1) + '" r="' + (3 + r() * 3).toFixed(1) + '" fill="#a9cf9f"/>';
+  }
+  return actSvg(300, 300, b, 'border-radius:12px');
+}
+const PATTERNS = [['점', '<circle cx="15" cy="15" r="5" fill="#3b4a3a"/><circle cx="45" cy="45" r="5" fill="#3b4a3a"/>'], ['줄', '<path d="M0 12 H60 M0 30 H60 M0 48 H60" stroke="#3b4a3a" stroke-width="3" fill="none"/>'], ['물결', '<path d="M0 20 Q15 5 30 20 T60 20 M0 44 Q15 29 30 44 T60 44" stroke="#3b4a3a" stroke-width="3" fill="none"/>'], ['소용돌이', '<path d="M30 30 m0 0 a4 4 0 1 1 6 -4 a10 10 0 1 1 -14 10 a17 17 0 1 1 26 -18" stroke="#3b4a3a" stroke-width="3" fill="none"/>'], ['비늘', '<path d="M0 30 A15 15 0 0 1 30 30 A15 15 0 0 1 60 30 M-15 45 A15 15 0 0 1 15 45 A15 15 0 0 1 45 45 A15 15 0 0 1 75 45" stroke="#3b4a3a" stroke-width="3" fill="none"/>'], ['바둑무늬', '<path d="M0 0 L60 60 M60 0 L0 60 M30 0 L60 30 M0 30 L30 60" stroke="#3b4a3a" stroke-width="2.4" fill="none"/>'], ['동그라미', '<circle cx="30" cy="30" r="22" stroke="#3b4a3a" stroke-width="3" fill="none"/><circle cx="30" cy="30" r="11" stroke="#3b4a3a" stroke-width="3" fill="none"/>'], ['잎 줄기', '<path d="M30 58 V4 M30 40 L12 28 M30 40 L48 28 M30 24 L16 14 M30 24 L44 14" stroke="#3b4a3a" stroke-width="3" fill="none" stroke-linecap="round"/>']];
+function stripSvg(){
+  let b = ''; const r = actR(5), C = ['#d9a52b', '#7b5aa6', '#d8742c', '#c6708f', '#3f78b5'];
+  for (let i = 0; i < 5; i++) { const x = 20 + i * 40, top = 50 + (i % 2) * 60 + r() * 20; b += '<path d="M' + x + ' 300 C' + (x + 8) + ' 200 ' + (x - 8) + ' 120 ' + x + ' ' + top + '" fill="none" stroke="#5a7a4a" stroke-width="3"/><ellipse cx="' + (x + 12) + '" cy="230" rx="14" ry="5" transform="rotate(-35 ' + (x + 12) + ' 230)" fill="none" stroke="#5a7a4a" stroke-width="2"/><circle cx="' + x + '" cy="' + (top - 8) + '" r="11" fill="none" stroke="' + C[i] + '" stroke-width="3"/>'; }
+  return actSvg(220, 300, b);
+}
+const patSvg = p => actSvg(60, 60, p[1], 'background:#fffdf6;border:1.5px solid #888;border-radius:8px');
+const ACT_CSS = '<style>.ag{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.ac{border:2px solid #555;border-radius:12px;padding:8px;text-align:center;break-inside:avoid}.ac .nm{border-bottom:1.5px solid #555;height:26px;margin-top:6px}.ac small{display:block;color:#555}.box{border:2px dashed #777;border-radius:12px;min-height:150px}.ln{border-bottom:1.5px solid #555;height:28px;margin:6px 0}.tp{display:inline-block;width:44px;height:14px;background:#a8d5a2;opacity:.7;transform:rotate(-8deg)}h2{margin:14px 0 4px}</style>';
+const ACT = [
+  ['🍃', '잎맥 스케치', '잎의 윤곽과 잎맥을 따라 그려요', () => ACT_CSS + '<h1>🍃 잎맥 스케치</h1><p>잎을 손에 올리고 살펴본 뒤, 세 걸음으로 그려요. 1 윤곽 → 2 잎맥 → 3 색.</p><div class="ag g3">' + ['ginkgo', 'maple', 'oak'].map((k, i) => '<div class="ac">' + leafSvg(k, { stroke: '#aaa', vein: '#bbb' }) + '<b>' + ['은행잎', '단풍잎', '참나무잎'][i] + '</b><small>덮어 그려 봐요</small></div>').join('') + '</div><h2>내가 찾은 잎</h2><div class="ag g2"><div class="box"></div><div class="box"></div></div><h2>살펴보기</h2><p>가장자리: ☐ 매끈 ☐ 톱니 ☐ 물결 &nbsp; 잎맥: ☐ 나란히 ☐ 그물 ☐ 부채살</p><p>만져 본 느낌: ☐ 부드럽다 ☐ 거칠다 ☐ 미끈하다 &nbsp; 냄새: ☐ 있다 ☐ 없다</p><div class="ln"></div>'],
+  ['📎', '눌러 붙인 잎 표본 카드', '잎을 테이프로 붙여 이름표를 달아요', () => ACT_CSS + '<h1>📎 잎 표본 카드</h1><p>주운 잎을 한 칸에 한 장씩 투명 테이프로 붙여요. 나무에 붙은 잎은 따지 말고 떨어진 잎만 주워요.</p><div class="ag g3">' + [1, 2, 3, 4, 5, 6].map(i => '<div class="ac"><div class="box" style="min-height:120px;position:relative"><span class="tp" style="position:absolute;top:-6px;left:10px"></span></div><div class="nm"></div><small>이름</small><div class="nm"></div><small>모양·색·느낌</small></div>').join('') + '</div><h2>이런 잎을 모아 봐요 (보기)</h2><div class="ag g4">' + ['round', 'oak', 'willow', 'ginkgo'].map(k => '<div>' + leafSvg(k) + '</div>').join('') + '</div><h2>오늘 찾은 잎을 비교해요</h2><div class="ln"></div><div class="ln"></div>'],
+  ['🌳', '나무 모양 맞히기', '멀리서 본 모양으로 나무를 구분해요', () => ACT_CSS + '<h1>🌳 나무 모양 맞히기</h1><p>멀리서 나무의 윤곽을 보면 모양이 달라요. 오늘 본 나무는 어떤 모양과 닮았나요?</p><div class="ag g4">' + [['round', '둥근형'], ['cone', '원뿔형'], ['umbrella', '우산형'], ['weeping', '늘어진형'], ['tall', '길쭉형'], ['wide', '넓게 퍼진형'], ['winter', '잎 진 겨울나무'], ['blossom', '꽃나무']].map(t => '<div class="ac">' + treeSvg(t[0]) + '<b>' + t[1] + '</b><div class="nm"></div><small>찾은 나무 이름</small></div>').join('') + '</div><h2>오늘 본 나무를 그려요</h2><div class="box" style="min-height:190px"></div>'],
+  ['🌤️', '나무 사이의 틈', '나무 꼭대기가 서로 비켜 가는 모습을 봐요', () => ACT_CSS + '<h1>🌤️ 나무 사이의 틈</h1><p>아래에서 하늘을 올려다보면 어떤 나무는 이웃과 닿지 않고 틈을 남겨요. 이 모습을 ‘수관 기피’라고 불러요.</p><div class="ag g2"><div>' + gapSvg() + '<small>나무 꼭대기를 올려다본 그림(보기)</small></div><div><b>눈으로 확인해요</b><p>☐ 틈이 있는 나무를 찾았어요</p><p>☐ 틈이 하늘 모양으로 이어져요</p><p>☐ 가지가 서로 닿은 나무도 있어요</p><div class="ln"></div><div class="ln"></div></div></div><h2>내가 올려다본 하늘</h2><div class="box" style="min-height:240px"></div><p>왜 틈이 생길까요? 내 생각:</p><div class="ln"></div>'],
+  ['🌼', '꽃띠 그리기', '가늘고 긴 수채 띠에 꽃밭을 담아요', () => ACT_CSS + '<h1>🌼 꽃띠 그리기</h1><div style="float:right;width:22%">' + stripSvg() + '<small>보기</small></div><p>길쭉한 종이띠에 풀꽃을 줄기부터 그려요. 줄기 → 잎 → 꽃 순서로 그리고 물감을 얇게 펴 발라요.</p><div class="ag g4">' + [0, 1, 2, 3].map(i => '<div class="ac" style="min-height:420px"><div class="box" style="min-height:360px;border-radius:40px"></div><small>색: ' + ['노랑+연두', '보라+파랑', '주황+빨강', '분홍+흰색'][i] + '</small></div>').join('') + '</div><p>오늘 고른 꽃의 이름: ____________</p>'],
+  ['🎨', '나무 꾸미기 무늬', '무늬를 따라 그려 나만의 나무를 꾸며요', () => ACT_CSS + '<h1>🎨 나무 꾸미기 무늬</h1><p>무늬 여덟 가지를 보고 나무의 잎과 줄기를 마음대로 꾸며요. 자연에서 본 모양을 닮은 무늬를 골라도 좋아요.</p><div class="ag g4">' + PATTERNS.map(p => '<div class="ac">' + patSvg(p) + '<b>' + p[0] + '</b></div>').join('') + '</div><h2>나무를 꾸며요</h2><div class="ag g3">' + ['round', 'umbrella', 'tall'].map(k => '<div class="ac">' + treeSvg(k, { stroke: '#999' }) + '</div>').join('') + '</div>']
+];
+function actBtn(){ return '<button class="ghost" onclick="actOpen()">🎨 자연 그림 활동지</button>'; }
+function actOpen(){
+  box14('<h2>🎨 자연 그림 활동지</h2><p>눌러서 미리 보고 인쇄해요.</p><div class="actlist">' + ACT.map((a, i) => '<button type="button" class="ghost" onclick="actPrint(' + i + ')"><span>' + a[0] + '</span><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small></button>').join('') + '</div><button onclick="b14Close()">닫기</button>');
+}
+function actPrint(i){ const a = ACT[i]; if (!a) return; b14Close(); openPrint(sheetHtml(a[1], a[3]()), '활동지-' + a[1]); }
+
+/* --- 그림판 새 밑그림 (캔버스 선으로 그림) --- */
+const NEWG = {
+  ginkgo(c, s){ c.beginPath(); c.moveTo(0, .95 * s); c.lineTo(-.85 * s, -.4 * s); c.bezierCurveTo(-.7 * s, -.95 * s, -.2 * s, -.95 * s, 0, -.55 * s); c.bezierCurveTo(.2 * s, -.95 * s, .7 * s, -.95 * s, .85 * s, -.4 * s); c.closePath(); c.stroke(); c.beginPath(); for (let i = -4; i <= 4; i++) { c.moveTo(0, .95 * s); c.lineTo(i * .19 * s, -.6 * s + Math.abs(i) * .04 * s); } c.moveTo(0, .95 * s); c.lineTo(0, 1.2 * s); c.stroke(); },
+  maple(c, s){ c.beginPath(); const P = []; for (let k = 0; k < 14; k++) { const a = -Math.PI / 2 + k * Math.PI / 7, r = k % 2 ? .6 * s : s; P.push([Math.cos(a) * r, Math.sin(a) * r * .95]); } c.moveTo(P[0][0], P[0][1]); for (let k = 1; k < 14; k++) c.lineTo(P[k][0], P[k][1]); c.closePath(); c.stroke(); c.beginPath(); for (let k = 0; k < 14; k += 2) { c.moveTo(0, .1 * s); c.lineTo(P[k][0], P[k][1]); } c.moveTo(0, .1 * s); c.lineTo(0, 1.15 * s); c.stroke(); },
+  pine(c, s){ c.beginPath(); c.moveTo(0, 1 * s); c.quadraticCurveTo(.08 * s, 0, 0, -1 * s); c.stroke(); c.beginPath(); for (let i = 0; i < 9; i++) { const y = .85 * s - i * .2 * s; c.moveTo(0, y); c.lineTo(-.5 * s, y - .14 * s); c.moveTo(0, y); c.lineTo(.5 * s, y - .14 * s); c.moveTo(0, y - .04 * s); c.lineTo(-.4 * s, y - .2 * s); c.moveTo(0, y - .04 * s); c.lineTo(.4 * s, y - .2 * s); } c.stroke(); },
+  round(c, s){ c.beginPath(); c.moveTo(-.08 * s, 1 * s); c.lineTo(-.06 * s, .3 * s); c.moveTo(.08 * s, 1 * s); c.lineTo(.06 * s, .3 * s); c.stroke(); for (const r of [.62, .44, .26]) { c.beginPath(); c.arc(0, -.25 * s, r * s, 0, 6.2832); c.stroke(); } c.beginPath(); c.moveTo(-.9 * s, 1 * s); c.lineTo(.9 * s, 1 * s); c.stroke(); },
+  gap(c, s){ const r = actR(21); c.beginPath(); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const cx = (j - .5) * .95 * s, cy = (i - .5) * .95 * s; for (let k = 0; k <= 9; k++) { const a = k / 9 * 6.2832, rr = (.4 + r() * .05) * s, x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; k ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); } c.stroke(); },
+  strip(c, s){ for (let i = 0; i < 5; i++) { const x = (i - 2) * .36 * s, top = -.2 * s - (i % 2) * .4 * s; c.beginPath(); c.moveTo(x, 1 * s); c.bezierCurveTo(x + .06 * s, .4 * s, x - .06 * s, .1 * s, x, top); c.stroke(); c.beginPath(); c.arc(x, top - .1 * s, .1 * s, 0, 6.2832); c.stroke(); c.beginPath(); c.ellipse(x + .1 * s, .45 * s, .13 * s, .05 * s, -.6, 0, 6.2832); c.stroke(); } }
+};
+function padGuidePath(c, kind, s){ if (NEWG[kind]) NEWG[kind](c, s); else padGuidePath0(c, kind, s); }
+
 function jForm(pid){
   const e = jn.entries[pid];
   const shot = pl && pl.shot && pl.shot[pid];
@@ -2579,7 +2661,7 @@ let pad = null;
 const PAD_COLORS = [['#2b2a28', '먹'], ['#7a4a24', '갈색'], ['#3f7a4f', '초록'], ['#8fbf4d', '연두'], ['#d9a52b', '노랑'], ['#d8742c', '주황'], ['#c8503c', '빨강'], ['#c6708f', '분홍'], ['#7b5aa6', '보라'], ['#3f78b5', '파랑'], ['#8a8f94', '회색'], ['#ffffff', '흰색']];
 const PAD_BRUSH = [['pencil', '색연필'], ['water', '수채'], ['ink', '먹붓'], ['pen', '펜'], ['eraser', '지우개']];
 const PAD_PAPER = [['paper', '흰 종이'], ['han', '한지'], ['grid', '모눈']];
-const PAD_GUIDE = [['', '없음'], ['leaf', '잎'], ['flower', '꽃'], ['bird', '새'], ['fly', '나비'], ['tree', '나무']];
+const PAD_GUIDE = [['', '없음'], ['leaf', '잎'], ['flower', '꽃'], ['bird', '새'], ['fly', '나비'], ['tree', '나무'], ['ginkgo', '은행잎'], ['maple', '단풍잎'], ['pine', '솔잎'], ['round', '둥근 나무'], ['gap', '나무 사이 틈'], ['strip', '꽃띠']];
 const padRng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 function padPaperDraw(){
   const c = pad.px, W = pad.paper.width, H = pad.paper.height, k = pad.paperKind, r = padRng(11);
@@ -2588,7 +2670,7 @@ function padPaperDraw(){
   if (k === 'grid') { c.strokeStyle = 'rgba(120,150,130,.22)'; c.lineWidth = 1; for (let x = 40; x < W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } for (let y = 40; y < H; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } }
   if (k !== 'grid') { c.fillStyle = 'rgba(120,100,60,.05)'; for (let i = 0; i < 900; i++) c.fillRect(r() * W, r() * H, 1.4, 1.4); }
 }
-function padGuidePath(c, kind, s){
+function padGuidePath0(c, kind, s){
   const P = () => c.beginPath();
   if (kind === 'leaf') { P(); c.moveTo(0, .9 * s); c.bezierCurveTo(.78 * s, .5 * s, .72 * s, -.5 * s, 0, -.95 * s); c.bezierCurveTo(-.72 * s, -.5 * s, -.78 * s, .5 * s, 0, .9 * s); c.stroke(); P(); c.moveTo(0, 1.15 * s); c.lineTo(0, -.85 * s); for (let i = 0; i < 5; i++) { const y = .6 * s - i * .32 * s, w = (.5 - Math.abs(y / s) * .28) * s; c.moveTo(0, y); c.lineTo(w, y - .26 * s); c.moveTo(0, y); c.lineTo(-w, y - .26 * s); } c.stroke(); }
   else if (kind === 'flower') { for (let i = 0; i < 5; i++) { c.save(); c.rotate(i * 1.2566); P(); c.ellipse(0, -.5 * s, .26 * s, .42 * s, 0, 0, 6.2832); c.stroke(); c.restore(); } P(); c.arc(0, 0, .16 * s, 0, 6.2832); c.stroke(); P(); c.moveTo(0, .16 * s); c.bezierCurveTo(.05 * s, .6 * s, -.05 * s, .9 * s, 0, 1.2 * s); c.stroke(); P(); c.ellipse(.3 * s, .8 * s, .26 * s, .1 * s, -.5, 0, 6.2832); c.stroke(); }
@@ -3053,7 +3135,7 @@ function renderHome(){
     '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div>' + seasonBtn() + '<div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
     '<div class="sech"><h3>더 하기</h3></div><div class="links"><button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button>' +
       (NET ? '<button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 전시와 게임</button><button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button>' : '') +
-      '<button class="ghost" onclick="checkSheet()">' + ic('check') + '수업 전 점검표</button><button class="ghost" onclick="roleCards()">🎒 모둠 역할 카드</button><button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + soundMapBtn() + yearBtn() + classSumBtn() + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
+      '<button class="ghost" onclick="checkSheet()">' + ic('check') + '수업 전 점검표</button><button class="ghost" onclick="roleCards()">🎒 모둠 역할 카드</button><button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + soundMapBtn() + yearBtn() + classSumBtn() + actBtn() + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
   $id('home').dataset.role = roleGet();
   offlineCheck();
 }
