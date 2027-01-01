@@ -2139,7 +2139,7 @@ function closePad(keep){
 function padGuess(icon){ return /🐦|🦅|🦉|🕊|🐤/.test(icon) ? 'bird' : /🦋|🐝|🐞|🪲/.test(icon) ? 'fly' : /🌳|🌲|🌴/.test(icon) ? 'tree' : /🌸|🌼|🌷|🌻|🌺/.test(icon) ? 'flower' : /🍃|🌿|🍂|🍁|☘/.test(icon) ? 'leaf' : ''; }
 function dogamDraw(id){
   const g = G(), p = g.places[id]; if (!p) return; jTouchPlace(p); const e = jn.entries[id];
-  openPad(id, { old: e.draw, guide: padGuess(p.icon || ''), ask: (p.species && p.species.name ? p.species.name : '도감 친구') + '을(를) 그려 보세요. 밑그림을 따라가도 좋아요.', ok: '도감에 붙이기', put: d => { jSet(id, 'draw', d); renderPlay(); } });
+  openPad(id, { old: e.draw, guide: padGuess(p.icon || ''), ask: (nm => nm + (((nm.charCodeAt(nm.length - 1) - 44032) % 28 + 28) % 28 ? '을' : '를') + ' 그려 보세요. 밑그림을 따라가도 좋아요.')(p.species && p.species.name ? p.species.name : '도감 친구'), ok: '도감에 붙이기', put: d => { jSet(id, 'draw', d); renderPlay(); } });
 }
 
 /* ----- 일지 보기 ----- */
