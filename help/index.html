@@ -23,6 +23,7 @@ nav{background:var(--pine);color:#fff;margin-top:-1px;padding-top:1px!important;
 nav div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 nav b{flex:0 0 96px;font-weight:400;color:#d3e6de}
 nav button{min-height:46px;padding:0 16px;border-radius:23px;border:1.5px solid #7fb0a0;background:none;color:#fff}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px;border-bottom:1px solid #ffffff40}#tabs button{border-radius:12px 12px 0 0;min-height:46px;padding:0 16px;border:1.5px solid #7fb0a0;border-bottom:0;background:#1f5b49;color:#fff}#tabs button[aria-selected=true]{background:#fff;color:var(--pine);border-color:#fff;font-weight:700}#tabs small{margin-left:6px;opacity:.75}#vids{display:flex;flex-wrap:wrap;gap:8px}
 nav button[aria-pressed=true]{background:#fff;color:var(--pine);border-color:#fff;font-weight:700}
 #top{display:grid;gap:6px;margin-bottom:18px}#top p{max-width:44em}#top small{font-size:15px;color:var(--ink2)}
 video{display:block;width:100%;aspect-ratio:16/9;background:var(--moss);border-radius:14px}
@@ -55,7 +56,7 @@ footer{font-size:15px;color:var(--ink2)}
 <script>
 {
 const $ = i => document.getElementById(i), E = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), v = $('v');
-let D = [], cur = null, full = {}, want = 0;
+let D = [], cur = null, full = {}, want = 0, tab = '전체';
 const say = t => $('msg').textContent = t, small = () => innerWidth < 761;
 /* 원하는 장면으로 바로 못 가는 곳에서는 영상을 통째로 받아 둔다 */
 async function whole(k){
@@ -76,9 +77,15 @@ async function go(i){
 }
 v.addEventListener('error', () => { if (!cur || v.src.startsWith('blob:')) return; swap(cur.k, 0).catch(() => say('영상을 불러오지 못했어요. 인터넷을 확인하고 새로 고쳐 주세요.')); });
 v.addEventListener('timeupdate', () => { if (!cur) return; let n = -1; cur.steps.forEach((s, i) => { if (v.currentTime >= s[0] - .05) n = i; }); document.querySelectorAll('#steps li').forEach((e, i) => e.classList.toggle('on', i === n)); });
+function drawPick(){
+  const O = ['방탈출 하기', '기록하기', '돌아보기', '안전하게', '함께 풀기', '수업 준비', '나누고 보기', '게임 만들기'], A = [...new Set(D.map(d => d.g))], G = O.filter(g => A.includes(g)).concat(A.filter(g => !O.includes(g))), L = ['전체'].concat(G);
+  $('tabs').innerHTML = L.map(g => `<button role="tab" type="button" data-g="${E(g)}" aria-selected="${g === tab}" tabindex="${g === tab ? 0 : -1}">${E(g)}<small>${g === '전체' ? D.length : D.filter(d => d.g === g).length}</small></button>`).join('');
+  $('vids').innerHTML = D.filter(d => tab === '전체' || d.g === tab).map(d => `<button data-k="${d.k}" aria-pressed="${!!cur && cur.k === d.k}">${E(d.n)}</button>`).join('');
+}
 function show(k){
   const d = D.find(x => x.k === k) || D[0]; if (cur === d) return; cur = d; want++; say('');
-  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === d.k));
+  if (tab !== '전체' && tab !== d.g) { tab = d.g; drawPick(); }
+  document.querySelectorAll('#vids button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === d.k));
   const m = Math.floor(d.len / 60), s = d.len % 60;
   $('top').innerHTML = `<h2>${E(d.n)}</h2><p>${E(d.what)}</p><small>영상 ${m ? m + '분 ' : ''}${s ? s + '초' : ''}, 소리 없이 자막으로 알려 줘요</small>`;
   v.pause(); v.poster = 'img/' + d.k + '.jpg'; v.src = 'v/' + d.k + '.mp4'; v.setAttribute('aria-label', d.n + ' 영상');
@@ -90,10 +97,12 @@ function show(k){
 <div class="ask"><h3>이렇게 물어보세요</h3><ul>${d.ask.map(q => `<li>${E(q)}</li>`).join('')}</ul></div></div>`;
 }
 $('steps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
-$('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (location.hash === '#' + b.dataset.k) show(b.dataset.k); else location.hash = b.dataset.k; if (small()) setTimeout(() => $('view').scrollIntoView(), 60); });
+$('pick').addEventListener('keydown', e => { if (!e.target.closest('#tabs') || !/^Arrow(Left|Right)$/.test(e.key)) return; const B = [...document.querySelectorAll('#tabs button')], i = B.indexOf(e.target.closest('button')); const n = B[(i + (e.key === 'ArrowRight' ? 1 : B.length - 1)) % B.length]; n.focus(); n.click(); });
+$('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) { tab = b.dataset.g; drawPick(); const f = document.querySelector('#tabs button[aria-selected=true]'); if (f) f.focus(); return; } if (!b.dataset.k) return; if (location.hash === '#' + b.dataset.k) show(b.dataset.k); else location.hash = b.dataset.k; if (small()) setTimeout(() => $('view').scrollIntoView(), 60); });
 addEventListener('hashchange', () => show(location.hash.slice(1)));
 fetch('data.json').then(r => { if (!r.ok) throw new Error('no'); return r.json(); }).then(j => { D = j;
-  $('pick').innerHTML = [...new Set(D.map(d => d.g))].map(g => `<div><b>${E(g)}</b>${D.filter(d => d.g === g).map(d => `<button data-k="${d.k}">${E(d.n)}</button>`).join('')}</div>`).join('');
+  $('pick').innerHTML = '<div id="tabs" role="tablist" aria-label="묶음 고르기"></div><div id="vids" role="group" aria-label="영상 고르기"></div>';
+  const cur0 = D.find(x => x.k === location.hash.slice(1)); tab = cur0 ? cur0.g : (D[0] ? D[0].g : '전체'); drawPick();
   show(location.hash.slice(1)); if (location.hash && small()) setTimeout(() => $('view').scrollIntoView(), 120); }).catch(() => say('내용을 불러오지 못했어요. 인터넷을 확인하고 새로 고쳐 주세요.'));
 }
 </script>

@@ -380,6 +380,9 @@ button.opt{background:#fffdf6;box-shadow:inset 0 0 0 1.5px #e6d08a,0 1px 2px rgb
 
 .roles button.on{background:var(--pine);color:#fff;border-color:var(--pine)}.roletag{background:#e9f2e2;border:1px solid #9cc388;border-radius:12px;padding:.4rem .8rem;margin:.2rem 0 .6rem;font-size:1.02rem}
 
+.indoor{margin:.4rem 0}.indoor small{display:block;margin:.2rem 0;color:#6b6b5e}#indoorb.on{background:var(--pine);color:#fff;border-color:var(--pine)}.indoorskip{margin:.2rem 0 .8rem}
+#smap{position:fixed;inset:0;z-index:9999;background:rgba(40,30,10,.6);display:none;align-items:center;justify-content:center;padding:16px}#smap .sb{background:#fffdf8;border-radius:20px;padding:1.1rem;max-width:520px;width:100%;max-height:92vh;overflow:auto}#smap .warn{background:#fff3d6;border:2px solid #e3a72f;border-radius:12px;padding:.5rem .8rem;color:#5a3b00}#smap h3{margin:.9rem 0 .2rem}#smap .smi{display:flex;align-items:center;gap:.5rem;margin:.2rem 0}#smap .smi b{flex:0 0 5.5em}#smap audio{flex:1;min-width:0}
+.obs{margin:.5rem 0;background:#f3f7ee;border-radius:12px;padding:.4rem .7rem}.obs summary{cursor:pointer;font-weight:700;color:#2f5a3d}.obs .obsb.on{background:var(--pine);color:#fff;border-color:var(--pine)}.obs .obsq{font-size:1.1rem;font-weight:700;margin:.5rem 0}
 </style>
 </head>
 <body data-v="home">
@@ -2356,11 +2359,96 @@ function roleCards(){
   openPrint(sheetHtml('모둠 역할 카드', css + '<h1>모둠 역할 카드</h1><p class="hint">점선을 따라 잘라 한 사람에게 한 장씩 나눠 주세요. 역할은 돌아가며 바꿔도 좋아요.</p><div class="rcs">' + ROLES.map(card).join('') + '</div>'), '모둠역할카드');
 }
 
+/* ===== 숲 한 장 포스터 · 비 오는 날 실내 모드 · 우리 반 소리 지도 ===== */
+/* --- 오늘의 숲 한 장 포스터: 벽에 붙여 전시하는 A4 한 장 --- */
+function forestPoster(){
+  const j = jn, E = j.order.map(id => j.entries[id]).filter(e => jHas(e) || e.species);
+  if (!E.length) { toast('먼저 일지에 한 곳이라도 적어 주세요'); return; }
+  const pic = (E.find(e => e.draw) || {}).draw || (E.find(e => e.img) || {}).img || '';
+  const pal = []; for (const e of E) for (const c of (e.palette || [])) if (/^#[0-9a-f]{6}$/i.test(c) && !pal.includes(c)) pal.push(c);
+  const sp = [...new Set(E.map(e => e.species).filter(Boolean))].slice(0, 8), say = (j.insight || j.answer || '').trim(), wx = [...new Set(E.map(e => stampText(e)).filter(Boolean))].slice(0, 2);
+  const css = '<style>.po{border:6px double #4a7c59;border-radius:18px;padding:26px;min-height:950px;text-align:center}.po h1{font-size:40px;margin:0}.po .by{font-size:20px;color:#555;margin:6px 0 14px}.po .pic{margin:12px auto}.po .pic img{max-width:100%;max-height:430px;border-radius:14px}.po .pal{display:flex;gap:0;height:38px;border-radius:10px;overflow:hidden;margin:14px 0}.po .pal i{flex:1}.po .say{font-size:30px;font-weight:bold;margin:22px 10px;line-height:1.5}.po .sp{font-size:20px;margin:8px 0}.po small{color:#777}</style>';
+  const body = css + '<div class="po"><h1>🌳 ' + esc(j.gameTitle || '오늘의 숲') + '</h1><div class="by">' + esc(j.nick || '탐험가') + ' · ' + jDate(j.created) + (wx.length ? ' · ' + esc(wx.join(' / ')) : '') + '</div>' +
+    (pic ? '<div class="pic"><img src="' + pic + '" alt=""></div>' : '<div class="pic" style="font-size:120px">' + esc((E[0] && E[0].icon) || '🌲') + '</div>') +
+    (pal.length ? '<div class="pal">' + pal.slice(0, 12).map(c => '<i style="background:' + c + '"></i>').join('') + '</div>' : '') +
+    (sp.length ? '<div class="sp">🌿 ' + sp.map(esc).join(' · ') + '</div>' : '') +
+    (say ? '<div class="say">“' + para(say) + '”</div>' : '') +
+    '<div class="sp">' + (badgeLine(j) || '') + '</div><small>별명만 적힌 기록이에요. 붙이기 전에 본인과 먼저 이야기해요.</small></div>';
+  openPrint(sheetHtml('숲 한 장 포스터', body), '숲포스터-' + (j.nick || '탐험가'));
+}
+
+/* --- 비 오는 날 실내 모드: 도착·사진 미션을 교실에서 건너뛸 수 있게 --- */
+window.__indoorSel = false;
+function indoorChip(){
+  return '<div class="indoor"><button type="button" class="ghost" id="indoorb" aria-pressed="false" onclick="pickIndoor()">🌧️ 교실에서 해요 (비 오는 날)</button><small>도착·사진 미션을 건너뛸 수 있어요.</small></div>';
+}
+function pickIndoor(){
+  window.__indoorSel = !window.__indoorSel; const b = document.getElementById('indoorb');
+  if (b) { b.classList.toggle('on', window.__indoorSel); b.setAttribute('aria-pressed', window.__indoorSel); }
+}
+function indoorTag(){ return jn && jn.indoor ? '<div class="roletag">🌧️ <b>교실에서 해요</b> · 도착·사진 미션은 건너뛸 수 있어요</div>' : ''; }
+function indoorSkip(p){
+  if (!jn || !jn.indoor || !hasPuzzle(p) || pl.solved[p.id]) return '';
+  const m = pzMode(p); if (m !== 'gps' && m !== 'photo') return '';
+  return '<button class="ghost indoorskip" onclick="indoorDone(\'' + p.id + '\')">' + (m === 'gps' ? '📍 교실에서는 도착했다고 쳐요' : '🖼️ 사진 없이 넘어가요') + '</button>';
+}
+function indoorDone(pid){ const p = G().places[pid]; if (!p || !jn.indoor) return; solveCurrent(p); renderPlay(); }
+
+/* --- 우리 반 소리 지도: 학생 일지 파일의 소리를 장소별로 모아 교실에서만 듣는다 --- */
+function soundMapBtn(){
+  return '<button class="ghost" onclick="$id(\'smf\').click()">🎧 우리 반 소리 지도</button><input type="file" id="smf" accept=".json,application/json" multiple style="display:none" onchange="soundMapOpen(this)">';
+}
+function soundMapOpen(input){
+  const fs = [...input.files].slice(0, 60); if (!fs.length) return;
+  Promise.all(fs.map(f => f.text().then(t => { try { const r = JSON.parse(t); return r && r.kind === 'journal' ? cleanJournal(r) : null; } catch (e) { return null; } }))).then(L => {
+    L = L.filter(Boolean); input.value = '';
+    if (!L.length) { alert('탐방일지 파일이 아니에요. 학생이 "파일로 받기"로 저장한 일지를 골라 주세요.'); return; }
+    soundMapShow(L);
+  });
+}
+function soundMapHtml(L){
+  const M = {};
+  for (const j of L) for (const id of j.order) { const e = j.entries[id]; if (!e.sound) continue; const k = (e.icon || '') + ' ' + (e.name || '이름 없는 곳'); (M[k] = M[k] || []).push({ nick: j.nick || '이름 없음', src: e.sound }); }
+  const K = Object.keys(M), n = K.reduce((s, k) => s + M[k].length, 0);
+  return { n, html: '<p>일지 ' + L.length + '개 · 소리 ' + n + '개 · 장소 ' + K.length + '곳</p>' + (K.length ? K.map(k => '<h3>' + esc(k) + '</h3>' + M[k].slice(0, 8).map(x => '<div class="smi"><b>' + esc(x.nick) + '</b><audio controls preload="none" src="' + x.src + '"></audio></div>').join('')).join('') : '<p>이 일지들에는 담아 온 소리가 없어요.</p>') };
+}
+function soundMapShow(L){
+  let box = document.getElementById('smap');
+  if (!box) { box = document.createElement('div'); box.id = 'smap'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '우리 반 소리 지도'); document.body.appendChild(box); }
+  const r = soundMapHtml(L);
+  box.innerHTML = '<div class="sb"><h2>🎧 우리 반 소리 지도</h2><p class="warn">⚠️ 사람 목소리가 들어 있을 수 있어요. 교실에서 함께 듣기만 하고, 저장하거나 올리지 않아요. 이 화면에서만 들려요.</p>' + r.html + '<button onclick="soundMapClose()">닫기</button></div>';
+  box.style.display = 'flex';
+}
+function soundMapClose(){ const b = document.getElementById('smap'); if (b) { b.querySelectorAll('audio').forEach(a => a.pause()); b.style.display = 'none'; b.innerHTML = ''; } }
+
+/* ===== 대상별 관찰 카드 (사계절 화첩 설치용 앱의 활동 틀을 숲 일지에 맞춤) ===== */
+const OBS = [
+  ['🧒', '모양 놀이', '유아~저학년', ['마음에 드는 모양을 공중에 그려 봐요.', '같은 색을 주변에서 찾아 짚어 봐요.', '어디서 본 것 같나요? 몸으로 보여 줘요.'], '찾은 모양을 손가락으로 크게 따라 그려요.', '색을 가리키거나 몸짓만 해도 충분해요.'],
+  ['🔎', '자세히 보기', '초등', ['가까이 보면 어떤 모양이 반복되나요?', '찾은 두 색에 새 이름을 붙여 보세요.', '비슷한 모습을 본 곳이 있나요?'], '특징 한 가지를 더 그려 보세요.', ''],
+  ['🧠', '보고 생각하기', '청소년', ['계절을 짐작할 수 있는 단서는 무엇인가요?', '빛이 바뀌면 어떤 색이 달라질까요?', '몇 년 뒤에는 이곳이 어떻게 달라질까요?'], '보이는 것과 짐작한 것을 두 칸으로 나눠 적어요.', ''],
+  ['🎨', '색 산책', '성인', ['눈길이 머문 곳에서 가장 작은 모양을 찾아 보세요.', '지금 마음을 닮은 색은 무엇인가요?', '기억하고 싶은 곳을 여백을 남기고 칠해 보세요.'], '그림에 제목을 붙이고 색을 고른 이유를 나눠요.', ''],
+  ['🍂', '계절과 기억', '어르신', ['먼저 눈에 들어오는 것은 무엇인가요?', '좋아하는 색 한 가지를 골라 보세요.', '떠오르는 길이나 풍경이 있나요?'], '하고 싶은 분만 떠오른 이야기를 들려줘요.', '기억을 맞히려 하지 않아도 돼요. 지금 느낌도 좋아요.']
+];
+function obsLv(){ const v = localStorage.getItem('forest-escape.obslv'), n = v === null || v === '' ? NaN : +v; return Number.isInteger(n) && n >= 0 && n < OBS.length ? n : 1; }
+function obsBody(pid){
+  const L = OBS[obsLv()], k = hashOf(pid) % 3, q = L[3][k];
+  return '<p class="obsq">💬 ' + esc(q) + '</p><p>🙌 ' + esc(L[4]) + '</p>' + (L[5] ? '<small>' + esc(L[5]) + '</small>' : '');
+}
+function obsHtml(pid){
+  const cur = obsLv();
+  return '<details class="obs"><summary>🔍 관찰 카드</summary><div class="chips" role="group" aria-label="관찰 카드 단계">' + OBS.map((o, i) => '<button type="button" class="ghost obsb' + (i === cur ? ' on' : '') + '" aria-pressed="' + (i === cur) + '" data-i="' + i + '" onclick="obsPick(' + i + ')">' + o[0] + ' ' + o[1] + '</button>').join('') + '</div><div class="obsbody" data-pid="' + pid + '">' + obsBody(pid) + '</div></details>';
+}
+function obsPick(i){
+  localStorage.setItem('forest-escape.obslv', String(i));
+  document.querySelectorAll('.obsb').forEach(b => { const on = +b.dataset.i === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('.obsbody').forEach(d => { d.innerHTML = obsBody(d.dataset.pid); });
+}
+
 function jForm(pid){
   const e = jn.entries[pid];
   const shot = pl && pl.shot && pl.shot[pid];
   const ta = (k, ph) => '<textarea rows="2" placeholder="' + ph + '" oninput="jSet(\'' + pid + '\',\'' + k + '\',this.value)">' + esc(e[k]) + '</textarea>';
-  return prevHtml(pid) + stampHtml(pid, e) + '<div class="feel">' + FEELS.map((f, i) => '<button class="' + (e.feel === f[0] ? 'on' : '') + '" aria-pressed="' + (e.feel === f[0]) + '" onclick="jFeel(\'' + pid + '\',' + i + ')"><span>' + f[0] + '</span>' + f[1] + '</button>').join('') + '</div>' +
+  return prevHtml(pid) + obsHtml(pid) + stampHtml(pid, e) + '<div class="feel">' + FEELS.map((f, i) => '<button class="' + (e.feel === f[0] ? 'on' : '') + '" aria-pressed="' + (e.feel === f[0]) + '" onclick="jFeel(\'' + pid + '\',' + i + ')"><span>' + f[0] + '</span>' + f[1] + '</button>').join('') + '</div>' +
     '<label>보고, 듣고, 맡은 것</label>' + ta('see', '예: 껍질이 거칠고 흙냄새가 났다') +
     (e.ask ? '<label>' + esc(e.ask) + '</label>' + ta('think', '정답은 없어요. 떠오른 대로 적어요') : '') +
     (e.art ? '<label>' + kindIcon(e.kind) + ' ' + esc(e.art) + '</label>' + ta('artNote', '해 본 것, 느낀 것 (안 적어도 돼요)') : '') +
@@ -2522,7 +2610,7 @@ function finalFields(){
   return (jn.question ? f('answer', esc(jn.question), '오늘의 질문에 내 생각으로 답해요') : '') +
     f('insight', '오늘 숲이 나에게 건넨 한마디', '예: 천천히 자라도 괜찮아') +
     f('toMaker', '이 방탈출을 만든 사람에게', '재미있던 곳, 고치면 좋을 곳') +
-    f('home', '집에 가서 들려줄 말', '예: 연못에서 개구리를 봤어요') + badgeCard(jn) + '<button class="ghost" onclick="familyLetter()">💌 가족 편지 인쇄</button>';
+    f('home', '집에 가서 들려줄 말', '예: 연못에서 개구리를 봤어요') + badgeCard(jn) + '<button class="ghost" onclick="familyLetter()">💌 가족 편지 인쇄</button> <button class="ghost" onclick="forestPoster()">🖼️ 숲 한 장 포스터</button>';
 }
 function renderJournal(){
   const j = jn, n = j.order.filter(id => jHas(j.entries[id])).length;
@@ -2796,7 +2884,7 @@ function cleanGame(raw){
 }
 function cleanJournal(raw){
   const j = { id: uid() + uid(), gameId: cId(raw.gameId), gameSrc: cId(raw.gameSrc), gameTitle: cStr(raw.gameTitle, 80), question: cStr(raw.question, 120), nick: cStr(raw.nick, 20), created: Number(raw.created) || Date.now(), updated: Date.now(),
-    order: [], entries: {}, dogam: {}, answer: cStr(raw.answer, 3000), insight: cStr(raw.insight, 3000), home: cStr(raw.home, 400), role: ROLES.some(r => r[1] === raw.role) ? raw.role : '', toMaker: cStr(raw.toMaker, 3000), prog: null, work: null };
+    order: [], entries: {}, dogam: {}, answer: cStr(raw.answer, 3000), insight: cStr(raw.insight, 3000), home: cStr(raw.home, 400), role: ROLES.some(r => r[1] === raw.role) ? raw.role : '', indoor: raw.indoor === true, toMaker: cStr(raw.toMaker, 3000), prog: null, work: null };
   const src = cObj(raw.entries);
   for (const id of cArr(raw.order).slice(0, 60)) {
     if (!cId(id) || !Object.hasOwn(src, id) || j.entries[id]) continue;
@@ -2854,7 +2942,7 @@ function renderHome(){
     '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div>' + seasonBtn() + '<div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
     '<div class="sech"><h3>더 하기</h3></div><div class="links"><button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button>' +
       (NET ? '<button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 전시와 게임</button><button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button>' : '') +
-      '<button class="ghost" onclick="checkSheet()">' + ic('check') + '수업 전 점검표</button><button class="ghost" onclick="roleCards()">🎒 모둠 역할 카드</button><button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
+      '<button class="ghost" onclick="checkSheet()">' + ic('check') + '수업 전 점검표</button><button class="ghost" onclick="roleCards()">🎒 모둠 역할 카드</button><button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + soundMapBtn() + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
   $id('home').dataset.role = roleGet();
   offlineCheck();
 }
@@ -4060,7 +4148,7 @@ function whoHtml(g){
     (g.story && g.story.question ? '<p style="margin:.2rem 0 0;font-size:1.2rem">' + esc(g.story.question) + '</p>' : '') + (g.by ? '<p class="help">' + esc(g.by) + '의 방탈출</p>' : '') +
     (old.length ? '<label>이어서 하기</label><div class="finds">' + old.slice(0, 40).map(j => '<button onclick="startAs(\'' + j.id + '\')">' + esc(j.nick) + (j.prog && !j.prog.done ? ' · ' + Object.keys(j.prog.visited || {}).length + '/' + g.order.length : '') + '</button>').join('') + '</div>' : '') +
     '<label>탐험가 별명<input id="nick" maxlength="12" placeholder="예: 다람쥐 (본명은 쓰지 않아요)" onkeydown="if(event.key===\'Enter\')startAs()"></label>' +
-    roleChips() + '<button class="big-btn gold" style="margin-top:1rem" onclick="startAs()">탐방 시작</button>' + outHtml() +
+    roleChips() + indoorChip() + '<button class="big-btn gold" style="margin-top:1rem" onclick="startAs()">탐방 시작</button>' + outHtml() +
     (NET && g.from ? '<p class="help">별명을 적으면 간 곳, 걸린 시간, 힌트 수가 선생님께 가요. 별명을 비우면 아무것도 보내지 않아요. 일지의 글과 사진은 내가 “보내기”를 눌러야만 가요.</p>' : '') + '</div>';
 }
 function startAs(jid){
@@ -4074,6 +4162,7 @@ function startAs(jid){
     if (nick) jSave(jn); else jn.dogam = Object.assign({}, g.dogamSeen || {});
   }
   if (window.__roleSel != null && ROLES[window.__roleSel]) { jn.role = ROLES[window.__roleSel][1]; if (journals[jn.id]) jSave(jn); } window.__roleSel = null;
+  if (window.__indoorSel) { jn.indoor = true; if (journals[jn.id]) jSave(jn); } window.__indoorSel = false;
   pl.phase = 'go';
   const pr = jn.prog;
   if (jid && pr && !pr.done && g.places[pr.at]) {
@@ -4144,7 +4233,7 @@ function renderPlay(){
   let html = '<div class="ptop"><button class="icon" aria-label="나가기" onclick="leavePlay()">' + ic('x') + '</button>' + trailHtml(g) + helpBtn() + '<button class="icon" aria-label="읽어 주기" onclick="speakPlace()">' + ic('speaker') + '</button></div>' +
     '<div class="phead t' + hashOf(p.icon + p.name) % 5 + (img ? ' ph' : '') + '">' + (img ? '<img src="' + img + '" alt="">' : '<span class="bigicon">' + esc(p.icon || '📍') + '</span>') + '<h2>' + esc(p.name) + '</h2></div>' +
     '<div class="seg">' + tab('m', hasPuzzle(p) ? '미션' : '도착') + (hasStory(p) ? tab('s', '숲 이야기') : '') + tab('j', '일지') + '</div>';
-  if (st === 'm') html += roleTag() + safeCard(p) + pairBtn(g, p) + missionHtml(g, p);
+  if (st === 'm') html += roleTag() + indoorTag() + safeCard(p) + pairBtn(g, p) + missionHtml(g, p) + indoorSkip(p);
   else if (st === 's') html += storyHtml(p);
   else html += '<div class="paper" style="margin-top:0">' + jForm(p.id) + '</div>' + nextHtml(g, p);
   html += '<details class="more"' + (pl.more ? ' open' : '') + ' ontoggle="pl.more=this.open"><summary>지도, 모은 것, 도감 보기</summary>' +
