@@ -368,6 +368,8 @@ button.opt{background:#fffdf6;box-shadow:inset 0 0 0 1.5px #e6d08a,0 1px 2px rgb
 
 .news{background:#fff6dc;border:1px solid #e3c878;border-radius:14px;padding:.7rem .9rem;margin:.5rem 0}.news b{font-size:1rem}.news ul{margin:.4rem 0;padding-left:1.2rem}.news li{margin:.15rem 0}.news .row{gap:.5rem}
 
+.wxrow{margin:.2rem 0 .7rem}.wxrow>div{display:flex;gap:.35rem;flex-wrap:wrap;margin:.3rem 0}.wxrow button{display:inline-flex;align-items:center;gap:.3rem;background:#fffdf8;color:var(--ink);border:1px solid #d9cba8;border-radius:999px;padding:.3rem .7rem;min-height:40px;font-weight:700;box-shadow:none}.wxrow button span{font-size:1.15rem}.wxrow button.on{background:var(--pine);color:#fff;border-color:var(--pine)}
+
 </style>
 </head>
 <body data-v="home">
@@ -2016,7 +2018,7 @@ function jAgo(t){ const m = Math.round((Date.now() - t) / 2629800000); return m 
 function prevHtml(pid){
   const p = jPrev(pid); if (!p) return '';
   const e = p.e;
-  return '<div class="prev"><b>' + ic('book') + '지난번 같은 곳 · ' + jDate(p.j.created) + ' (' + jAgo(p.j.created) + ')</b>' +
+  return '<div class="prev"><b>' + ic('book') + '지난번 같은 곳 · ' + jDate(p.j.created) + ' (' + jAgo(p.j.created) + ')' + (stampText(e) ? ' · ' + stampText(e) : '') + '</b>' +
     (e.see ? '<p>' + esc(e.see) + '</p>' : '') +
     (e.img || e.draw ? '<div class="pvimgs">' + (e.img ? '<img src="' + e.img + '" alt="지난번 사진">' : '') + (e.draw ? '<img src="' + e.draw + '" alt="지난번 그림">' : '') + '</div>' : '') +
     '<small>같은 자리에서 달라진 것을 찾아 적어 보세요.</small></div>';
@@ -2150,7 +2152,7 @@ function seasonBook(nick){
     body += '<div class="sbs"><h1>' + S[1] + ' ' + g.o.y + '년 ' + S[0] + '</h1>' + (P.length ? '<div class="sbp">' + P.map(c => '<i style="background:' + c + '"></i>').join('') + '</div>' : '') +
       g.L.map(j => '<h2>' + esc(j.gameTitle) + ' · ' + jDate(j.created) + '</h2>' + j.order.filter(id => jHas(j.entries[id])).map(id => {
         const e = j.entries[id];
-        return '<div class="sbe"><b>' + esc(e.icon || '') + ' ' + esc(e.name || '') + (e.feel ? ' ' + esc(e.feel) : '') + '</b>' + (e.species ? '<p>🌿 ' + esc(e.species) + '</p>' : '') +
+        return '<div class="sbe"><b>' + esc(e.icon || '') + ' ' + esc(e.name || '') + (e.feel ? ' ' + esc(e.feel) : '') + '</b>' + (e.species ? '<p>🌿 ' + esc(e.species) + '</p>' : '') + (stampText(e) ? '<p>' + stampText(e) + '</p>' : '') +
           (e.img || e.draw ? '<div>' + (e.img ? '<img src="' + e.img + '" alt="">' : '') + (e.draw ? '<img src="' + e.draw + '" alt="">' : '') + '</div>' : '') +
           (e.see ? '<p>' + para(e.see) + '</p>' : '') + (e.think ? '<p>💭 ' + para(e.think) + '</p>' : '') + '</div>';
       }).join('') + (j.insight ? '<p>🌱 ' + para(j.insight) + '</p>' : '')).join('') + '</div>';
@@ -2194,11 +2196,23 @@ function groupsHtml(L){
   }).join('') + '</table>';
 }
 
+/* ----- 날씨·시간 도장: 버튼 한 번으로 오늘의 날씨와 시간대를 남긴다 ----- */
+const STAMP_WX = [['맑음', '☀️'], ['흐림', '☁️'], ['비', '🌧️'], ['눈', '❄️'], ['바람', '💨']], STAMP_TM = [['아침', '🌅'], ['낮', '🌞'], ['저녁', '🌇']];
+function stampText(e){
+  const w = STAMP_WX.find(x => x[0] === e.weather), t = STAMP_TM.find(x => x[0] === e.time);
+  return [w && w[1] + ' ' + w[0], t && t[1] + ' ' + t[0]].filter(Boolean).join(' · ');
+}
+function stampHtml(pid, e){
+  const b = (k, L) => L.map(x => '<button type="button" class="' + (e[k] === x[0] ? 'on' : '') + '" aria-pressed="' + (e[k] === x[0]) + '" onclick="jStamp(\'' + pid + '\',\'' + k + '\',\'' + x[0] + '\')"><span>' + x[1] + '</span>' + x[0] + '</button>').join('');
+  return '<div class="wxrow" role="group" aria-label="오늘의 날씨와 시간"><div>' + b('weather', STAMP_WX) + '</div><div>' + b('time', STAMP_TM) + '</div></div>';
+}
+function jStamp(pid, k, v){ const e = jn.entries[pid]; jSet(pid, k, e[k] === v ? '' : v); jRefresh(); }
+
 function jForm(pid){
   const e = jn.entries[pid];
   const shot = pl && pl.shot && pl.shot[pid];
   const ta = (k, ph) => '<textarea rows="2" placeholder="' + ph + '" oninput="jSet(\'' + pid + '\',\'' + k + '\',this.value)">' + esc(e[k]) + '</textarea>';
-  return prevHtml(pid) + '<div class="feel">' + FEELS.map((f, i) => '<button class="' + (e.feel === f[0] ? 'on' : '') + '" aria-pressed="' + (e.feel === f[0]) + '" onclick="jFeel(\'' + pid + '\',' + i + ')"><span>' + f[0] + '</span>' + f[1] + '</button>').join('') + '</div>' +
+  return prevHtml(pid) + stampHtml(pid, e) + '<div class="feel">' + FEELS.map((f, i) => '<button class="' + (e.feel === f[0] ? 'on' : '') + '" aria-pressed="' + (e.feel === f[0]) + '" onclick="jFeel(\'' + pid + '\',' + i + ')"><span>' + f[0] + '</span>' + f[1] + '</button>').join('') + '</div>' +
     '<label>보고, 듣고, 맡은 것</label>' + ta('see', '예: 껍질이 거칠고 흙냄새가 났다') +
     (e.ask ? '<label>' + esc(e.ask) + '</label>' + ta('think', '정답은 없어요. 떠오른 대로 적어요') : '') +
     (e.art ? '<label>' + kindIcon(e.kind) + ' ' + esc(e.art) + '</label>' + ta('artNote', '해 본 것, 느낀 것 (안 적어도 돼요)') : '') +
@@ -2387,7 +2401,7 @@ function printJournal(){
     const e = j.entries[id];
     const row = (label, v) => v ? '<h2>' + label + '</h2><p>' + para(v) + '</p>' : '';
     return '<div class="keep"><h1>' + (i + 1) + '. ' + esc(e.icon) + ' ' + esc(e.name) + (e.feel ? ' ' + esc(e.feel) : '') + '</h1>' +
-      (e.species ? '<p>🌿 만난 나무·식물: ' + esc(e.species) + '</p>' : '') +
+      (stampText(e) ? '<p>' + stampText(e) + '</p>' : '') + (e.species ? '<p>🌿 만난 나무·식물: ' + esc(e.species) + '</p>' : '') +
       (e.img || e.draw ? '<div class="pics">' + (e.img ? '<img src="' + e.img + '" alt="">' : '') + (e.draw ? '<img src="' + e.draw + '" alt="">' : '') + '</div>' : '') +
       (e.palette && e.palette.length ? '<p>🎨 오늘의 색: ' + e.palette.filter(c => /^#[0-9a-f]{6}$/i.test(c)).map(c => '<span style="display:inline-block;width:22px;height:22px;border-radius:50%;border:1px solid #777;background:' + c + ';vertical-align:middle;margin-right:4px"></span>').join('') + '</p>' : '') +
       row('👀 보고, 듣고, 맡은 것', e.see) + row('💭 ' + esc(e.ask), e.think) + row(kindIcon(e.kind) + ' ' + esc(e.art), e.artNote) +
@@ -2639,7 +2653,7 @@ function cleanJournal(raw){
     if (!cId(id) || !Object.hasOwn(src, id) || j.entries[id]) continue;
     const e = cObj(src[id]), o = { img: cPhoto(e.img), draw: cPhoto(e.draw) };
     for (const [k, n] of [['name', 60], ['icon', 8], ['scene', 100], ['species', 40], ['title', 60], ['ask', 200], ['kind', 10], ['art', 200], ['feel', 8], ['see', 3000], ['think', 3000], ['artNote', 3000]]) o[k] = cStr(e[k], n);
-    o.palette = cArr(e.palette).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 6); j.entries[id] = o; j.order.push(id); if (cObj(raw.dogam)[id]) j.dogam[id] = true;
+    o.weather = STAMP_WX.some(x => x[0] === e.weather) ? e.weather : ''; o.time = STAMP_TM.some(x => x[0] === e.time) ? e.time : ''; o.palette = cArr(e.palette).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 6); j.entries[id] = o; j.order.push(id); if (cObj(raw.dogam)[id]) j.dogam[id] = true;
   }
   if (!j.order.length) throw new Error('bad');
   if (raw.work) {
