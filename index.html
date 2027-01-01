@@ -390,6 +390,10 @@ button.opt{background:#fffdf6;box-shadow:inset 0 0 0 1.5px #e6d08a,0 1px 2px rgb
 #b14 .yr{display:flex;gap:8px;overflow:auto}#b14 .yc{flex:0 0 150px;background:#f3f7ee;border-radius:12px;padding:8px}#b14 .yc img{width:100%;height:90px;object-fit:cover;border-radius:8px}#b14 .yc p{font-size:13px;margin:.3rem 0}
 #b14 .yc b,#b14 .yc small{display:block}#b14 .yc small{color:#6b6b5e;font-size:12px}
 #b14 .actlist{display:grid;gap:8px;margin:.6rem 0}#b14 .actlist button{display:grid;grid-template-columns:40px 1fr;column-gap:8px;text-align:left;padding:.6rem;border:1.5px solid #cdd8c5;border-radius:14px;background:#fff}#b14 .actlist span{grid-row:1/3;font-size:28px}#b14 .actlist small{color:#6b6b5e}
+.lg{margin:.2rem 0 1rem}.lgrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:.35rem 0}.lgrow>b{min-width:3.6rem;font-size:.9rem}.lgc{padding:.4rem .8rem;border:1.5px solid #cdd8c5;border-radius:999px;background:#fff;font:inherit;font-size:.92rem;cursor:pointer}.lgc.on{background:#2f5d3f;color:#fff;border-color:#2f5d3f}
+.lgcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:.6rem}.lgcard button{display:grid;align-content:start;justify-items:start;align-items:start;justify-content:stretch;gap:3px;width:100%;text-align:left;padding:.8rem;border:1.5px solid #cdd8c5;border-radius:16px;background:#fff;font:inherit;cursor:pointer;min-height:7.5rem}.lgcard .e{font-size:1.6rem}.lgcard small{color:#5b5b50}.lgcard i{font-style:normal;color:#2f5d3f;font-size:.82rem;margin-top:auto}
+#b14 .lgg{color:#444}#b14 .lgsteps{padding-left:1.2rem;display:grid;gap:10px;margin:.6rem 0}#b14 .lgsteps li>b{display:block;color:#2f5d3f}#b14 .lgsteps li>span{display:block}#b14 .lgts{display:flex;flex-wrap:wrap;gap:6px;margin:.35rem 0}#b14 .lgt{display:inline-block;padding:.4rem .7rem;border:1.5px solid #2f5d3f;border-radius:12px;background:#f2f8ee;font:inherit;font-size:.92rem}#b14 button.lgt{cursor:pointer}#b14 .lgt.in,#b14 .lgt.off{border-style:dashed;background:#fafaf4;color:#444}#b14 .lgt small{color:#6b6b5e}#b14 .lgtip{display:block;color:#6b6b5e}
+.lgcap{flex-basis:100%;margin:.6rem 0 0}.lgcap small{color:#6b6b5e}
 </style>
 </head>
 <body data-v="home">
@@ -2637,6 +2641,90 @@ const NEWG = {
 };
 function padGuidePath(c, kind, s){ if (NEWG[kind]) NEWG[kind](c, s); else padGuidePath0(c, kind, s); }
 
+/* ===== 수업 길잡이: 어떤 수업에 무엇을 쓰는지 한눈에 ===== */
+const LG_AUD = [['', '모두'], ['e1', '초등 저학년'], ['e2', '초등 고학년'], ['m', '중·고'], ['f', '가족·어르신']];
+const LG_TIME = [['', '모두'], ['40', '40분'], ['80', '80분'], ['long', '여러 차시'], ['rain', '비 오는 날']];
+const LG_TOOL = {
+  check: ['✅ 수업 전 점검표', 'checkSheet()'], roles: ['🎒 모둠 역할 카드', 'roleCards()'], try: ['🌲 먼저 해 보기', 'lgTry()'], make: ['✏️ 새로 만들기', 'openStoryPick()'],
+  act: ['🎨 자연 그림 활동지', 'actOpen()'], fam: ['👪 가족 나들이 카드', 'famCard()'], year: ['📅 나의 한 해 숲', 'yearOpen()'], smap: ['🎧 소리 지도', "$id('smf').click()"], csum: ['📊 반 한눈에 보기', "$id('csf').click()"],
+  dogam: ['🍃 반 도감 합치기', "$id('cdg').click()"], room: ['🖼️ 우리 반 전시와 게임', 'openRoom()', 1], board: ['👁️ 선생님 화면', 'openBoard()', 1], season: ['📖 계절 작품집', 'seasonPick()', 0, 1],
+  bingo: ['🎯 감각 빙고', 0, 0, 0, '미션 화면 위 도구 줄'], sit: ['🤫 3분 조용히 앉기', 0, 0, 0, '미션 화면 위 도구 줄'], obs: ['🔍 관찰 카드(단계별)', 0, 0, 0, '일지 칸 위'], poster: ['🖼️ 오늘의 숲 포스터', 0, 0, 0, '탐방일지 아래쪽'],
+  indoor: ['🌧️ 교실에서 해요', 0, 0, 0, '시작 화면의 선택 단추'], pad: ['🖌️ 그림판', 0, 0, 0, '일지의 그리기 단추'], work: ['🎞️ 작품 만들기', 0, 0, 0, '일지 맨 아래']
+};
+const LESSONS = [
+  { id: 'l40', e: '🌱', t: '40분 숲 맛보기', aud: ['e1', 'e2', 'f'], time: '40', goal: '처음 숲에 나가 눈·귀·손으로 살펴봐요', prep: '태블릿 모둠당 1대, 연필', steps: [
+    ['수업 전 5분', '점검표를 보며 기기·안전을 확인해요', ['check'], '인터넷이 끊겨도 열리는지 먼저 봐요'],
+    ['출발 5분', '모둠 역할을 나눠요(길잡이·기록·사진·지킴이)', ['roles'], '역할은 돌아가며 해요'],
+    ['숲에서 20분', '준비된 이야기 하나를 걸으며 풀어요', ['try', 'bingo'], '장소마다 주변을 살피게 해요. 빨리 푸는 모둠은 감각 빙고로'],
+    ['마무리 10분', '조용히 앉아 숲을 느끼고 한 줄 남겨요', ['sit'], '발표보다 느낌 한 줄이면 충분해요']] },
+  { id: 'l80', e: '🧭', t: '80분 탐방과 일지', aud: ['e2', 'm'], time: '80', goal: '숲을 걷고 관찰한 것을 일지와 포스터로 남겨요', prep: '태블릿, 연필, 인쇄한 활동지', steps: [
+    ['수업 전 10분', '점검표와 모둠 역할을 정해요', ['check', 'roles'], ''],
+    ['숲에서 40분', '이야기를 풀며 장소마다 관찰·사진·한 줄 기록', ['try', 'obs'], '관찰 카드는 학년에 맞춰 단계를 바꿔요'],
+    ['돌아와 20분', '일지를 다듬고 그림으로 남겨요', ['pad', 'act'], '잎 모양 활동지를 한 장 골라 붙여도 좋아요'],
+    ['마무리 10분', '오늘의 숲 한 장을 만들어 나눠요', ['poster'], '인쇄해 교실에 붙여요']] },
+  { id: 'lart', e: '🎨', t: '그리기 중심 수업', aud: ['e1', 'e2', 'm', 'f'], time: '80', goal: '보고, 따라 그리고, 나만의 그림으로 넓혀요', prep: '활동지, 색연필·수채, 태블릿(선택)', steps: [
+    ['시작 10분', '활동지 6장 중 오늘 쓸 한 장을 골라요', ['act'], '잎맥·나무 모양·꽃띠·나무 사이 틈·꾸미기 무늬'],
+    ['숲에서 25분', '잎과 나무를 직접 보고 활동지를 채워요', [], '떨어진 잎만 주워요'],
+    ['그림판 30분', '밑그림을 따라 그리고 내 그림으로 바꿔요', ['pad'], '밑그림은 끄고 켤 수 있어요. 사진을 깔아 그려도 돼요'],
+    ['나눔 15분', '작품을 모아 보고 서로 소개해요', ['work', 'room'], '']] },
+  { id: 'lrain', e: '🌧️', t: '비 오는 날 교실 수업', aud: ['e1', 'e2', 'm', 'f'], time: 'rain', goal: '숲에 못 나가도 같은 배움을 이어요', prep: '태블릿, 주워 둔 잎이나 사진', steps: [
+    ['시작 5분', '시작 화면에서 “교실에서 해요”를 눌러요', ['indoor'], '도착·사진 미션을 건너뛸 수 있어요'],
+    ['이야기 20분', '준비된 이야기를 교실에서 풀어요', ['try'], ''],
+    ['귀로 15분', '소리를 듣고 우리 반 소리 지도를 만들어요', ['smap'], '파일을 모아 한 번에 열어요'],
+    ['그리기 20분', '잎맥 스케치나 나무 모양 맞히기를 해요', ['act'], '']] },
+  { id: 'lmid', e: '🔬', t: '탐구·글쓰기 수업', aud: ['m'], time: '80', goal: '관찰을 근거로 글과 생각으로 넓혀요', prep: '태블릿, 노트', steps: [
+    ['준비 10분', '관찰 카드 단계를 높여 탐구 질문을 정해요', ['obs'], '단계는 일지 칸 위에서 바꿔요'],
+    ['숲에서 35분', '나무 사이 틈(수관 기피) 같은 현상을 찾아 기록해요', ['act'], '활동지 “나무 사이의 틈” 사용'],
+    ['글쓰기 25분', '만화·시화·수필·기고문 가운데 골라 써요', ['make'], '철학 여덟 갈래로 생각을 더 깊게 해요'],
+    ['나눔 10분', '서로의 글을 읽고 한 줄씩 남겨요', ['room'], '']] },
+  { id: 'lfam', e: '👪', t: '가족·어르신 숲 나들이', aud: ['f', 'e1'], time: '40', goal: '한 장을 들고 함께 걸으며 대화해요', prep: '인쇄한 카드 한 장', steps: [
+    ['출발 전', '가족 나들이 카드를 인쇄해 가져가요', ['fam'], '글자가 작으면 크게 보기를 눌러요'],
+    ['걸으며 25분', '이야기를 풀고 감각 빙고를 채워요', ['try', 'bingo'], '누구나 할 수 있는 쉬운 칸이 많아요'],
+    ['쉬며 10분', '3분 조용히 앉아 소리를 들어요', ['sit'], ''],
+    ['돌아와', '한 장 포스터로 오늘을 남겨요', ['poster'], '']] },
+  { id: 'lterm', e: '🗓️', t: '한 학기 프로젝트(여러 차시)', aud: ['e2', 'm'], time: 'long', goal: '계절마다 같은 숲을 보며 변화를 모아요', prep: '같은 장소, 학급 기록 파일', steps: [
+    ['1차시', '숲 맛보기로 시작하고 별명을 정해요', ['try'], '일지는 자동 저장돼요'],
+    ['계절마다', '같은 장소를 다시 찾아 일지와 활동지로 비교해요', ['act', 'year'], '나의 한 해 숲에 계절이 쌓여요'],
+    ['중간 점검', '반 기록을 모아 한눈에 봐요', ['csum', 'dogam'], '숫자만 보여 주어 서로 비교하지 않아요'],
+    ['마무리', '계절 작품집을 만들고 전시해요', ['season', 'room'], '']] },
+  { id: 'lmake', e: '✏️', t: '우리가 만드는 방탈출', aud: ['e2', 'm'], time: 'long', goal: '학생이 장소·수수께끼를 만들고 서로 풀어요', prep: '태블릿, 우리 학교 숲 사진', steps: [
+    ['1차시', '새로 만들기로 장소 카드와 길을 잇고 퍼즐을 넣어요', ['make'], '모둠마다 한 게임'],
+    ['2차시', '서로의 게임을 숲에서 풀어 보고 고칠 점을 적어요', ['room', 'board'], '선생님 화면에서 참가 현황을 봐요'],
+    ['3차시', '일지와 작품으로 마무리해요', ['work'], '']] }
+];
+let lgS = { aud: '', time: '' };
+const lgOk = l => (!lgS.aud || l.aud.includes(lgS.aud)) && (!lgS.time || l.time === lgS.time);
+function lgChips(a, cur, key){ return a.map(x => '<button type="button" class="lgc' + (cur === x[0] ? ' on' : '') + '" aria-pressed="' + (cur === x[0]) + '" onclick="lgSet(\'' + key + '\',\'' + x[0] + '\')">' + x[1] + '</button>').join(''); }
+function lgCards(){
+  const L = LESSONS.filter(lgOk);
+  return L.length ? L.map(l => '<article class="lgcard"><button type="button" onclick="lgOpen(\'' + l.id + '\')" aria-label="' + esc(l.t) + ' 자세히 보기"><span class="e" aria-hidden="true">' + l.e + '</span><b>' + esc(l.t) + '</b><small>' + esc(l.goal) + '</small><i>' + esc(LG_TIME.find(x => x[0] === l.time)[1]) + ' · ' + l.aud.map(a => LG_AUD.find(x => x[0] === a)[1]).slice(0, 2).join('·') + '</i></button></article>').join('') : '<p class="muted">맞는 수업이 없어요. 고르기를 바꿔 보세요.</p>';
+}
+function lgHome(){
+  return '<div class="sech"><h3>📘 수업 길잡이</h3></div><div class="lg" id="lg"><p class="muted">누구와, 얼마나 하나요? 고르면 알맞은 수업 순서와 쓸 도구를 보여 드려요.</p><div class="lgrow"><b>누구와</b>' + lgChips(LG_AUD, lgS.aud, 'aud') + '</div><div class="lgrow"><b>시간</b>' + lgChips(LG_TIME, lgS.time, 'time') + '</div><div class="lgcards" id="lgcards">' + lgCards() + '</div></div>';
+}
+function lgSet(k, v){ lgS[k] = v; const g = document.getElementById('lg'); if (g) g.outerHTML = lgHome().replace('<div class="sech"><h3>📘 수업 길잡이</h3></div>', ''); }
+function lgToolHtml(k){
+  const t = LG_TOOL[k]; if (!t) return '';
+  if (t[1]) { if (t[2] && !NET) return '<span class="lgt off">' + t[0] + ' <small>(인터넷이 있을 때)</small></span>'; return '<button type="button" class="lgt" onclick="b14Close();' + t[1] + '">' + t[0] + '</button>'; }
+  return '<span class="lgt in">' + t[0] + ' <small>📍' + esc(t[4]) + '</small></span>';
+}
+function lgOpen(id){
+  const l = LESSONS.find(x => x.id === id); if (!l) return;
+  box14('<h2>' + l.e + ' ' + esc(l.t) + '</h2><p class="lgg">' + esc(l.goal) + '</p><p><b>준비</b> ' + esc(l.prep) + '</p><ol class="lgsteps">' + l.steps.map(s => '<li><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span>' + (s[2].length ? '<div class="lgts">' + s[2].map(lgToolHtml).join('') + '</div>' : '') + (s[3] ? '<small class="lgtip">💡 ' + esc(s[3]) + '</small>' : '') + '</li>').join('') + '</ol><div class="row"><button class="big-btn gold" onclick="lgPrint(\'' + l.id + '\')">🖨️ 수업 계획표 인쇄</button><button onclick="b14Close()">닫기</button></div>');
+}
+function lgPrint(id){
+  const l = LESSONS.find(x => x.id === id); if (!l) return;
+  const css = '<style>.st{border:1.5px solid #555;border-radius:10px;padding:8px;margin:8px 0;break-inside:avoid}.st b{display:inline-block;min-width:88px}.tl{color:#444;font-size:.92em}.mm{border-bottom:1.5px solid #666;height:26px;margin:4px 0}</style>';
+  const body = css + '<h1>' + l.e + ' ' + esc(l.t) + ' — 수업 계획표</h1><p>' + esc(l.goal) + '</p><p><b>준비</b> ' + esc(l.prep) + '</p><p>날짜 ________ &nbsp; 장소 ____________ &nbsp; 모둠 ______</p>' +
+    l.steps.map((s, i) => '<div class="st"><b>' + (i + 1) + '. ' + esc(s[0]) + '</b>' + esc(s[1]) + (s[2].length ? '<div class="tl">쓰는 도구: ' + s[2].map(k => LG_TOOL[k] ? LG_TOOL[k][0] : '').join(' · ') + '</div>' : '') + (s[3] ? '<div class="tl">💡 ' + esc(s[3]) + '</div>' : '') + '</div>').join('') + '<h2>수업 뒤 메모</h2><div class="mm"></div><div class="mm"></div><div class="mm"></div>';
+  b14Close(); openPrint(sheetHtml('수업 계획표 ' + l.t, body), '수업계획표-' + l.t);
+}
+function lgTry(){
+  box14('<h2>🌲 먼저 해 보기</h2><p>하나를 고르면 바로 시작해요.</p><div class="actlist">' + STORIES.map(s => '<button type="button" class="ghost" onclick="b14Close();tryStory(\'' + s.key + '\')"><span>🌲</span><b>' + esc(s.title) + '</b><small>' + esc(s.desc) + '</small></button>').join('') + '</div><button onclick="b14Close()">닫기</button>');
+}
+/* 더 하기 줄을 ‘언제 쓰나’ 묶음으로 */
+const lgGroup = (h, s) => '<p class="lgcap"><b>' + h + '</b> <small>' + s + '</small></p>';
+
 function jForm(pid){
   const e = jn.entries[pid];
   const shot = pl && pl.shot && pl.shot[pid];
@@ -3129,13 +3217,13 @@ function renderHome(){
   const list = Object.values(db.games).sort((a, b) => b.updated - a.updated), js = Object.values(journals).sort((a, b) => b.updated - a.updated), ws = Object.values(writes).sort((a, b) => b.updated - a.updated);
   $id('home').innerHTML =
     roleBar() + '<div class="hero">' + heroArts() + '<div class="stamp" aria-hidden="true">숲</div><div class="in"><div><small>숲 야외 방탈출</small><h2>' + (list.length ? '오늘은 어느 숲으로 갈까요?' : '숲을 걸으며 이야기를 풀어요') + '</h2></div>' +
-      (NET ? '<div class="joinrow"><input id="gcode" maxlength="6" placeholder="게임 코드" aria-label="게임 코드 6자리" onkeydown="if(event.key===\'Enter\')joinCode(this.value)"><button class="go" onclick="joinCode($id(\'gcode\').value)">들어가기</button></div>' : '') + '</div></div><div id="offl" class="offl" hidden></div>' + newsHtml() +
+      (NET ? '<div class="joinrow"><input id="gcode" maxlength="6" placeholder="게임 코드" aria-label="게임 코드 6자리" onkeydown="if(event.key===\'Enter\')joinCode(this.value)"><button class="go" onclick="joinCode($id(\'gcode\').value)">들어가기</button></div>' : '') + '</div></div><div id="offl" class="offl" hidden></div>' + newsHtml() + lgHome() +
     (list.length ? '' : '<div class="sech"><h3>먼저 해 보기</h3></div><div class="tiles">' + STORIES.slice().reverse().map(s => storyTile(s, 'tryStory', '해 보기')).join('') + '</div>') +
     '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>방탈출, 만화, 시화, 수필, 기고문을 만들어요</small></button></div>' + list.map(gameTile).join('') + '</div>' +
     '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div>' + seasonBtn() + '<div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
-    '<div class="sech"><h3>더 하기</h3></div><div class="links"><button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button>' +
-      (NET ? '<button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 전시와 게임</button><button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button>' : '') +
-      '<button class="ghost" onclick="checkSheet()">' + ic('check') + '수업 전 점검표</button><button class="ghost" onclick="roleCards()">🎒 모둠 역할 카드</button><button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + soundMapBtn() + yearBtn() + classSumBtn() + actBtn() + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
+    '<div class="sech"><h3>도구함</h3></div><div class="links">' + lgGroup('수업 전에', '기기와 안전을 확인하고 역할·활동지를 준비해요') + '<button class="ghost" onclick="checkSheet()">' + ic('check') + '수업 전 점검표</button><button class="ghost" onclick="roleCards()">🎒 모둠 역할 카드</button>' + actBtn() +
+      (NET ? lgGroup('수업 중에', '반 전체를 한 화면으로 보고 함께 풀어요') + '<button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button><button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 전시와 게임</button>' : '') +
+      lgGroup('수업 뒤에', '학생 기록 파일을 모아 반 전체로 정리해요') + '<button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button><button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + soundMapBtn() + classSumBtn() + yearBtn() + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
   $id('home').dataset.role = roleGet();
   offlineCheck();
 }
