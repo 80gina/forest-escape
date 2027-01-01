@@ -2258,7 +2258,7 @@ function padReplay(){
 function closePad(keep){
   const p = pad; if (!p) return; if (p.replaying) return; pad = null;
   document.getElementById('pad').style.display = 'none';
-  if (keep && p.picked && p.picked.length && p.pid && typeof jn !== 'undefined' && jn && jn.entries[p.pid]) jSet(p.pid, 'palette', p.picked);
+  if (keep && p.picked && p.picked.length && p.pid && typeof jn !== 'undefined' && jn && jn.entries[p.pid]) { jSet(p.pid, 'palette', p.picked); if (typeof jRefresh === 'function') jRefresh(); }
   if (keep && p.used) { const t = document.createElement('canvas'); t.width = 800; t.height = 600; const c = t.getContext('2d'); c.drawImage(p.paper, 0, 0); c.drawImage(p.cv, 0, 0); p.put(t.toDataURL('image/jpeg', 0.82)); }
 }
 
