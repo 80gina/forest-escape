@@ -372,6 +372,9 @@ button.opt{background:#fffdf6;box-shadow:inset 0 0 0 1.5px #e6d08a,0 1px 2px rgb
 
 .sndrec{margin:.3rem 0 .8rem}.sndrec audio{width:100%;margin:.3rem 0}.sndrec small{display:block;color:var(--muted,#6b6b5e);margin-top:.3rem}.sndrec .rec{background:#b3263e;color:#fff}
 
+.safecard{background:#fff3d6;border:2px solid #e3a72f;border-radius:16px;padding:.7rem 1rem;margin:.2rem 0 .9rem;color:#5a3b00}.safecard b{font-size:1.05rem}.safecard p{margin:.2rem 0 0;font-size:1.25rem;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .6rem}.chips button{min-height:38px;padding:.25rem .7rem;font-size:.95rem}
+
 </style>
 </head>
 <body data-v="home">
@@ -2249,6 +2252,18 @@ async function jRec(pid){
 }
 function stripSound(en){ const o = {}; for (const k of Object.keys(en || {})) { o[k] = Object.assign({}, en[k]); delete o[k].sound; } return o; }
 
+/* ----- 걸음 수칙 카드: 장소마다 "여기서는 이것을 조심해요" 한 줄, 도착하면 먼저 보인다 ----- */
+const SAFE_CHIPS = ['물가가 가까워요', '벌레를 조심해요', '비탈이 미끄러워요', '햇볕이 강해요', '가시가 있어요', '자전거·차가 다녀요', '벌이 있을 수 있어요', '뱀·동물은 멀리서 봐요'];
+function safeBody(p){
+  return '<label>조심할 점 (안 써도 돼요)</label><input maxlength="60" value="' + esc(p.safe || '') + '" placeholder="예: 물가가 가까워요" oninput="setF(\'safe\',this.value)">' +
+    '<div class="chips">' + SAFE_CHIPS.map((c, i) => '<button type="button" class="ghost" onclick="pickSafe(' + i + ')">' + esc(c) + '</button>').join('') + '</div>';
+}
+function pickSafe(i){ PL().safe = SAFE_CHIPS[i]; touch(); renderPlaceTab(); }
+function safeCard(p){
+  const s = cStr(p.safe, 60);
+  return s ? '<div class="safecard" role="note"><b>⚠️ 여기서는 조심해요</b><p>' + esc(s) + '</p></div>' : '';
+}
+
 function jForm(pid){
   const e = jn.entries[pid];
   const shot = pl && pl.shot && pl.shot[pid];
@@ -2670,7 +2685,7 @@ function cleanGame(raw){
   if (!g.order.length) throw new Error('bad');
   for (const id of Object.keys(map)) {
     const p = cObj(src[id]), sp = cObj(p.species), h = cObj(p.human), z = cObj(p.puzzle), rw = cObj(z.reward);
-    g.places[map[id]] = { id: map[id], name: cStr(p.name, 60), text: cStr(p.text, 3000), short: cStr(p.short, 60), icon: cStr(p.icon, 8) || '📍', sheet: cStr(p.sheet, 300), x: cNum(p.x), y: cNum(p.y), cx: cPos(p.cx), cy: cPos(p.cy),
+    g.places[map[id]] = { id: map[id], name: cStr(p.name, 60), text: cStr(p.text, 3000), short: cStr(p.short, 60), safe: cStr(p.safe, 60), icon: cStr(p.icon, 8) || '📍', sheet: cStr(p.sheet, 300), x: cNum(p.x), y: cNum(p.y), cx: cPos(p.cx), cy: cPos(p.cy),
       code: /^[A-Z0-9]{4}$/.test(p.code) ? p.code : '', talk: cStr(p.talk, 2000), branch: cArr(p.branch).slice(0, 4).map(b => ({ t: cStr(cObj(b).t, 60), to: Object.hasOwn(map, cObj(b).to) ? map[b.to] : '' })), next: Object.hasOwn(map, p.next) ? map[p.next] : '', photo: cPhoto(p.photo), drawing: cPhoto(p.drawing),
       sounds: cArr(p.sounds).map(k => String(k)).filter(k => SOUNDS.some(s => s[0] === k)).slice(0, 3),
       species: sp.name ? { name: cStr(sp.name, 40), latin: cStr(sp.latin, 60), line: cStr(sp.line, 120), ask: cStr(sp.ask, 120), type: cStr(sp.type, 20) } : null,
@@ -3260,7 +3275,7 @@ function renderInsp(){
     head = '<button class="face" aria-label="그림 기호 바꾸기" onclick="openSecs.face=!openSecs.face;renderInsp()">' + esc(p.icon || '📍') + '</button><input class="iname" maxlength="30" aria-label="장소 이름" value="' + esc(p.name) + '" oninput="setF(\'name\',this.value)">' + x;
     tabs = (openSecs.face ? '<div class="faces">' + ICONS.map(i => '<button onclick="setF(\'icon\',\'' + i + '\');openSecs.face=false;renderInsp()">' + i + '</button>').join('') + '</div>' : '') +
       '<div class="seg" role="tablist">' + T.map(t => '<button role="tab" aria-selected="' + (t[0] === inspTab) + '" class="' + (t[0] === inspTab ? 'on' : '') + (t[2] ? '' : ' blank') + '" onclick="inspTab=\'' + t[0] + '\';renderInsp()">' + t[1] + '</button>').join('') + '</div>';
-    body = { scene: () => inp('한 줄 장면', p.short, "setF('short',this.value)", '예: 표지판에 숫자가 보여요', 40) + area('인물의 말', p.talk, "setF('talk',this.value)", '부엉이: 어서 와!&#10;나: 여기는 어디야?').replace('<textarea', '<textarea id="saybox" rows="5"') + castBar(g) + area('더 자세한 설명', p.text, "setF('text',this.value)", '안 써도 돼요') + soundBody(p),
+    body = { scene: () => inp('한 줄 장면', p.short, "setF('short',this.value)", '예: 표지판에 숫자가 보여요', 40) + safeBody(p) + area('인물의 말', p.talk, "setF('talk',this.value)", '부엉이: 어서 와!&#10;나: 여기는 어디야?').replace('<textarea', '<textarea id="saybox" rows="5"') + castBar(g) + area('더 자세한 설명', p.text, "setF('text',this.value)", '안 써도 돼요') + soundBody(p),
       mission: () => missionBody(p, inp, area), human: () => humanBody(p, inp, area), clue: () => clueBody(p, inp, area), pic: () => picBody(p), road: () => roadBody(g, p) }[inspTab]();
   }
   o.innerHTML = '<div class="ih">' + head + '</div>' + tabs + '<div class="ibody">' + body + '</div>';
@@ -4035,7 +4050,7 @@ function renderPlay(){
   let html = '<div class="ptop"><button class="icon" aria-label="나가기" onclick="leavePlay()">' + ic('x') + '</button>' + trailHtml(g) + helpBtn() + '<button class="icon" aria-label="읽어 주기" onclick="speakPlace()">' + ic('speaker') + '</button></div>' +
     '<div class="phead t' + hashOf(p.icon + p.name) % 5 + (img ? ' ph' : '') + '">' + (img ? '<img src="' + img + '" alt="">' : '<span class="bigicon">' + esc(p.icon || '📍') + '</span>') + '<h2>' + esc(p.name) + '</h2></div>' +
     '<div class="seg">' + tab('m', hasPuzzle(p) ? '미션' : '도착') + (hasStory(p) ? tab('s', '숲 이야기') : '') + tab('j', '일지') + '</div>';
-  if (st === 'm') html += missionHtml(g, p);
+  if (st === 'm') html += safeCard(p) + missionHtml(g, p);
   else if (st === 's') html += storyHtml(p);
   else html += '<div class="paper" style="margin-top:0">' + jForm(p.id) + '</div>' + nextHtml(g, p);
   html += '<details class="more"' + (pl.more ? ' open' : '') + ' ontoggle="pl.more=this.open"><summary>지도, 모은 것, 도감 보기</summary>' +
