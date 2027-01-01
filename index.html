@@ -362,6 +362,10 @@ button.opt{background:#fffdf6;box-shadow:inset 0 0 0 1.5px #e6d08a,0 1px 2px rgb
 .pvimgs{display:flex;gap:.5rem;overflow-x:auto;margin:.4rem 0}.pvimgs img{height:120px;width:auto;border-radius:10px;border:3px solid #fff;box-shadow:0 1px 5px rgba(70,50,20,.25)}
 .offl{margin:.2rem 0 0;padding:.45rem .8rem;border-radius:999px;font-size:.9rem;font-weight:700;display:inline-block;background:#e4efe4;color:#1f5a47}.offl.wait{background:#f8efd6;color:#7a5a10}.offl.no{background:#f7e6e9;color:#8c2a42}
 
+.pal{display:flex;align-items:center;gap:.4rem;margin:.3rem 0 .6rem;flex-wrap:wrap}.pal b{font-size:.9rem;color:var(--ink2)}.pal i{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(60,40,10,.35)}
+.rolebar{display:inline-flex;gap:0;background:#eee6d2;border-radius:999px;padding:3px;margin:.4rem 0 .2rem}.rolebar button{background:none;border:0;border-radius:999px;padding:.35rem .9rem;min-height:36px;font-weight:700;color:var(--ink2)}.rolebar button.on{background:var(--pine);color:#fff}
+[data-role=stu] .tile.new,[data-role=stu] .links button:not(:first-child),[data-role=stu] .links label{display:none}
+
 </style>
 </head>
 <body data-v="home">
@@ -2034,6 +2038,64 @@ async function offlineCheck(n){
 }
 window.addEventListener('online', () => offlineCheck()); window.addEventListener('offline', () => offlineCheck());
 
+/* ----- 도감 카드: 앞(그림)·뒤(설명) 양면으로 인쇄해 잘라 쓴다 ----- */
+function cardsPrint(){
+  const g = G(), ids = g.order.filter(id => jn.dogam[id] && hasSpecies(g.places[id]));
+  if (!ids.length) { toast('도감에 모은 카드가 아직 없어요'); return; }
+  const cell = (id, back) => {
+    const p = g.places[id], sp = p.species, e = jn.entries[id] || {}, pic = e.draw || e.img;
+    return back
+      ? '<div class="cd"><b class="nm">' + esc(sp.name) + '</b>' + (sp.latin ? '<i>' + esc(sp.latin) + '</i>' : '') + (sp.line ? '<p>' + esc(sp.line) + '</p>' : '') +
+        (p.ask ? '<p class="q">❓ ' + esc(p.ask) + '</p>' : '') + '<div class="ln"></div><div class="ln"></div><small>만난 곳: ' + esc(p.name) + '</small></div>'
+      : '<div class="cd">' + (pic ? '<img src="' + pic + '" alt="">' : '<span class="big">' + esc(p.icon || '🌿') + '</span>') + '<b class="nm">' + esc(sp.name) + '</b></div>';
+  };
+  const empty = '<div class="cd none"></div>', sheets = [];
+  for (let i = 0; i < ids.length; i += 6) {
+    const c = ids.slice(i, i + 6); while (c.length < 6) c.push(null);
+    const front = c.map(id => id ? cell(id, false) : empty).join('');
+    const back = [0, 2, 4].map(r => (c[r + 1] ? cell(c[r + 1], true) : empty) + (c[r] ? cell(c[r], true) : empty)).join('');
+    sheets.push('<div class="cg">' + front + '</div><div class="cg">' + back + '</div>');
+  }
+  const css = '<style>.cg{display:grid;grid-template-columns:1fr 1fr}.cg~.cg{page-break-before:always}.cd{box-sizing:border-box;height:78mm;border:1px dashed #888;padding:6mm 6mm;text-align:center;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:4mm}' +
+    '.cd img{max-width:100%;max-height:44mm;object-fit:contain;margin:0 auto;border-radius:6px}.big{font-size:64px}.nm{font-size:22px}.cd i{color:#555}.cd p{margin:0;font-size:15px}.q{color:#7a2f47}.ln{border-bottom:1px solid #777;height:9mm}.tip{font-size:12px;color:#777;margin:2px 0 8px}.none{border:none}</style>';
+  openPrint(sheetHtml('도감 카드', css + '<h1>도감 카드 · ' + esc(jNick(jn)) + '</h1><p class="tip">앞면(그림)을 인쇄한 뒤 같은 종이를 뒤집어 뒷면을 인쇄해요 (긴 쪽으로 넘기기). 점선을 따라 자르세요.</p>' + sheets.join('')), '도감카드-' + jNick(jn));
+}
+/* ----- 오늘의 팔레트: 그림판에서 뽑은 색이 일지에 남는다 ----- */
+function paletteHtml(e){
+  const P = (e.palette || []).filter(c => /^#[0-9a-f]{6}$/i.test(c)); if (!P.length) return '';
+  return '<div class="pal"><b>오늘의 색</b>' + P.map(c => '<i style="background:' + c + '" title="' + c + '"></i>').join('') + '</div>';
+}
+/* ----- 반 도감 합치기: 학생 일지 파일 여러 개를 골라 한 장으로 본다 (저장하지 않는다) ----- */
+function classDogamOpen(input){
+  const fs = [...input.files].slice(0, 60); if (!fs.length) return;
+  Promise.all(fs.map(f => f.text().then(t => { try { const r = JSON.parse(t); return r && r.kind === 'journal' ? cleanJournal(r) : null; } catch (e) { return null; } }))).then(L => {
+    L = L.filter(Boolean); input.value = '';
+    if (!L.length) { alert('탐방일지 파일이 아니에요. 학생이 "파일로 받기"로 저장한 일지를 골라 주세요.'); return; }
+    classDogamShow(L, fs.length - L.length);
+  });
+}
+function classDogamShow(L, bad){
+  const M = {};
+  for (const j of L) for (const id of j.order) {
+    const e = j.entries[id]; if (!j.dogam[id] || !e.species) continue;
+    const m = M[e.species] || (M[e.species] = { name: e.species, icon: e.icon, who: [], pics: [] });
+    const nm = j.nick || '이름 없음'; if (!m.who.includes(nm)) m.who.push(nm);
+    if (e.draw && m.pics.length < 3) m.pics.push(e.draw);
+  }
+  const A = Object.values(M).sort((a, b) => b.who.length - a.who.length || a.name.localeCompare(b.name, 'ko'));
+  const css = '<style>.cdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.cdc{border:2px solid #333;border-radius:10px;padding:8px;break-inside:avoid}.cdc .ic{font-size:30px}.cdc img{width:100%;height:80px;object-fit:cover;border-radius:6px;margin-top:4px}.cdc small{display:block;color:#555}</style>';
+  const body = css + '<h1>🌿 우리 반 도감</h1><p>일지 ' + L.length + '개 · 만난 나무·식물 ' + A.length + '종' + (bad ? ' · 열지 못한 파일 ' + bad + '개' : '') + '</p>' +
+    (A.length ? '<div class="cdg">' + A.map(m => '<div class="cdc"><span class="ic">' + esc(m.icon || '🌿') + '</span> <b>' + esc(m.name) + '</b><small>' + m.who.length + '명 · ' + esc(m.who.slice(0, 6).join(', ')) + (m.who.length > 6 ? ' 외' : '') + '</small>' + m.pics.map(s => '<img src="' + s + '" alt="">').join('') + '</div>').join('') + '</div>' : '<p class="ex">도감에 모은 카드가 아직 없어요.</p>');
+  openPrint(sheetHtml('우리 반 도감', body), '우리반도감');
+}
+/* ----- 처음 화면: 학생·선생님 ----- */
+function roleGet(){ const r = localStorage.getItem('forest-escape.role'); return r === 'stu' || r === 'tea' ? r : ''; }
+function roleSet(r){ if (r) localStorage.setItem('forest-escape.role', r); else localStorage.removeItem('forest-escape.role'); renderHome(); }
+function roleBar(){
+  const r = roleGet(), b = (v, t) => '<button class="' + (r === v ? 'on' : '') + '" aria-pressed="' + (r === v) + '" onclick="roleSet(\'' + v + '\')">' + t + '</button>';
+  return '<div class="rolebar" role="group" aria-label="화면 고르기">' + b('', '모두') + b('stu', '학생') + b('tea', '선생님') + '</div>';
+}
+
 function jForm(pid){
   const e = jn.entries[pid];
   const shot = pl && pl.shot && pl.shot[pid];
@@ -2042,7 +2104,7 @@ function jForm(pid){
     '<label>보고, 듣고, 맡은 것</label>' + ta('see', '예: 껍질이 거칠고 흙냄새가 났다') +
     (e.ask ? '<label>' + esc(e.ask) + '</label>' + ta('think', '정답은 없어요. 떠오른 대로 적어요') : '') +
     (e.art ? '<label>' + kindIcon(e.kind) + ' ' + esc(e.art) + '</label>' + ta('artNote', '해 본 것, 느낀 것 (안 적어도 돼요)') : '') +
-    (e.img ? '<img class="placephoto" src="' + e.img + '" alt="일지 사진"><button class="ghost" onclick="jDrop(\'' + pid + '\',\'img\')">사진 빼기</button>' : '') +
+    paletteHtml(e) + (e.img ? '<img class="placephoto" src="' + e.img + '" alt="일지 사진"><button class="ghost" onclick="jDrop(\'' + pid + '\',\'img\')">사진 빼기</button>' : '') +
     (e.draw ? '<img class="placephoto" src="' + e.draw + '" alt="내가 그린 그림"><button class="ghost" onclick="jDrop(\'' + pid + '\',\'draw\')">그림 빼기</button>' : '') +
     '<div class="row" style="margin-top:10px">' +
       '<button onclick="pickPhoto(\'jcam' + pid + '\')"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg>찍기</button>' +
@@ -2150,7 +2212,7 @@ function padDrawSeg(st, a, b, mirror){
 function padDown(e){
   if (!pad || pad.replaying) return; e.preventDefault(); if (e.pointerType === 'touch' && pad.penSeen) return; if (e.pointerType === 'pen') pad.penSeen = true;
   const p = padPt(e);
-  if (pad.picking) { const c = padSample(p.x, p.y); if (c) { pad.color = c; pad.mine = [c].concat(pad.mine.filter(x => x !== c)).slice(0, 6); if (pad.brush === 'eraser') pad.brush = 'pencil'; } pad.picking = false; padBar(); return; }
+  if (pad.picking) { const c = padSample(p.x, p.y); if (c) { pad.color = c; pad.mine = [c].concat(pad.mine.filter(x => x !== c)).slice(0, 6); pad.picked = [c].concat((pad.picked || []).filter(x => x !== c)).slice(0, 6); if (pad.brush === 'eraser') pad.brush = 'pencil'; } pad.picking = false; padBar(); return; }
   try { pad.cv.setPointerCapture(e.pointerId); } catch (x) {}
   pad.undo.push({ im: pad.cx.getImageData(0, 0, pad.cv.width, pad.cv.height), n: pad.strokes.length, load: pad.load }); if (pad.undo.length > 10) pad.undo.shift();
   const seed = (Math.random() * 1e9) | 0, st = { brush: pad.brush, color: pad.color, size: pad.size, sym: pad.sym, seed, load: pad.load, l0: pad.load, rng: padRng(seed), pen: e.pointerType === 'pen', pts: [p], started: false, w: null };
@@ -2179,6 +2241,7 @@ function padReplay(){
 function closePad(keep){
   const p = pad; if (!p) return; if (p.replaying) return; pad = null;
   document.getElementById('pad').style.display = 'none';
+  if (keep && p.picked && p.picked.length && p.pid && typeof jn !== 'undefined' && jn && jn.entries[p.pid]) jSet(p.pid, 'palette', p.picked);
   if (keep && p.used) { const t = document.createElement('canvas'); t.width = 800; t.height = 600; const c = t.getContext('2d'); c.drawImage(p.paper, 0, 0); c.drawImage(p.cv, 0, 0); p.put(t.toDataURL('image/jpeg', 0.82)); }
 }
 
@@ -2228,6 +2291,7 @@ function printJournal(){
     return '<div class="keep"><h1>' + (i + 1) + '. ' + esc(e.icon) + ' ' + esc(e.name) + (e.feel ? ' ' + esc(e.feel) : '') + '</h1>' +
       (e.species ? '<p>🌿 만난 나무·식물: ' + esc(e.species) + '</p>' : '') +
       (e.img || e.draw ? '<div class="pics">' + (e.img ? '<img src="' + e.img + '" alt="">' : '') + (e.draw ? '<img src="' + e.draw + '" alt="">' : '') + '</div>' : '') +
+      (e.palette && e.palette.length ? '<p>🎨 오늘의 색: ' + e.palette.filter(c => /^#[0-9a-f]{6}$/i.test(c)).map(c => '<span style="display:inline-block;width:22px;height:22px;border-radius:50%;border:1px solid #777;background:' + c + ';vertical-align:middle;margin-right:4px"></span>').join('') + '</p>' : '') +
       row('👀 보고, 듣고, 맡은 것', e.see) + row('💭 ' + esc(e.ask), e.think) + row(kindIcon(e.kind) + ' ' + esc(e.art), e.artNote) +
       (jHas(e) ? '' : '<p class="ex">적은 내용이 없습니다.</p>') + '</div>';
   }).join('');
@@ -2477,7 +2541,7 @@ function cleanJournal(raw){
     if (!cId(id) || !Object.hasOwn(src, id) || j.entries[id]) continue;
     const e = cObj(src[id]), o = { img: cPhoto(e.img), draw: cPhoto(e.draw) };
     for (const [k, n] of [['name', 60], ['icon', 8], ['scene', 100], ['species', 40], ['title', 60], ['ask', 200], ['kind', 10], ['art', 200], ['feel', 8], ['see', 3000], ['think', 3000], ['artNote', 3000]]) o[k] = cStr(e[k], n);
-    j.entries[id] = o; j.order.push(id); if (cObj(raw.dogam)[id]) j.dogam[id] = true;
+    o.palette = cArr(e.palette).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 6); j.entries[id] = o; j.order.push(id); if (cObj(raw.dogam)[id]) j.dogam[id] = true;
   }
   if (!j.order.length) throw new Error('bad');
   if (raw.work) {
@@ -2522,14 +2586,15 @@ function renderHome(){
   $id('hbtn').innerHTML = ''; $id('editor').style.display = 'none'; $id('home').style.display = 'block';
   const list = Object.values(db.games).sort((a, b) => b.updated - a.updated), js = Object.values(journals).sort((a, b) => b.updated - a.updated), ws = Object.values(writes).sort((a, b) => b.updated - a.updated);
   $id('home').innerHTML =
-    '<div class="hero">' + heroArts() + '<div class="stamp" aria-hidden="true">숲</div><div class="in"><div><small>숲 야외 방탈출</small><h2>' + (list.length ? '오늘은 어느 숲으로 갈까요?' : '숲을 걸으며 이야기를 풀어요') + '</h2></div>' +
+    roleBar() + '<div class="hero">' + heroArts() + '<div class="stamp" aria-hidden="true">숲</div><div class="in"><div><small>숲 야외 방탈출</small><h2>' + (list.length ? '오늘은 어느 숲으로 갈까요?' : '숲을 걸으며 이야기를 풀어요') + '</h2></div>' +
       (NET ? '<div class="joinrow"><input id="gcode" maxlength="6" placeholder="게임 코드" aria-label="게임 코드 6자리" onkeydown="if(event.key===\'Enter\')joinCode(this.value)"><button class="go" onclick="joinCode($id(\'gcode\').value)">들어가기</button></div>' : '') + '</div></div><div id="offl" class="offl" hidden></div>' +
     (list.length ? '' : '<div class="sech"><h3>먼저 해 보기</h3></div><div class="tiles">' + STORIES.slice().reverse().map(s => storyTile(s, 'tryStory', '해 보기')).join('') + '</div>') +
     '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>방탈출, 만화, 시화, 수필, 기고문을 만들어요</small></button></div>' + list.map(gameTile).join('') + '</div>' +
     '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div><div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
     '<div class="sech"><h3>더 하기</h3></div><div class="links"><button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button>' +
       (NET ? '<button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 전시와 게임</button><button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button>' : '') +
-      '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
+      '<button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
+  $id('home').dataset.role = roleGet();
   offlineCheck();
 }
 document.addEventListener('click', e => { document.querySelectorAll('.menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; }); });
@@ -3871,7 +3936,7 @@ function dogamListHtml(g){
       : '<div class="muted">아직 만나지 않은 나무·식물</div>';
   });
   return '<div class="dogamlist">' + (items.join('') || '<div class="muted">이 방탈출에는 도감 카드가 없습니다.</div>') +
-    (dogamCount(g) ? '<button class="ghost" onclick="resetDogam()">도감 비우기</button>' : '') + '</div>';
+    (dogamCount(g) ? '<button class="ghost" onclick="cardsPrint()">카드로 인쇄 (앞·뒤)</button><button class="ghost" onclick="resetDogam()">도감 비우기</button>' : '') + '</div>';
 }
 function playMapHtml(){
   const g = G();
