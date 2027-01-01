@@ -2113,6 +2113,49 @@ function checkSheet(){
   openPrint(sheetHtml('수업 전 점검표', body), '수업전점검표');
 }
 
+/* ----- 계절 작품집: 한 사람의 일지를 계절별로 모아 한 권으로 인쇄한다 ----- */
+const SBOOK_SEASONS = [['봄', '🌸'], ['여름', '🌿'], ['가을', '🍂'], ['겨울', '❄️']];
+function sbSeasonOf(t){
+  const d = new Date(t), m = d.getMonth() + 1, y = d.getFullYear();
+  const s = m >= 3 && m <= 5 ? 0 : m >= 6 && m <= 8 ? 1 : m >= 9 && m <= 11 ? 2 : 3;
+  return { y: s === 3 && m <= 2 ? y - 1 : y, s };
+}
+function seasonNicks(){
+  const M = {}; for (const j of Object.values(journals)) { const k = j.nick || ''; (M[k] = M[k] || []).push(j); }
+  return M;
+}
+function seasonBtn(){
+  const M = seasonNicks(), K = Object.keys(M); if (!K.length) return '';
+  return '<div class="row" style="margin:.2rem 0 .8rem"><button class="ghost" onclick="seasonPick()">' + ic('book') + '계절 작품집 만들기</button></div><div id="sbpick"></div>';
+}
+function seasonPick(){
+  const M = seasonNicks(), K = Object.keys(M), box = $id('sbpick'); if (!box) return;
+  if (K.length === 1) { seasonBook(K[0]); return; }
+  box.innerHTML = '<div class="card"><b>누구의 작품집을 만들까요?</b><div class="row" style="margin-top:.5rem">' + K.map(k => '<button class="ghost" data-n="' + esc(k) + '" onclick="seasonBook(this.dataset.n)">' + esc(k || '이름 없는 탐험가') + ' (' + M[k].length + ')</button>').join('') + '</div></div>';
+}
+function seasonBook(nick){
+  const L = (seasonNicks()[nick] || []).filter(j => j.order.some(id => jHas(j.entries[id]))).sort((a, b) => a.created - b.created);
+  if (!L.length) { toast('아직 적은 일지가 없어요'); return; }
+  const G2 = {};
+  for (const j of L) { const o = sbSeasonOf(j.created), k = o.y * 10 + o.s; (G2[k] = G2[k] || { o, L: [] }).L.push(j); }
+  const css = '<style>.sbc{text-align:center;padding:60px 0;page-break-after:always}.sbc h1{font-size:34px}.sbs{page-break-before:always}.sbs h1{font-size:28px}.sbp{display:flex;gap:6px;margin:8px 0}.sbp i{width:28px;height:28px;border-radius:50%;border:1px solid #777}.sbe{break-inside:avoid;border-bottom:1px dashed #aaa;padding:8px 0}.sbe img{max-width:46%;max-height:200px;border-radius:8px;margin-right:6px}.sbe p{margin:4px 0}</style>';
+  const pal = js2 => { const P = []; for (const j of js2) for (const id of j.order) for (const c of (j.entries[id].palette || [])) if (/^#[0-9a-f]{6}$/i.test(c) && !P.includes(c)) P.push(c); return P.slice(0, 10); };
+  const total = L.reduce((n, j) => n + j.order.filter(id => jHas(j.entries[id])).length, 0);
+  const first = jDate(L[0].created), last = jDate(L[L.length - 1].created);
+  let body = css + '<div class="sbc"><h1>🌳 나의 숲 작품집</h1><h2>' + esc(nick || '이름 없는 탐험가') + '</h2><p>' + first + (first === last ? '' : ' ~ ' + last) + '</p><p>일지 ' + L.length + '권 · 기록 ' + total + '곳</p></div>';
+  for (const k of Object.keys(G2).sort((a, b) => a - b)) {
+    const g = G2[k], S = SBOOK_SEASONS[g.o.s], P = pal(g.L);
+    body += '<div class="sbs"><h1>' + S[1] + ' ' + g.o.y + '년 ' + S[0] + '</h1>' + (P.length ? '<div class="sbp">' + P.map(c => '<i style="background:' + c + '"></i>').join('') + '</div>' : '') +
+      g.L.map(j => '<h2>' + esc(j.gameTitle) + ' · ' + jDate(j.created) + '</h2>' + j.order.filter(id => jHas(j.entries[id])).map(id => {
+        const e = j.entries[id];
+        return '<div class="sbe"><b>' + esc(e.icon || '') + ' ' + esc(e.name || '') + (e.feel ? ' ' + esc(e.feel) : '') + '</b>' + (e.species ? '<p>🌿 ' + esc(e.species) + '</p>' : '') +
+          (e.img || e.draw ? '<div>' + (e.img ? '<img src="' + e.img + '" alt="">' : '') + (e.draw ? '<img src="' + e.draw + '" alt="">' : '') + '</div>' : '') +
+          (e.see ? '<p>' + para(e.see) + '</p>' : '') + (e.think ? '<p>💭 ' + para(e.think) + '</p>' : '') + '</div>';
+      }).join('') + (j.insight ? '<p>🌱 ' + para(j.insight) + '</p>' : '')).join('') + '</div>';
+  }
+  openPrint(sheetHtml('계절 작품집', body), '계절작품집-' + (nick || '탐험가'));
+}
+
 function jForm(pid){
   const e = jn.entries[pid];
   const shot = pl && pl.shot && pl.shot[pid];
@@ -2607,7 +2650,7 @@ function renderHome(){
       (NET ? '<div class="joinrow"><input id="gcode" maxlength="6" placeholder="게임 코드" aria-label="게임 코드 6자리" onkeydown="if(event.key===\'Enter\')joinCode(this.value)"><button class="go" onclick="joinCode($id(\'gcode\').value)">들어가기</button></div>' : '') + '</div></div><div id="offl" class="offl" hidden></div>' +
     (list.length ? '' : '<div class="sech"><h3>먼저 해 보기</h3></div><div class="tiles">' + STORIES.slice().reverse().map(s => storyTile(s, 'tryStory', '해 보기')).join('') + '</div>') +
     '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>방탈출, 만화, 시화, 수필, 기고문을 만들어요</small></button></div>' + list.map(gameTile).join('') + '</div>' +
-    '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div><div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
+    '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div>' + seasonBtn() + '<div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
     '<div class="sech"><h3>더 하기</h3></div><div class="links"><button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button>' +
       (NET ? '<button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 전시와 게임</button><button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button>' : '') +
       '<button class="ghost" onclick="checkSheet()">' + ic('check') + '수업 전 점검표</button><button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
