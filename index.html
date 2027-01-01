@@ -366,6 +366,8 @@ button.opt{background:#fffdf6;box-shadow:inset 0 0 0 1.5px #e6d08a,0 1px 2px rgb
 .rolebar{display:inline-flex;gap:0;background:#eee6d2;border-radius:999px;padding:3px;margin:.4rem 0 .2rem}.rolebar button{background:none;border:0;border-radius:999px;padding:.35rem .9rem;min-height:36px;font-weight:700;color:var(--ink2)}.rolebar button.on{background:var(--pine);color:#fff}
 [data-role=stu] .tile.new,[data-role=stu] .links button:not(:first-child),[data-role=stu] .links label{display:none}
 
+.news{background:#fff6dc;border:1px solid #e3c878;border-radius:14px;padding:.7rem .9rem;margin:.5rem 0}.news b{font-size:1rem}.news ul{margin:.4rem 0;padding-left:1.2rem}.news li{margin:.15rem 0}.news .row{gap:.5rem}
+
 </style>
 </head>
 <body data-v="home">
@@ -2086,7 +2088,7 @@ function classDogamShow(L, bad){
   const A = Object.values(M).sort((a, b) => b.who.length - a.who.length || a.name.localeCompare(b.name, 'ko'));
   const css = '<style>.cdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.cdc{border:2px solid #333;border-radius:10px;padding:8px;break-inside:avoid}.cdc .ic{font-size:30px}.cdc img{width:100%;height:80px;object-fit:cover;border-radius:6px;margin-top:4px}.cdc small{display:block;color:#555}</style>';
   const body = css + '<h1>🌿 우리 반 도감</h1><p>일지 ' + L.length + '개 · 만난 나무·식물 ' + A.length + '종' + (bad ? ' · 열지 못한 파일 ' + bad + '개' : '') + '</p>' +
-    (A.length ? '<div class="cdg">' + A.map(m => '<div class="cdc"><span class="ic">' + esc(m.icon || '🌿') + '</span> <b>' + esc(m.name) + '</b><small>' + m.who.length + '명 · ' + esc(m.who.slice(0, 6).join(', ')) + (m.who.length > 6 ? ' 외' : '') + '</small>' + m.pics.map(s => '<img src="' + s + '" alt="">').join('') + '</div>').join('') + '</div>' : '<p class="ex">도감에 모은 카드가 아직 없어요.</p>');
+    groupsHtml(L) + (A.length ? '<div class="cdg">' + A.map(m => '<div class="cdc"><span class="ic">' + esc(m.icon || '🌿') + '</span> <b>' + esc(m.name) + '</b><small>' + m.who.length + '명 · ' + esc(m.who.slice(0, 6).join(', ')) + (m.who.length > 6 ? ' 외' : '') + '</small>' + m.pics.map(s => '<img src="' + s + '" alt="">').join('') + '</div>').join('') + '</div>' : '<p class="ex">도감에 모은 카드가 아직 없어요.</p>');
   openPrint(sheetHtml('우리 반 도감', body), '우리반도감');
 }
 /* ----- 처음 화면: 학생·선생님 ----- */
@@ -2105,7 +2107,7 @@ function colorPad(pid){
 }
 /* ----- 수업 전 점검표 (두 기기 리허설) ----- */
 function checkSheet(){
-  const L = [['두 기기로 한 번 해 봐요', ['선생님 기기와 학생 기기에서 같은 주소를 열어 첫 화면이 같은지 봐요', '게임 코드(또는 QR)로 학생 기기에서 들어가요', '학생 기기에서 별명을 적고 끝까지 한 장소를 풀어요', '선생님 화면에서 참가 현황에 학생이 보이는지 봐요']],
+  const L = [['두 기기로 한 번 해 봐요', ['선생님 기기와 학생 기기에서 같은 주소를 열어 첫 화면이 같은지 봐요', '모둠으로 나눌 때는 별명 앞에 모둠 이름을 붙이게 해요(예: 1모둠-가람)', '게임 코드(또는 QR)로 학생 기기에서 들어가요', '학생 기기에서 별명을 적고 끝까지 한 장소를 풀어요', '선생님 화면에서 참가 현황에 학생이 보이는지 봐요']],
     ['숲에서 끊겨도 되는지 봐요', ['첫 화면에 초록 표시("인터넷이 없어도 앱이 열려요")가 뜨는지 봐요', '새소리 숲길을 쓰면 새소리를 미리 한 번 들어 둬요', '지도 사진이 있는 게임은 지도 탭을 미리 한 번 열어 둬요', '비행기 모드로 바꿔 앱이 열리는지 봐요']],
     ['위치와 사진', ['도착 미션이 있으면 위치 허용과 거부를 모두 해 봐요(거부해도 코드로 풀 수 있어요)', '사진 미션에서 카메라 허용과 "고르기"를 모두 해 봐요', '위치는 가까운지 셈할 때만 쓰고 어디에도 보내지 않는다고 알려 줘요']],
     ['접속이 막혔을 때', ['"파일로 받기"로 받은 게임 파일을 학생에게 보내 "받은 파일 열기"로 여는 연습을 해요', '학생 일지는 "파일로 받기"로 저장해 선생님이 모아요(반 도감 합치기)', '프린트한 활동지를 여분으로 챙겨요']]];
@@ -2154,6 +2156,42 @@ function seasonBook(nick){
       }).join('') + (j.insight ? '<p>🌱 ' + para(j.insight) + '</p>' : '')).join('') + '</div>';
   }
   openPrint(sheetHtml('계절 작품집', body), '계절작품집-' + (nick || '탐험가'));
+}
+
+/* ----- 바뀐 점 안내: 새 기능이 생기면 첫 화면에 한 번 알려 준다 ----- */
+const NEWS_VER = 7;
+const NEWS = ['계절 작품집: 일지를 계절별로 모아 한 권으로 인쇄해요', '색 보물찾기: 사진에서 색을 뽑아 오늘의 색으로 모아요', '도감 카드: 앞·뒤로 인쇄해 잘라 써요', '반 도감 합치기: 학생 일지 파일을 한 장으로 모아요', '같은 자리 다시 보기: 다시 하면 지난 기록이 나와요'];
+function newsHtml(){
+  if (!Object.keys(db.games).length && !Object.keys(journals).length) return '';
+  if (+localStorage.getItem('forest-escape.news') >= NEWS_VER) return '';
+  return '<div class="news" role="note"><b>✨ 새로 생겼어요</b><ul>' + NEWS.slice(0, 3).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="row"><button class="ghost" onclick="newsMore()">모두 보기</button><button onclick="newsOk()">알겠어요</button></div></div>';
+}
+function newsOk(){ localStorage.setItem('forest-escape.news', String(NEWS_VER)); const n = document.querySelector('.news'); if (n) n.remove(); }
+function newsMore(){ const n = document.querySelector('.news ul'); if (n) n.innerHTML = NEWS.map(x => '<li>' + esc(x) + '</li>').join(''); const b = document.querySelector('.news .ghost'); if (b) b.remove(); }
+/* ----- 모둠별 성장 기록: 별명 앞에 모둠 이름을 붙이면(예: 1모둠-가람) 반 도감이 모둠별로도 나뉜다 ----- */
+function groupOf(nick){
+  const m = String(nick || '').match(/^(\S*?(?:모둠|조|팀)\S{0,2}|[0-9A-Za-z]{1,2})[\s\-_·:]+\S/);
+  return m ? m[1] : '';
+}
+function groupsHtml(L){
+  const G3 = {};
+  for (const j of L) {
+    const k = groupOf(j.nick); if (!k) continue;
+    const g = G3[k] || (G3[k] = { names: [], sp: [], pal: [], pics: 0, n: 0 });
+    const nm = j.nick.slice(k.length).replace(/^[\s\-_·:]+/, ''); if (!g.names.includes(nm)) g.names.push(nm);
+    g.n++;
+    for (const id of j.order) {
+      const e = j.entries[id]; if (j.dogam[id] && e.species && !g.sp.includes(e.species)) g.sp.push(e.species);
+      for (const c of (e.palette || [])) if (/^#[0-9a-f]{6}$/i.test(c) && !g.pal.includes(c)) g.pal.push(c);
+      if (e.draw || e.img) g.pics++;
+    }
+  }
+  const K = Object.keys(G3).sort((a, b) => a.localeCompare(b, 'ko'));
+  if (!K.length) return '<p class="ex">모둠별로 보려면 별명 앞에 모둠 이름을 붙여요. 예: 1모둠-가람</p>';
+  return '<h2>모둠별 성장 기록</h2><table class="cdt"><tr><th>모둠</th><th>친구</th><th>만난 종</th><th>그림·사진</th><th>모은 색</th></tr>' + K.map(k => {
+    const g = G3[k];
+    return '<tr><td><b>' + esc(k) + '</b></td><td>' + esc(g.names.slice(0, 8).join(', ')) + ' (' + g.names.length + '명)</td><td>' + g.sp.length + '종' + (g.sp.length ? '<br><small>' + esc(g.sp.slice(0, 6).join(', ')) + (g.sp.length > 6 ? ' 외' : '') + '</small>' : '') + '</td><td>' + g.pics + '장</td><td>' + g.pal.slice(0, 8).map(c => '<i style="display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid #777;background:' + c + '"></i>').join('') + '</td></tr>';
+  }).join('') + '</table>';
 }
 
 function jForm(pid){
@@ -2647,7 +2685,7 @@ function renderHome(){
   const list = Object.values(db.games).sort((a, b) => b.updated - a.updated), js = Object.values(journals).sort((a, b) => b.updated - a.updated), ws = Object.values(writes).sort((a, b) => b.updated - a.updated);
   $id('home').innerHTML =
     roleBar() + '<div class="hero">' + heroArts() + '<div class="stamp" aria-hidden="true">숲</div><div class="in"><div><small>숲 야외 방탈출</small><h2>' + (list.length ? '오늘은 어느 숲으로 갈까요?' : '숲을 걸으며 이야기를 풀어요') + '</h2></div>' +
-      (NET ? '<div class="joinrow"><input id="gcode" maxlength="6" placeholder="게임 코드" aria-label="게임 코드 6자리" onkeydown="if(event.key===\'Enter\')joinCode(this.value)"><button class="go" onclick="joinCode($id(\'gcode\').value)">들어가기</button></div>' : '') + '</div></div><div id="offl" class="offl" hidden></div>' +
+      (NET ? '<div class="joinrow"><input id="gcode" maxlength="6" placeholder="게임 코드" aria-label="게임 코드 6자리" onkeydown="if(event.key===\'Enter\')joinCode(this.value)"><button class="go" onclick="joinCode($id(\'gcode\').value)">들어가기</button></div>' : '') + '</div></div><div id="offl" class="offl" hidden></div>' + newsHtml() +
     (list.length ? '' : '<div class="sech"><h3>먼저 해 보기</h3></div><div class="tiles">' + STORIES.slice().reverse().map(s => storyTile(s, 'tryStory', '해 보기')).join('') + '</div>') +
     '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>방탈출, 만화, 시화, 수필, 기고문을 만들어요</small></button></div>' + list.map(gameTile).join('') + '</div>' +
     '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div>' + seasonBtn() + '<div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
