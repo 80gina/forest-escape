@@ -258,6 +258,8 @@ details.more{margin:1rem 0 0}details.more>summary{padding:.6rem 0;cursor:pointer
   .node{cursor:default}.port{width:44px;height:44px;right:-24px;margin-top:-22px}.port::after{inset:13px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  .snd{background:#fff6da;border:2px solid #e8d49a;border-radius:16px;padding:.7rem .8rem;margin:.7rem 0}
+  .snd audio{width:100%;margin:.3rem 0 .5rem;display:block}
 </style>
 </head>
 <body data-v="home">
@@ -372,7 +374,7 @@ function kindIcon(k){ return KIND_ICON[k] || '🎨'; }
 function examplePlaces(g, list){
   const ids = list.map(() => uid());
   list.forEach((d, i) => {
-    g.places[ids[i]] = { id: ids[i], name: d.name, text: d.text, short: d.short || '', icon: d.icon || '📍', species: d.species || null, human: d.humanRaw || humanOf(d.human), photo: d.photo || '', x: d.x, y: d.y, clues: d.clues || [], puzzle: d.puzzle || null, talk: d.talk || '', branch: [], next: '', sheet: d.sheet || '' };
+    g.places[ids[i]] = { id: ids[i], name: d.name, text: d.text, short: d.short || '', icon: d.icon || '📍', species: d.species || null, sounds: d.sounds || [], human: d.humanRaw || humanOf(d.human), photo: d.photo || '', x: d.x, y: d.y, clues: d.clues || [], puzzle: d.puzzle || null, talk: d.talk || '', branch: [], next: '', sheet: d.sheet || '' };
     g.order.push(ids[i]);
   });
   list.forEach((d, i) => {
@@ -423,7 +425,32 @@ const STORIES = [
       { icon: '🐦', name: '어치의 언덕', short: '어치가 묻은 도토리가 남아 있어요.', text: '', x: 46, y: 28, go: 3, puzzle: { mode: 'choice', opts: ['싹이 트기도 해요', '돌로 변해요', '새가 돼요'], kind: '고르기', question: '어치가 찾지 못한 도토리는 어떻게 될까요?', answer: '', hint: '땅속에서 봄을 만나요.', reward: { name: '어치의 깃털', text: '햇빛 드는 빈터로 가 봐!' } } },
       { icon: '🌱', name: '햇빛 드는 빈터', short: '드디어 자랄 수 있는 자리예요.', text: '', x: 78, y: 50, human: 'mushroom', puzzle: { mode: 'order', opts: ['도토리', '새싹', '어린나무', '큰 참나무'], kind: '순서', question: '도토리가 자라는 순서대로 눌러 보세요.', answer: '', hint: '가장 작은 것부터 시작해요.', reward: null } }
     ] }
+  ,{ key: 'birds', icon: '🐦', title: '새소리 숲길', desc: '7곳 · 귀로 새를 찾아요', question: '새들은 소리로 무슨 말을 할까?',
+    cuts: { start: '이른 아침, 숲길 곳곳에서 새소리가 들렸습니다.', problem: '누가 우는지 알아야 숲의 편지를 열 수 있습니다.', solve: '소리를 끝까지 듣고 새 일곱 친구를 알아냈습니다.', end: '새들은 노래로 서로를 부르고, 짧은 소리로 위험을 알렸습니다.' },
+    places: [
+      { icon: '🌳', name: '마을 어귀 감나무', short: '귀를 열고 소리를 들어 보세요.', text: '감나무 꼭대기에서 소리가 들립니다. 겨울에 감을 몇 개 남겨 두던 까닭이 이 새와 닿아 있어요.', x: 14, y: 70, sounds: ['magpie'], human: 'persimmon', species: { name: '까치', latin: 'Pica serica', line: '마을 나무에 큰 둥지를 짓고, 짧게 끊어 “깍깍” 울어요.' }, puzzle: { mode: 'choice', opts: ['까치 — 깍깍, 짧게 끊어서', '직박구리 — 삐이익, 높고 길게', '소쩍새 — 소쩍 소쩍, 밤에'], kind: '소리 듣고 고르기', question: '이 소리의 주인은 누구일까요?', answer: '', hint: '까치는 마을 나무에서 “깍깍” 하고 끊어 울어요.', reward: { name: '까치 깃털 카드', text: '다음은 공원 산책로예요. 높고 시끄러운 친구가 기다려요.' } } },
+      { icon: '🌲', name: '공원 산책로', short: '이번에는 다른 새예요. 다시 들어 봐요.', text: '산책로 위쪽 나뭇가지에서 큰 소리가 납니다.', x: 28, y: 50, sounds: ['jikbakgu'], species: { name: '직박구리', latin: 'Hypsipetes amaurotis', line: '도시 공원에서도 만나요. 높고 큰 소리로 자주 울어요.' }, puzzle: { mode: 'choice', opts: ['직박구리 — 삐이익, 높고 크게', '박새 — 쯔쯔삐, 작고 가볍게', '어치 — 께엑, 거칠게'], kind: '소리 듣고 고르기', question: '이 소리의 주인은 누구일까요?', answer: '', hint: '몸이 회색빛이고, 나뭇가지에서 시끄럽게 떠들어요.', reward: { name: '직박구리 카드', text: '다음은 둥지 상자가 있는 나무예요. 작은 새가 살아요.' } } },
+      { icon: '🏠', name: '둥지 상자 나무', short: '아주 작은 새의 소리예요.', text: '나무에 작은 둥지 상자가 걸려 있습니다.', x: 44, y: 34, sounds: ['titmouse'], species: { name: '박새', latin: 'Parus minor', line: '작은 몸으로 나무 구멍이나 둥지 상자에 집을 지어요.' }, puzzle: { mode: 'choice', opts: ['박새 — 쯔쯔삐, 작고 가볍게', '까치 — 깍깍, 크게', '꾀꼬리 — 맑은 휘파람'], kind: '소리 듣고 고르기', question: '둥지 상자 근처에서 나는 소리의 주인은?', answer: '', hint: '작고 가벼운 소리를 이어서 불러요.', reward: { name: '박새 카드', text: '다음은 여름 숲 갈림길이에요. 소리가 두 개예요!' } } },
+      { icon: '⛰️', name: '여름 숲 갈림길', short: '소리 1과 소리 2를 비교해 보세요.', text: '두 나무에서 서로 다른 새가 울고 있습니다. 하나는 뻐꾸기, 하나는 꾀꼬리예요.', x: 58, y: 62, sounds: ['cuckoo', 'oriole'], species: { name: '뻐꾸기', latin: 'Cuculus canorus', line: '“뻐꾹 뻐꾹” 우는 여름 철새예요. 다른 새의 둥지에 알을 낳아요.' }, clues: [{ name: '꾀꼬리 카드', text: '꾀꼬리는 노란 몸에 맑은 휘파람 같은 소리로 울어요. 여름에 찾아오는 철새예요.' }], puzzle: { mode: 'choice', opts: ['소리 1', '소리 2'], kind: '소리 비교하기', question: '“뻐꾹 뻐꾹” 우는 뻐꾸기는 어느 소리일까요?', answer: '', hint: '뻐꾸기는 두 음을 “뻐꾹” 하고 또렷하게 불러요.', reward: { name: '뻐꾸기 카드', text: '다음은 도토리 언덕이에요. 흉내를 잘 내는 새가 있어요.' } } },
+      { icon: '🌰', name: '도토리 언덕', short: '도토리를 묻어 두는 새를 찾아요.', text: '참나무 사이에서 거친 소리가 납니다.', x: 74, y: 30, sounds: ['jay'], human: 'acorn', species: { name: '어치', latin: 'Garrulus glandarius', line: '도토리를 땅에 묻어 두고, 다른 소리를 흉내 내기도 해요.' }, puzzle: { mode: 'choice', opts: ['어치 — 께엑, 거친 소리', '박새 — 쯔쯔삐, 가볍게', '뻐꾸기 — 뻐꾹, 또렷하게'], kind: '소리 듣고 고르기', question: '이 소리의 주인은 누구일까요?', answer: '', hint: '도토리를 묻어 두는 새예요.', reward: { name: '어치 깃털', text: '해가 지면 마지막 새가 울어요. 깊은 밤 숲으로 가 보세요.' } } },
+      { icon: '🦉', name: '깊은 밤 숲', short: '눈을 감고 들어 보세요.', text: '해가 지고 숲이 조용해졌습니다. 멀리서 같은 소리가 반복됩니다.', x: 84, y: 58, sounds: ['owl'], human: 'owl', species: { name: '소쩍새', latin: 'Otus sunia', line: '여름 밤 숲에서 “소쩍 소쩍” 하고 울어요.' }, puzzle: { mode: 'choice', opts: ['소쩍새 — 소쩍 소쩍, 밤에', '까치 — 깍깍, 낮에', '직박구리 — 삐이익, 낮에'], kind: '소리 듣고 고르기', question: '밤 숲에서 우는 새는 누구일까요?', answer: '', hint: '밤에 우는 새는 올빼미 무리예요.', reward: { name: '소쩍새 카드', text: '이제 소리 지도로 돌아가 새가 모두 몇 종류인지 세어 보세요.' } } },
+      { icon: '🗝️', name: '소리 지도', short: '오늘 만난 새를 세어 보세요.', text: '', talk: '숲: 잘 들어 주었구나.\n숲: 오늘 만난 새 친구는 몇 종류일까?\n나: 카드를 다시 세어 볼게!', x: 50, y: 84, puzzle: { mode: 'lock', opts: [], kind: '자물쇠', question: '오늘 들은 새소리 친구는 모두 몇 종류일까요?', answer: '7', hint: '까치, 직박구리, 박새, 뻐꾸기, 꾀꼬리, 어치, 소쩍새를 세어 보세요.', reward: { name: '숲의 편지', text: '새들은 노래로 서로를 부르고, 짧은 소리로 위험을 알려요. 잘 들어 주어서 고마워요.' } } }
+    ] }
 ];
+/* ===================== 새소리 (국립생태원 등에서 받은 음원 가운데 짧게 자른 것) ===================== */
+const SOUNDS = [['magpie', '까치'], ['jikbakgu', '직박구리'], ['titmouse', '박새'], ['oriole', '꾀꼬리'], ['cuckoo', '뻐꾸기'], ['owl', '소쩍새'], ['jay', '어치']];
+function onePlay(a){ document.querySelectorAll('audio').forEach(x => { if (x !== a) x.pause(); }); }
+function soundsHtml(p){
+  const a = (p.sounds || []).filter(k => SOUNDS.some(s => s[0] === k));
+  if (!a.length) return '';
+  return '<div class="snd">' + a.map((k, i) => '<div><b>' + ic('speaker') + (a.length > 1 ? '소리 ' + (i + 1) : '새소리 듣기') + '</b><audio controls preload="none" src="sounds/' + k + '.mp3" onplay="onePlay(this)"></audio></div>').join('') + '<p class="help">이어폰을 끼면 더 잘 들려요. 몇 번이고 들어도 돼요.</p></div>';
+}
+function soundBody(p){
+  const a = p.sounds || [], opt = k => '<option value="">없음</option>' + SOUNDS.map(s => '<option value="' + s[0] + '"' + (s[0] === k ? ' selected' : '') + '>' + s[1] + '</option>').join('');
+  return '<label>새소리 1<select onchange="setSnd(0,this.value)">' + opt(a[0]) + '</select></label><label>새소리 2 (비교할 때)<select onchange="setSnd(1,this.value)">' + opt(a[1]) + '</select></label>' + soundsHtml(p) +
+    '<p class="help">장소에서 눌러 들을 수 있는 짧은 새소리예요. 미션 물음과 함께 쓰세요.</p>';
+}
+function setSnd(i, k){ const p = PL(), a = (p.sounds || []).slice(); a[i] = k; p.sounds = a.filter(Boolean).filter((x, j, r) => r.indexOf(x) === j); touch(); renderInsp(); }
 function sceneLine(p){
   if (p.short) return p.short;
   if (p.talk && !p.text) return '';
@@ -2187,6 +2214,7 @@ function cleanGame(raw){
     const p = cObj(src[id]), sp = cObj(p.species), h = cObj(p.human), z = cObj(p.puzzle), rw = cObj(z.reward);
     g.places[map[id]] = { id: map[id], name: cStr(p.name, 60), text: cStr(p.text, 3000), short: cStr(p.short, 60), icon: cStr(p.icon, 8) || '📍', sheet: cStr(p.sheet, 300), x: cNum(p.x), y: cNum(p.y), cx: cPos(p.cx), cy: cPos(p.cy),
       code: /^[A-Z0-9]{4}$/.test(p.code) ? p.code : '', talk: cStr(p.talk, 2000), branch: cArr(p.branch).slice(0, 4).map(b => ({ t: cStr(cObj(b).t, 60), to: Object.hasOwn(map, cObj(b).to) ? map[b.to] : '' })), next: Object.hasOwn(map, p.next) ? map[p.next] : '', photo: cPhoto(p.photo), drawing: cPhoto(p.drawing),
+      sounds: cArr(p.sounds).map(k => String(k)).filter(k => SOUNDS.some(s => s[0] === k)).slice(0, 3),
       species: sp.name ? { name: cStr(sp.name, 40), latin: cStr(sp.latin, 60), line: cStr(sp.line, 120), ask: cStr(sp.ask, 120), type: cStr(sp.type, 20) } : null,
       human: h.text || h.ask || h.art ? { key: cId(h.key), title: cStr(h.title, 60), text: cStr(h.text, 1000), ask: cStr(h.ask, 200), kind: cStr(h.kind, 10), art: cStr(h.art, 200) } : null,
       clues: cArr(p.clues).slice(0, 30).map(c => ({ name: cStr(cObj(c).name, 60), text: cStr(cObj(c).text, 1000) })),
@@ -2262,7 +2290,7 @@ function renderHome(){
       '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
 }
 document.addEventListener('click', e => { document.querySelectorAll('.menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; }); });
-const STORY_COVER = { key: { style: 'book', scene: 'autumn', seed: 2 }, letter: { style: 'patch', scene: 'spring', seed: 3 }, pond: { style: 'strip', scene: 'summer', seed: 4 }, acorn: { style: 'paper', scene: 'autumn', seed: 5 } };
+const STORY_COVER = { key: { style: 'book', scene: 'autumn', seed: 2 }, letter: { style: 'patch', scene: 'spring', seed: 3 }, pond: { style: 'strip', scene: 'summer', seed: 4 }, acorn: { style: 'paper', scene: 'autumn', seed: 5 }, birds: { style: 'bird', scene: 'spring', seed: 3 } };
 function storyGame(s){ const g = buildGame(s.title, s, JSON.parse(JSON.stringify(s.places))); g.cover = cleanCover(STORY_COVER[s.key]); if (s.key === 'pond') { g.map.img = 'maps/water.jpg'; g.map.style = 'water'; } return g; }
 function storyTile(s, fn, label){ return '<article class="tile"><button class="cover" onclick="' + fn + '(\'' + s.key + '\')" aria-label="' + esc(s.title) + ' ' + label + '">' + coverSvg(storyGame(s)) + '<span class="go">' + ic(fn === 'tryStory' ? 'play' : 'plus') + label + '</span></button><div class="tb"><div><b>' + esc(s.title) + '</b><span class="muted">' + esc(s.desc) + '</span></div></div></article>'; }
 function tryStory(key){ const g = storyGame(STORIES.find(x => x.key === key)); db.games[g.id] = g; save(); playGame(g.id); }
@@ -2771,7 +2799,7 @@ function renderInsp(){
     head = '<button class="face" aria-label="그림 기호 바꾸기" onclick="openSecs.face=!openSecs.face;renderInsp()">' + esc(p.icon || '📍') + '</button><input class="iname" maxlength="30" aria-label="장소 이름" value="' + esc(p.name) + '" oninput="setF(\'name\',this.value)">' + x;
     tabs = (openSecs.face ? '<div class="faces">' + ICONS.map(i => '<button onclick="setF(\'icon\',\'' + i + '\');openSecs.face=false;renderInsp()">' + i + '</button>').join('') + '</div>' : '') +
       '<div class="seg" role="tablist">' + T.map(t => '<button role="tab" aria-selected="' + (t[0] === inspTab) + '" class="' + (t[0] === inspTab ? 'on' : '') + (t[2] ? '' : ' blank') + '" onclick="inspTab=\'' + t[0] + '\';renderInsp()">' + t[1] + '</button>').join('') + '</div>';
-    body = { scene: () => inp('한 줄 장면', p.short, "setF('short',this.value)", '예: 표지판에 숫자가 보여요', 40) + area('인물의 말', p.talk, "setF('talk',this.value)", '부엉이: 어서 와!&#10;나: 여기는 어디야?').replace('<textarea', '<textarea id="saybox" rows="5"') + castBar(g) + area('더 자세한 설명', p.text, "setF('text',this.value)", '안 써도 돼요'),
+    body = { scene: () => inp('한 줄 장면', p.short, "setF('short',this.value)", '예: 표지판에 숫자가 보여요', 40) + area('인물의 말', p.talk, "setF('talk',this.value)", '부엉이: 어서 와!&#10;나: 여기는 어디야?').replace('<textarea', '<textarea id="saybox" rows="5"') + castBar(g) + area('더 자세한 설명', p.text, "setF('text',this.value)", '안 써도 돼요') + soundBody(p),
       mission: () => missionBody(p, inp, area), human: () => humanBody(p, inp, area), clue: () => clueBody(p, inp, area), pic: () => picBody(p), road: () => roadBody(g, p) }[inspTab]();
   }
   o.innerHTML = '<div class="ih">' + head + '</div>' + tabs + '<div class="ibody">' + body + '</div>';
@@ -3559,7 +3587,7 @@ function renderPlay(){
 function leavePlay(){ closePlay(); if (document.getElementById('home').style.display !== 'none') renderHome(); }
 function missionHtml(g, p){
   const found = p.clues.filter(c => !inv.some(x => x.name === c.name && x.text === c.text)), line = sceneLine(p);
-  let html = (cPhoto(p.drawing) ? drawBlock(p) : '') + talkHtml(p) + (line ? '<div class="scene big">' + esc(line) + '</div>' : '') +
+  let html = (cPhoto(p.drawing) ? drawBlock(p) : '') + talkHtml(p) + soundsHtml(p) + (line ? '<div class="scene big">' + esc(line) + '</div>' : '') +
     (p.text && p.text.trim() !== line ? '<details class="more" style="margin:0"><summary>자세히 읽기</summary><p style="margin:0">' + esc(p.text) + '</p></details>' : '') +
     (found.length ? '<div class="finds">' + found.map(c => '<button onclick="takeClue(\'' + p.id + '\',' + p.clues.indexOf(c) + ')">' + ic('search') + esc(c.name) + '</button>').join('') + '</div>' : '');
   if (pl.msg) html += '<div class="hint" role="status">' + esc(pl.msg) + '</div>';
