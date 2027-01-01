@@ -378,6 +378,8 @@ button.opt{background:#fffdf6;box-shadow:inset 0 0 0 1.5px #e6d08a,0 1px 2px rgb
 .badges{background:#fff8e6;border:1px solid #e3cf9a;border-radius:16px;padding:.7rem .9rem;margin:.8rem 0}.badges .bg{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}.badges .bg span{display:inline-flex;align-items:center;gap:.25rem;padding:.25rem .6rem;border-radius:999px;background:#eee8d6;color:#8a8470;font-weight:700;font-size:.95rem;filter:grayscale(1);opacity:.6}.badges .bg span.on{background:#fff;color:#3f5f2f;border:2px solid #79a85d;filter:none;opacity:1}.badges .bg i{font-style:normal;font-size:1.2rem}.badges small{color:#6b6b5e}
 #pairbox{position:fixed;inset:0;z-index:9999;background:rgba(40,30,10,.55);display:none;align-items:center;justify-content:center;padding:16px}#pairbox .pb{background:#fffdf8;border-radius:20px;padding:1.1rem;max-width:460px;width:100%;max-height:90vh;overflow:auto}#pairbox .pt{background:#f4efe0;border-radius:12px;padding:.8rem;min-height:90px;margin:.6rem 0;font-size:1.15rem}.pairb{margin:.2rem 0 .8rem}
 
+.roles button.on{background:var(--pine);color:#fff;border-color:var(--pine)}.roletag{background:#e9f2e2;border:1px solid #9cc388;border-radius:12px;padding:.4rem .8rem;margin:.2rem 0 .6rem;font-size:1.02rem}
+
 </style>
 </head>
 <body data-v="home">
@@ -2121,7 +2123,7 @@ function checkSheet(){
     ['숲에서 끊겨도 되는지 봐요', ['첫 화면에 초록 표시("인터넷이 없어도 앱이 열려요")가 뜨는지 봐요', '새소리 숲길을 쓰면 새소리를 미리 한 번 들어 둬요', '지도 사진이 있는 게임은 지도 탭을 미리 한 번 열어 둬요', '비행기 모드로 바꿔 앱이 열리는지 봐요']],
     ['위치와 사진', ['도착 미션이 있으면 위치 허용과 거부를 모두 해 봐요(거부해도 코드로 풀 수 있어요)', '사진 미션에서 카메라 허용과 "고르기"를 모두 해 봐요', '위치는 가까운지 셈할 때만 쓰고 어디에도 보내지 않는다고 알려 줘요']],
     ['접속이 막혔을 때', ['"파일로 받기"로 받은 게임 파일을 학생에게 보내 "받은 파일 열기"로 여는 연습을 해요', '학생 일지는 "파일로 받기"로 저장해 선생님이 모아요(반 도감 합치기)', '프린트한 활동지를 여분으로 챙겨요']]];
-  const body = '<h1>수업 전 점검표</h1><p>숲에 가기 전날 한 번씩 확인해요. ☐ 칸에 표시하세요.</p>' + L.map(s => '<h2>' + esc(s[0]) + '</h2>' + s[1].map(x => '<p>☐ ' + esc(x) + '</p>').join('')).join('');
+  const body = '<h1>수업 전 점검표</h1><p>숲에 가기 전날 한 번씩 확인해요. ☐ 칸에 표시하세요.</p>' + L.map(s => '<h2>' + esc(s[0]) + '</h2>' + s[1].map(x => '<p>☐ ' + esc(x) + '</p>').join('')).join('') + safeSheetPart();
   openPrint(sheetHtml('수업 전 점검표', body), '수업전점검표');
 }
 
@@ -2328,6 +2330,31 @@ function pairOpen(pid){
 }
 function pairShow(i){ const t = document.getElementById('pairtxt'); if (!t) return; t.innerHTML = i < 0 ? '가렸어요. 다음 사람 차례예요.' : '<b>' + (i ? '나' : '가') + ' 카드</b><ul>' + window.__pair[i].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>'; }
 function pairClose(){ const b = document.getElementById('pairbox'); if (b) { b.style.display = 'none'; b.innerHTML = ''; } window.__pair = null; }
+
+/* ===== 점검표에 장소별 수칙 · 모둠 역할 카드 ===== */
+function safeSheetPart(){
+  const gs = Object.values(db.games || {}).sort((a, b) => (b.updated || 0) - (a.updated || 0)), rows = [];
+  for (const g of gs) { const L = g.order.map(id => g.places[id]).filter(p => p && cStr(p.safe, 60)); if (L.length) rows.push('<h3>' + esc(g.title || '이름 없는 게임') + '</h3>' + L.map(p => '<p>☐ ' + esc(p.icon || '') + ' <b>' + esc(p.name || '') + '</b> — ' + esc(cStr(p.safe, 60)) + '</p>').join('')); }
+  return '<h2>장소마다 조심할 점</h2>' + (rows.length ? '<p>출발 전에 소리 내어 함께 읽어요.</p>' + rows.join('') : '<p>아직 적어 둔 조심할 점이 없어요. 만드는 화면의 장면 탭에서 장소마다 적어 두면 여기에 같이 나와요.</p>');
+}
+const ROLES = [['📝', '기록가', '일지에 글을 적어요'], ['📷', '사진가', '사진과 그림을 남겨요'], ['🎙️', '소리 담당', '소리를 듣고 한 토막 담아요'], ['🌈', '색 담당', '오늘의 색을 모아요'], ['🦺', '안전 지킴이', '조심할 점 카드를 소리 내어 읽어요'], ['🧭', '길잡이', '지도를 보며 다음 길을 알려요']];
+window.__roleSel = null;
+function roleChips(){
+  return '<label>오늘 내 역할 (안 골라도 돼요)</label><div class="chips roles" role="group" aria-label="오늘 내 역할">' + ROLES.map((r, i) => '<button type="button" class="ghost" aria-pressed="false" data-r="' + i + '" onclick="pickRole(' + i + ')">' + r[0] + ' ' + esc(r[1]) + '</button>').join('') + '</div>';
+}
+function pickRole(i){
+  window.__roleSel = window.__roleSel === i ? null : i;
+  document.querySelectorAll('.roles button').forEach(b => { const on = +b.dataset.r === window.__roleSel; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
+function roleOf(j){ return ROLES.find(r => r[1] === (j && j.role)) || null; }
+function roleTag(){
+  const r = roleOf(jn); return r ? '<div class="roletag">' + r[0] + ' <b>' + esc(r[1]) + '</b> · ' + esc(r[2]) + '</div>' : '';
+}
+function roleCards(){
+  const card = r => '<div class="rc"><div class="ri">' + r[0] + '</div><h2>' + esc(r[1]) + '</h2><p>' + esc(r[2]) + '</p><div class="nm">맡은 사람: ________</div></div>';
+  const css = '<style>.rcs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rc{border:2px dashed #777;border-radius:14px;padding:14px;text-align:center;break-inside:avoid;height:250px}.ri{font-size:54px}.rc h2{font-size:22px;margin:4px 0}.rc p{font-size:16px;min-height:44px}.nm{margin-top:14px;font-size:16px}.hint{color:#666;font-size:14px}</style>';
+  openPrint(sheetHtml('모둠 역할 카드', css + '<h1>모둠 역할 카드</h1><p class="hint">점선을 따라 잘라 한 사람에게 한 장씩 나눠 주세요. 역할은 돌아가며 바꿔도 좋아요.</p><div class="rcs">' + ROLES.map(card).join('') + '</div>'), '모둠역할카드');
+}
 
 function jForm(pid){
   const e = jn.entries[pid];
@@ -2769,7 +2796,7 @@ function cleanGame(raw){
 }
 function cleanJournal(raw){
   const j = { id: uid() + uid(), gameId: cId(raw.gameId), gameSrc: cId(raw.gameSrc), gameTitle: cStr(raw.gameTitle, 80), question: cStr(raw.question, 120), nick: cStr(raw.nick, 20), created: Number(raw.created) || Date.now(), updated: Date.now(),
-    order: [], entries: {}, dogam: {}, answer: cStr(raw.answer, 3000), insight: cStr(raw.insight, 3000), home: cStr(raw.home, 400), toMaker: cStr(raw.toMaker, 3000), prog: null, work: null };
+    order: [], entries: {}, dogam: {}, answer: cStr(raw.answer, 3000), insight: cStr(raw.insight, 3000), home: cStr(raw.home, 400), role: ROLES.some(r => r[1] === raw.role) ? raw.role : '', toMaker: cStr(raw.toMaker, 3000), prog: null, work: null };
   const src = cObj(raw.entries);
   for (const id of cArr(raw.order).slice(0, 60)) {
     if (!cId(id) || !Object.hasOwn(src, id) || j.entries[id]) continue;
@@ -2827,7 +2854,7 @@ function renderHome(){
     '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div>' + seasonBtn() + '<div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
     '<div class="sech"><h3>더 하기</h3></div><div class="links"><button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button>' +
       (NET ? '<button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 전시와 게임</button><button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button>' : '') +
-      '<button class="ghost" onclick="checkSheet()">' + ic('check') + '수업 전 점검표</button><button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
+      '<button class="ghost" onclick="checkSheet()">' + ic('check') + '수업 전 점검표</button><button class="ghost" onclick="roleCards()">🎒 모둠 역할 카드</button><button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
   $id('home').dataset.role = roleGet();
   offlineCheck();
 }
@@ -4033,7 +4060,7 @@ function whoHtml(g){
     (g.story && g.story.question ? '<p style="margin:.2rem 0 0;font-size:1.2rem">' + esc(g.story.question) + '</p>' : '') + (g.by ? '<p class="help">' + esc(g.by) + '의 방탈출</p>' : '') +
     (old.length ? '<label>이어서 하기</label><div class="finds">' + old.slice(0, 40).map(j => '<button onclick="startAs(\'' + j.id + '\')">' + esc(j.nick) + (j.prog && !j.prog.done ? ' · ' + Object.keys(j.prog.visited || {}).length + '/' + g.order.length : '') + '</button>').join('') + '</div>' : '') +
     '<label>탐험가 별명<input id="nick" maxlength="12" placeholder="예: 다람쥐 (본명은 쓰지 않아요)" onkeydown="if(event.key===\'Enter\')startAs()"></label>' +
-    '<button class="big-btn gold" style="margin-top:1rem" onclick="startAs()">탐방 시작</button>' + outHtml() +
+    roleChips() + '<button class="big-btn gold" style="margin-top:1rem" onclick="startAs()">탐방 시작</button>' + outHtml() +
     (NET && g.from ? '<p class="help">별명을 적으면 간 곳, 걸린 시간, 힌트 수가 선생님께 가요. 별명을 비우면 아무것도 보내지 않아요. 일지의 글과 사진은 내가 “보내기”를 눌러야만 가요.</p>' : '') + '</div>';
 }
 function startAs(jid){
@@ -4046,6 +4073,7 @@ function startAs(jid){
     jn = newJournal(g, nick);
     if (nick) jSave(jn); else jn.dogam = Object.assign({}, g.dogamSeen || {});
   }
+  if (window.__roleSel != null && ROLES[window.__roleSel]) { jn.role = ROLES[window.__roleSel][1]; if (journals[jn.id]) jSave(jn); } window.__roleSel = null;
   pl.phase = 'go';
   const pr = jn.prog;
   if (jid && pr && !pr.done && g.places[pr.at]) {
@@ -4116,7 +4144,7 @@ function renderPlay(){
   let html = '<div class="ptop"><button class="icon" aria-label="나가기" onclick="leavePlay()">' + ic('x') + '</button>' + trailHtml(g) + helpBtn() + '<button class="icon" aria-label="읽어 주기" onclick="speakPlace()">' + ic('speaker') + '</button></div>' +
     '<div class="phead t' + hashOf(p.icon + p.name) % 5 + (img ? ' ph' : '') + '">' + (img ? '<img src="' + img + '" alt="">' : '<span class="bigicon">' + esc(p.icon || '📍') + '</span>') + '<h2>' + esc(p.name) + '</h2></div>' +
     '<div class="seg">' + tab('m', hasPuzzle(p) ? '미션' : '도착') + (hasStory(p) ? tab('s', '숲 이야기') : '') + tab('j', '일지') + '</div>';
-  if (st === 'm') html += safeCard(p) + pairBtn(g, p) + missionHtml(g, p);
+  if (st === 'm') html += roleTag() + safeCard(p) + pairBtn(g, p) + missionHtml(g, p);
   else if (st === 's') html += storyHtml(p);
   else html += '<div class="paper" style="margin-top:0">' + jForm(p.id) + '</div>' + nextHtml(g, p);
   html += '<details class="more"' + (pl.more ? ' open' : '') + ' ontoggle="pl.more=this.open"><summary>지도, 모은 것, 도감 보기</summary>' +
