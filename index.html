@@ -2729,7 +2729,7 @@ function lgCards(){
   return L.length ? L.map(l => '<article class="lgcard"><button type="button" onclick="lgOpen(\'' + l.id + '\')" aria-label="' + esc(l.t) + ' 자세히 보기"><span class="e" aria-hidden="true">' + l.e + '</span><b>' + esc(l.t) + '</b><small>' + esc(l.goal) + '</small><i>' + esc(LG_TIME.find(x => x[0] === l.time)[1]) + ' · ' + l.aud.map(a => LG_AUD.find(x => x[0] === a)[1]).slice(0, 2).join('·') + '</i></button></article>').join('') : '<p class="muted">맞는 수업이 없어요. 고르기를 바꿔 보세요.</p>';
 }
 function lgHome(){
-  return '<div class="sech"><h3>📘 수업 길잡이</h3></div><div class="lg" id="lg"><p class="muted">누구와, 얼마나 하나요? 고르면 알맞은 수업 순서와 쓸 도구를 보여 드려요.</p><div class="lgrow"><b>누구와</b>' + lgChips(LG_AUD, lgS.aud, 'aud') + '</div><div class="lgrow"><b>시간</b>' + lgChips(LG_TIME, lgS.time, 'time') + '</div><div class="lgcards" id="lgcards">' + lgCards() + '</div></div>';
+  return '<div class="lg" id="lg"><p class="muted">누구와, 얼마나 하나요? 고르면 알맞은 수업 순서와 쓸 도구를 보여 드려요.</p><div class="lgrow"><b>누구와</b>' + lgChips(LG_AUD, lgS.aud, 'aud') + '</div><div class="lgrow"><b>시간</b>' + lgChips(LG_TIME, lgS.time, 'time') + '</div><div class="lgcards" id="lgcards">' + lgCards() + '</div></div>';
 }
 function lgSet(k, v){ lgS[k] = v; const g = document.getElementById('lg'); if (g) g.outerHTML = lgHome().replace('<div class="sech"><h3>📘 수업 길잡이</h3></div>', ''); }
 function lgToolHtml(k){
