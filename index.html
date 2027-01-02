@@ -409,6 +409,16 @@ button.opt{background:#fffdf6;box-shadow:inset 0 0 0 1.5px #e6d08a,0 1px 2px rgb
 .exstep{margin:.7rem 0;padding:.7rem .9rem;border-radius:14px;background:#eef4ef}.exstep.mine{background:#fff1e6}
 .exstep b{display:block;margin-bottom:.2rem}.exstep span{display:block;margin-bottom:.4rem}
 .exul{margin:.2rem 0 .6rem 1.2rem}
+.excard button{display:grid;align-content:start;justify-items:start;align-items:start;justify-content:stretch;gap:3px;width:100%;text-align:left;padding:.8rem;border:1.5px solid #cdd8c5;border-radius:16px;background:#fff;font:inherit;cursor:pointer;min-height:7.5rem}
+.excard .e{font-size:1.6rem}.excard small{color:#5b5b50}
+.htabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0 .6rem}
+.htab{flex:none;padding:.5rem .8rem;border:1.5px solid #cdd8c5;border-radius:999px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:#2f4a36}
+.htab.on{background:#17624f;color:#fff;border-color:#17624f}
+.tp{display:none}.tp.on{display:block}
+.rstyles{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.6rem}
+.rstyles button{display:grid;justify-items:center;gap:2px;padding:.5rem;text-align:center;height:auto}
+.rstyles .rsa{display:block;width:92px;height:92px;border-radius:12px;overflow:hidden}.rstyles .rsa svg{width:92px;height:92px}
+.rstyles small{color:#5b5b50;font-size:.78rem}
 
 </style>
 </head>
@@ -2670,7 +2680,7 @@ const LG_TOOL = {
 const LESSONS = [
   { id: 'l40', e: '🌱', t: '40분 숲 맛보기', aud: ['e1', 'e2', 'f'], time: '40', goal: '처음 숲에 나가 눈·귀·손으로 살펴봐요', prep: '태블릿 모둠당 1대, 연필', steps: [
     ['수업 전 5분', '점검표를 보며 기기·안전을 확인해요', ['check'], '인터넷이 끊겨도 열리는지 먼저 봐요'],
-    ['출발 5분', '모둠 역할을 나눠요(길잡이·기록·사진·지킴이)', ['roles'], '역할은 돌아가며 해요'],
+    ['출발 5분', '모둠 역할을 나눠요(기록가·사진가·소리 담당·색 담당·안전 지킴이·길잡이 여섯 가지)', ['roles'], '역할은 돌아가며 해요'],
     ['숲에서 20분', '준비된 이야기 하나를 걸으며 풀어요', ['try', 'bingo'], '장소마다 주변을 살피게 해요. 빨리 푸는 모둠은 감각 빙고로'],
     ['마무리 10분', '조용히 앉아 숲을 느끼고 한 줄 남겨요', ['sit'], '발표보다 느낌 한 줄이면 충분해요']] },
   { id: 'l80', e: '🧭', t: '80분 탐방과 일지', aud: ['e2', 'm'], time: '80', goal: '숲을 걷고 관찰한 것을 일지와 포스터로 남겨요', prep: '태블릿, 연필, 인쇄한 활동지', steps: [
@@ -2842,7 +2852,10 @@ async function tLogin(){
   sessionStorage.setItem(KEYK, k); clsLock(false); clsSet(null); renderHome();
 }
 function tLogout(){ sessionStorage.removeItem(KEYK); clsLock(true); renderHome(); window.scrollTo(0, 0); }
-function clsTeacherBar(){ return NET && clsKey() ? '<div class="tbar"><span>🔑 선생님으로 들어와 있어요</span><button class="ghost" onclick="tLogout()">로그아웃</button></div>' : ''; }
+function clsTeacherBar(){
+  if (!NET) return '';
+  return clsKey() ? '<div class="tbar"><span>🔑 선생님으로 들어와 있어요</span><button class="ghost" onclick="tLogout()">로그아웃</button></div>' : '<div class="tbar"><span>선생님이세요?</span><button class="ghost" onclick="tLogin()">🔑 선생님 로그인</button></div>';
+}
 async function clsExit(){
   if (!clsGet()) return;
   const k = await askKey('선생님 열쇠를 적으면 다른 학생·반으로 바꾸거나 선생님 화면으로 돌아갈 수 있어요.');
@@ -3044,7 +3057,7 @@ const EX = [
   { id: 'sit', e: '🤫', t: '조용히 앉아 소리 지도 만들기', tog: '3분 동안 말없이 앉아 들리는 소리를 세어요.', mine: '들은 소리를 내 자리 주변 그림으로 그려 한 줄 글과 함께 남겨요.', tt: ['sit'], tm: ['smap'], idea: ['내 자리의 소리 그림', '새소리를 글자로 옮기기', '우리 반 소리 지도에 한 점 찍기'], tip: '발표보다 느낌 한 줄이면 충분해요.' },
   { id: 'draw', e: '🎨', t: '활동지 따라 그리고 내 그림으로', tog: '자연 그림 활동지 한 장을 함께 채워요. 잎맥, 나무 모양, 꽃띠, 나무 사이 틈이 있어요.', mine: '그림판에서 밑그림을 따라 그리고, 나만의 색과 스타일로 바꿔요. 사진을 깔고 그려도 돼요.', tt: ['act'], tm: ['pad'], idea: ['수채화·먹그림·판화 스타일로 같은 잎 그리기', '잎맥으로 만든 나만의 무늬', '계절별 나무 네 장 그리기'], tip: '밑그림은 끄고 켤 수 있어요.' },
   { id: 'write', e: '✍️', t: '관찰 카드로 보고 글로 남기기', tog: '관찰 카드의 질문을 함께 읽고 같은 장소를 자세히 살펴요.', mine: '관찰한 것을 네 컷 만화, 시화, 수필, 기고문 가운데 하나로 만들어요.', tt: ['obs'], tm: ['work'], idea: ['네 컷 만화 「도토리의 하루」', '잎 한 장을 그리고 쓴 시화', '우리 숲을 지켜 달라는 기고문'], tip: '학년에 맞춰 관찰 카드 단계를 바꿔요.' },
-  { id: 'roles', e: '🎒', t: '모둠 역할로 걷고 오늘의 숲 포스터', tog: '길잡이·기록·사진·지킴이 역할을 나누어 함께 걸어요.', mine: '오늘의 숲 한 장을 포스터로 만들어 인쇄해 교실에 붙여요.', tt: ['roles'], tm: ['poster'], idea: ['모둠이 찾은 것 자랑 포스터', '내가 맡은 역할 소개', '숲 수칙 포스터'], tip: '역할은 돌아가며 해요.' },
+  { id: 'roles', e: '🎒', t: '모둠 역할로 걷고 오늘의 숲 포스터', tog: '기록가·사진가·소리 담당·색 담당·안전 지킴이·길잡이 여섯 가지 역할을 나누어 함께 걸어요.', mine: '오늘의 숲 한 장을 포스터로 만들어 인쇄해 교실에 붙여요.', tt: ['roles'], tm: ['poster'], idea: ['모둠이 찾은 것 자랑 포스터', '내가 맡은 역할 소개', '숲 수칙 포스터'], tip: '역할은 돌아가며 해요.' },
   { id: 'fam', e: '👪', t: '가족과 걷고 한 장 남기기', tog: '가족 나들이 카드를 들고 함께 걸으며 빙고와 소리를 찾아요.', mine: '다녀온 뒤 가족과 찍은 사진과 한 줄 글로 나들이 한 장을 남겨요.', tt: ['fam'], tm: ['poster'], idea: ['할머니와 찾은 숲 소리', '우리 가족 숲 지도', '주말 숲 일기'], tip: '글자가 작으면 크게 보기를 눌러요.' },
   { id: 'year', e: '🗓️', t: '계절마다 같은 곳을 보고 작품집', tog: '같은 장소를 계절마다 다시 찾아 일지와 활동지로 비교해요.', mine: '쌓인 기록으로 나만의 한 해 숲과 계절 작품집을 만들어요.', tt: ['year'], tm: ['season'], idea: ['같은 나무 사계절 그림', '계절 작품집 표지 꾸미기', '일 년 뒤의 나에게 쓰는 편지'], tip: '계절이 쌓일수록 작품이 풍성해져요.' }
 ];
@@ -3057,7 +3070,7 @@ function exTool(k){
 }
 function exHome(){
   return '<div class="sech"><h3>✨ 예시 활동</h3></div><p class="muted">함께 해 본 활동을 보고, 나만의 작품을 만들어요.</p><div class="exgrid">' +
-    EX.map(x => '<article class="lgcard"><button type="button" onclick="exOpen(\'' + x.id + '\')" aria-label="' + esc(x.t) + ' 자세히 보기"><span class="e" aria-hidden="true">' + x.e + '</span><b>' + esc(x.t) + '</b><small>함께 → 나만의 작품</small></button></article>').join('') + '</div>';
+    EX.map(x => '<article class="excard"><button type="button" onclick="exOpen(\'' + x.id + '\')" aria-label="' + esc(x.t) + ' 자세히 보기"><span class="e" aria-hidden="true">' + x.e + '</span><b>' + esc(x.t) + '</b><small>함께 → 나만의 작품</small></button></article>').join('') + '</div>';
 }
 function exOpen(id){
   const x = EX.find(y => y.id === id); if (!x) return;
@@ -3078,6 +3091,68 @@ function exPrint(id){
     '<h2>나의 작품 계획</h2><div class="mm"></div><div class="mm"></div><div class="mm"></div><p>💡 ' + esc(x.tip) + '</p>';
   b14Close(); openPrint(sheetHtml('예시 활동 ' + x.t, body), '예시활동-' + x.t);
 }
+
+/* ===== 모둠 역할 카드: 여섯 가지 역할, 종이 위에 그린 친구들 ===== */
+const ROLE_SAY = ['오늘 본 것을 일지에 한 줄씩 적어요', '마음에 드는 모습을 사진과 그림으로 남겨요', '귀를 열고 소리를 한 토막 담아요', '눈에 띈 색을 모아 오늘의 색을 만들어요', '조심할 점 카드를 소리 내어 읽어요', '지도를 보며 다음 길을 알려요'];
+function roleArt(i){
+  const eye = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" stroke="#222" stroke-width="2.5"/><circle cx="' + (x + r * .15) + '" cy="' + (y + r * .1) + '" r="' + r * .45 + '" fill="#222"/>';
+  const dots = (pts, c, r) => pts.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" fill="' + c + '"/>').join('');
+  const legs = (x1, x2, y) => '<path d="M' + x1 + ' ' + y + 'v22m-8 0h16M' + x2 + ' ' + y + 'v22m-8 0h16" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  const A = [
+    /* 올빼미 기록가 */ '<path d="M50 40 l8 -20 l10 16 M110 40 l-8 -20 l-10 16" stroke="#222" stroke-width="3" fill="none"/><ellipse cx="80" cy="86" rx="44" ry="46" fill="#d9a441" stroke="#222" stroke-width="3"/>' + dots([[62, 104], [80, 112], [98, 104], [70, 124], [90, 124]], '#fff6da', 5) + eye(64, 70, 14) + eye(96, 70, 14) + '<path d="M75 84 l5 10 l5 -10z" fill="#d1582b" stroke="#222" stroke-width="2"/>' + legs(68, 92, 130) + '<rect x="100" y="104" width="34" height="26" rx="3" fill="#fff" stroke="#222" stroke-width="2.5" transform="rotate(-10 117 117)"/><path d="M106 112h20M106 119h16" stroke="#222" stroke-width="2"/>',
+    /* 새 사진가 */ '<path d="M40 70 q-30 -10 -18 -36 q10 20 22 16" fill="none" stroke="#222" stroke-width="3"/><ellipse cx="82" cy="88" rx="38" ry="42" fill="#e58aa0" stroke="#222" stroke-width="3"/><path d="M104 70 q24 6 22 34 q-18 -4 -26 -20z" fill="#fff" stroke="#222" stroke-width="2.5"/><path d="M106 80h14M104 90h16M106 100h10" stroke="#222" stroke-width="2.5"/>' + eye(70, 66, 12) + '<path d="M56 78 l-20 6 l20 6z" fill="#f2b632" stroke="#222" stroke-width="2.5"/>' + legs(72, 92, 128) + '<rect x="82" y="92" width="36" height="24" rx="4" fill="#444" stroke="#222" stroke-width="2.5"/><circle cx="100" cy="104" r="8" fill="#9ed3e6" stroke="#fff" stroke-width="2"/><rect x="90" y="88" width="12" height="6" fill="#444"/>',
+    /* 토끼 소리 담당 */ '<ellipse cx="62" cy="34" rx="11" ry="34" fill="#efe2c6" stroke="#222" stroke-width="3" transform="rotate(-12 62 34)"/><ellipse cx="98" cy="34" rx="11" ry="34" fill="#efe2c6" stroke="#222" stroke-width="3" transform="rotate(12 98 34)"/><ellipse cx="62" cy="36" rx="5" ry="24" fill="#e9a6b4" transform="rotate(-12 62 36)"/><ellipse cx="98" cy="36" rx="5" ry="24" fill="#e9a6b4" transform="rotate(12 98 36)"/><ellipse cx="80" cy="98" rx="38" ry="38" fill="#efe2c6" stroke="#222" stroke-width="3"/>' + eye(66, 88, 11) + eye(94, 88, 11) + '<ellipse cx="80" cy="104" rx="5" ry="4" fill="#e58aa0"/><path d="M80 108 v6 M70 116 q10 6 20 0" stroke="#222" stroke-width="2.5" fill="none"/>' + legs(66, 94, 134) + '<path d="M128 70 q14 10 0 24 M138 62 q22 18 0 40" stroke="#1d7a8c" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    /* 개구리 색 담당 */ '<ellipse cx="80" cy="100" rx="46" ry="36" fill="#86b34d" stroke="#222" stroke-width="3"/>' + eye(58, 64, 15) + eye(102, 64, 15) + '<path d="M56 106 q24 16 48 0" stroke="#222" stroke-width="3" fill="none"/>' + dots([[50, 96], [110, 96], [80, 120]], '#4e7a2a', 6) + '<ellipse cx="128" cy="116" rx="24" ry="17" fill="#fff6da" stroke="#222" stroke-width="2.5"/>' + dots([[118, 112], [128, 108], [138, 114], [124, 122], [136, 122]], '#cb2d5e', 4.5).replace('#cb2d5e', '#cb2d5e') + '<path d="M40 126 q-12 12 -4 20 M120 134 q12 10 6 18" stroke="#222" stroke-width="3" fill="none"/>',
+    /* 거북이 안전 지킴이 */ '<ellipse cx="78" cy="98" rx="48" ry="36" fill="#7a9c45" stroke="#222" stroke-width="3"/><path d="M50 96h56M78 64v68M58 76l40 44M98 76l-40 44" stroke="#3f5a24" stroke-width="2.5" fill="none"/>' + '<ellipse cx="132" cy="92" rx="18" ry="16" fill="#86b34d" stroke="#222" stroke-width="3"/>' + eye(138, 86, 8) + '<path d="M126 106 q8 5 16 0" stroke="#222" stroke-width="2.5" fill="none"/><path d="M118 84 q14 -24 32 -6z" fill="#d1452b" stroke="#222" stroke-width="2.5"/>' + legs(56, 100, 128) + '<path d="M28 100 l-14 6 l14 6z" fill="#86b34d" stroke="#222" stroke-width="2.5"/>',
+    /* 여우 길잡이 */ '<path d="M48 70 l-8 -38 l30 22z M112 70 l8 -38 l-30 22z" fill="#e0782c" stroke="#222" stroke-width="3"/><path d="M40 64 q40 -28 80 0 q4 44 -40 52 q-44 -8 -40 -52z" fill="#e0782c" stroke="#222" stroke-width="3"/><path d="M60 98 q20 18 40 0 q-20 -10 -40 0z" fill="#fff6da"/>' + eye(64, 80, 11) + eye(96, 80, 11) + '<circle cx="80" cy="98" r="5" fill="#222"/>' + '<path d="M118 120 q34 6 30 -30 q-16 16 -30 14z" fill="#e0782c" stroke="#222" stroke-width="3"/><circle cx="54" cy="128" r="17" fill="#fff" stroke="#222" stroke-width="2.5"/><path d="M54 114 l5 14 l-5 -4 l-5 4z" fill="#cb2d5e" stroke="#222" stroke-width="1.5"/>' + legs(66, 92, 126)
+  ];
+  return '<svg viewBox="0 0 160 160" width="150" height="150" role="img" aria-label="' + esc(ROLES[i][1]) + ' 그림">' + A[i] + '</svg>';
+}
+/* 여섯 가지 그림 분위기 (보내 주신 여섯 장을 보고 새로 그린 것): 색과 종이, 테두리가 달라요 */
+const ROLE_ST = [
+  { id: 'leaf', n: '낙엽 새', s: '단풍잎 색깔 새가 나뭇가지에 앉은 분위기', ink: '#3a2a20', sw: '2.2', bg: '#efe6d6', bd: '0', rad: '14px', ln: '<div class="tw"></div>',
+    map: { '#d9a441': '#e58a22', '#e58aa0': '#b5182b', '#efe2c6': '#8c9a2f', '#86b34d': '#1f8a6b', '#7a9c45': '#2c7d57', '#e0782c': '#a83228', '#f2b632': '#3a2a20' }, css: '.tw{height:3px;background:#7a5a30;margin:-12px 6px 8px;border-radius:2px}' },
+  { id: 'naive', n: '삐죽 새', s: '가느다란 선과 긴 다리, 먹색과 붉은 색만', ink: '#111', sw: '1.8', bg: '#f4f1ea', bd: '0', rad: '4px', ln: '',
+    map: { '#d9a441': '#efe9da', '#e58aa0': '#111111', '#efe2c6': '#d8d3c6', '#86b34d': '#ece6d4', '#7a9c45': '#222222', '#e0782c': '#e0452b', '#fff6da': '#111111', '#d1582b': '#e0452b' }, css: '.rc h2{font-family:serif;letter-spacing:.08em}' },
+  { id: 'stamp', n: '종이 위 동물', s: '오래된 악보 종이에 찍은 동그란 눈 동물', ink: '#222', sw: '3', bg: '#efdcb0', bd: '2.5px dashed #8a6a35', rad: '16px', ln: '', map: {}, css: '.rc{background-image:repeating-linear-gradient(0deg,transparent 0 17px,rgba(120,90,40,.18) 17px 18px),radial-gradient(#c9ad72 1px,transparent 1.2px);background-size:auto,9px 9px}' },
+  { id: 'vint', n: '옛 카드', s: '가장자리가 그을린 세로 양피지 카드', ink: '#2a1a0c', sw: '2.6', bg: '#dcbb7c', bd: '6px solid #6b4a22', rad: '10px', ln: '', map: { '#d9a441': '#3f8a8e', '#e58aa0': '#7a4d8a', '#efe2c6': '#c9954a', '#86b34d': '#2f7f6f', '#7a9c45': '#6b7f2b', '#e0782c': '#b0562b' }, css: '.rc{box-shadow:inset 0 0 22px rgba(90,55,15,.55)}' },
+  { id: 'stitch', n: '수놓은 새 카드', s: '박음질 선과 우체국 도장이 있는 카드', ink: '#222', sw: '2.6', bg: '#ecd9ad', bd: '2.5px solid #a98b55', rad: '8px', ln: '<div class="pm">NO.{n}</div>',
+    map: { '#d9a441': '#f0b82e', '#e58aa0': '#e0849a', '#efe2c6': '#8fb8b0', '#86b34d': '#9bbf54', '#7a9c45': '#5f9aa8', '#e0782c': '#d9707a' }, css: '.rc{outline:2px dashed #6b5a3a;outline-offset:-9px}.pm{position:absolute;right:14px;top:10px;border:2px solid #9a4a3a;color:#9a4a3a;border-radius:50%;width:46px;height:46px;font-size:9px;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);opacity:.8}' },
+  { id: 'craft', n: '종이 오리기', s: '갈색 종이를 오려 붙이고 반짝이를 단 모습', ink: '#4a2f14', sw: '2', bg: '#ffffff', bd: '2px solid #d8c7a8', rad: '12px', ln: '<div class="sq"><i></i><i></i><i></i></div>',
+    map: { '#d9a441': '#c08a4a', '#e58aa0': '#c9975a', '#efe2c6': '#b98245', '#86b34d': '#c4944f', '#7a9c45': '#b57f42', '#e0782c': '#c38a47', '#fff6da': '#f3b9b9' }, css: '.sq{position:absolute;left:12px;top:10px}.sq i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.sq i:nth-child(1){background:#c8412e}.sq i:nth-child(2){background:#2d8a6a}.sq i:nth-child(3){background:#3056a8}' }
+];
+function roleArtS(i, S){
+  let s = roleArt(i);
+  Object.keys(S.map).forEach(k => { s = s.split(k).join(S.map[k]); });
+  s = s.split('#222').join(S.ink).replace(/stroke-width="(2\.5|3|2)"/g, 'stroke-width="' + S.sw + '"');
+  return s;
+}
+function roleCardsPrint(k){
+  const S = ROLE_ST.find(x => x.id === k) || ROLE_ST[2];
+  const card = (r, i) => '<div class="rc">' + S.ln.replace('{n}', String(i + 1).padStart(2, '0')) + '<div class="ri">' + roleArtS(i, S) + '</div><h2>' + r[0] + ' ' + esc(r[1]) + '</h2><p>' + esc(ROLE_SAY[i] || r[2]) + '</p><div class="nm">맡은 사람: ____________</div></div>';
+  const css = '<style>.rcs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rc{position:relative;border:' + S.bd + ';border-radius:' + S.rad + ';padding:10px;text-align:center;break-inside:avoid;height:236px;background:' + S.bg + ';color:' + S.ink + '}.ri{height:118px}.ri svg{width:118px;height:118px}.rc h2{font-size:21px;margin:2px 0}.rc p{font-size:14px;min-height:36px;margin:2px 6px}.nm{margin-top:4px;font-size:14px}.hint{color:#666;font-size:14px}' + S.css + '</style>';
+  b14Close();
+  openPrint(sheetHtml('모둠 역할 카드', css + '<h1>모둠 역할 카드 · ' + esc(S.n) + '</h1><p class="hint">점선이 없어도 카드 모양대로 잘라 한 사람에게 한 장씩 나눠 주세요. 역할은 돌아가며 바꿔도 좋아요.</p><div class="rcs">' + ROLES.map(card).join('') + '</div>'), '모둠역할카드-' + S.n);
+}
+roleCards = function(){
+  box14('<h2>🎒 모둠 역할 카드</h2><p>마음에 드는 그림 분위기를 골라요. 역할은 여섯 가지예요.</p><div class="rstyles">' +
+    ROLE_ST.map(S => '<button type="button" class="ghost" onclick="roleCardsPrint(\'' + S.id + '\')"><span class="rsa" style="background:' + S.bg + ';border:' + (S.bd === '0' ? '1px solid #ddd' : S.bd) + '">' + roleArtS(0, S) + '</span><b>' + esc(S.n) + '</b><small>' + esc(S.s) + '</small></button>').join('') +
+    '</div><div class="row" style="margin-top:.8rem"><button onclick="b14Close()">닫기</button></div>');
+};
+
+/* ===== 첫 화면 탭: 수업길잡이 / 예시 활동 / 먼저 해 보기 / 탐방일지와 작품 / 도구함 ===== */
+const HTABK = 'forest-escape.htab';
+const HTABS = [['lg', '📘 수업길잡이'], ['ex', '✨ 예시 활동'], ['try', '🌲 먼저 해 보기'], ['jn', '📓 탐방일지와 작품'], ['tool', '🧰 도구함']];
+function hTabs(){
+  return '<div class="htabs" role="tablist" aria-label="첫 화면">' + HTABS.map(x => '<button type="button" role="tab" class="htab" data-t="' + x[0] + '" onclick="tabGo(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>';
+}
+function tabGo(k){
+  if (!HTABS.some(x => x[0] === k)) k = 'lg';
+  try { sessionStorage.setItem(HTABK, k); } catch (e) {}
+  document.querySelectorAll('#home .htab').forEach(b => { const on = b.dataset.t === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('#home .tp').forEach(p => p.classList.toggle('on', p.dataset.tp === k));
+}
+function tabInit(){ let k = 'lg'; try { k = sessionStorage.getItem(HTABK) || 'lg'; } catch (e) {} tabGo(k); }
 
 function jForm(pid){
   const e = jn.entries[pid];
@@ -3572,14 +3647,13 @@ function renderHome0(){
   const list = Object.values(db.games).sort((a, b) => b.updated - a.updated), js = Object.values(journals).sort((a, b) => b.updated - a.updated), ws = Object.values(writes).sort((a, b) => b.updated - a.updated);
   $id('home').innerHTML =
     clsTeacherBar() + roleBar() + '<div class="hero">' + heroArts() + '<div class="stamp" aria-hidden="true">숲</div><div class="in"><div><small>숲 야외 방탈출</small><h2>' + (list.length ? '오늘은 어느 숲으로 갈까요?' : '숲을 걸으며 이야기를 풀어요') + '</h2></div>' +
-      clsJoinRow() + '</div></div><div id="offl" class="offl" hidden></div>' + newsHtml() + lgHome() + exHome() +
-    (list.length ? '' : '<div class="sech"><h3>먼저 해 보기</h3></div><div class="tiles">' + STORIES.slice().reverse().map(s => storyTile(s, 'tryStory', '해 보기')).join('') + '</div>') +
-    '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>방탈출, 만화, 시화, 수필, 기고문을 만들어요</small></button></div>' + list.map(gameTile).join('') + '</div>' +
-    '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div>' + seasonBtn() + '<div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div>' +
+      clsJoinRow() + '</div></div><div id="offl" class="offl" hidden></div>' + newsHtml() + hTabs() + '<div class="tp" data-tp="lg">' + lgHome() + '</div><div class="tp" data-tp="ex">' + exHome() + '</div><div class="tp" data-tp="try"><div class="sech"><h3>먼저 해 보기</h3></div><div class="tiles">' + STORIES.slice().reverse().map(s => storyTile(s, 'tryStory', '해 보기')).join('') + '</div>' +
+    '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>방탈출, 만화, 시화, 수필, 기고문을 만들어요</small></button></div>' + list.map(gameTile).join('') + '</div>' + friendsHtml() + '</div><div class="tp" data-tp="jn">' +
+    '<div id="jlist">' + (js.length ? '<div class="sech"><h3>탐방일지와 작품</h3></div>' + seasonBtn() + '<div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') + (ws.length ? '<div class="sech"><h3>만화와 글</h3></div><div class="tiles">' + ws.map(writeTile).join('') + '</div>' : '') + '</div></div><div class="tp" data-tp="tool">' +
     '<div class="sech"><h3>도구함</h3></div><div class="links">' + lgGroup('수업 전에', '기기와 안전을 확인하고 역할·활동지를 준비해요') + '<button class="ghost" onclick="checkSheet()">' + ic('check') + '수업 전 점검표</button><button class="ghost" onclick="roleCards()">🎒 모둠 역할 카드</button>' + actBtn() +
       (NET ? lgGroup('수업 중에', '반 전체를 한 화면으로 보고 함께 풀어요') + '<button class="ghost" onclick="openBoard()">' + ic('eye') + '선생님 화면</button><button class="ghost" onclick="clsAdmin()">🏫 반 만들기·수업 지정</button><button class="ghost" onclick="openRoom()">' + ic('grid') + '우리 반 전시와 게임</button>' : '') +
-      lgGroup('수업 뒤에', '학생 기록 파일을 모아 반 전체로 정리해요') + '<button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button><button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + soundMapBtn() + classSumBtn() + yearBtn() + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div>' + friendsHtml();
-  $id('home').dataset.role = roleGet();
+      lgGroup('수업 뒤에', '학생 기록 파일을 모아 반 전체로 정리해요') + '<button class="ghost" onclick="$id(\'imp\').click()">' + ic('folder') + '받은 파일 열기</button><button class="ghost" onclick="$id(\'cdg\').click()">' + ic('leaf') + '반 도감 합치기</button><input type="file" id="cdg" accept=".json,application/json" multiple style="display:none" onchange="classDogamOpen(this)">' + soundMapBtn() + classSumBtn() + yearBtn() + '<input type="file" id="imp" accept=".json,.canvas,application/json" style="display:none" onchange="importFile(this)"></div></div>';
+  tabInit(); $id('home').dataset.role = roleGet();
   offlineCheck();
 }
 document.addEventListener('click', e => { document.querySelectorAll('.menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; }); });
