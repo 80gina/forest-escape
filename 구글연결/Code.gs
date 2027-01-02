@@ -4,10 +4,11 @@
 // 쓰는 법은 연결방법.md 를 보세요. 처음 한 번만 setup 을 실행합니다.
 
 const TOP = '활동', APP = '숲 야외 방탈출', BOOK = '숲 야외 방탈출 기록';
-const ROOMS = '반 코드', GAMES = '게임', PLAYS = '참가 기록', WORKS = '작품', ANSWERS = '친구의 답';
+const ROOMS = '반 코드', GAMES = '게임', PLAYS = '참가 기록', WORKS = '작품', ANSWERS = '친구의 답', STUDENTS = '학생';
 const MB = 1024 * 1024, MAX_GAME = 8 * MB, MAX_JOURNAL = 12 * MB, MAX_GAMES = 500, MAX_PLAYS = 20000, MAX_WORK = 10 * MB, MAX_WORKS = 1000, MAX_ANSWERS = 10000;
 const HEADS = {
-  '작품': [['작품 번호', '제목', '별명', '반 코드', '장면 수', '올린 때', '보이기 (예/아니요)', '파일 번호', '고치는 열쇠', '마음에 남아요', '나도 그랬어요', '더 듣고 싶어요', '작품이 던지는 질문', '작은 그림'], '#ecdce8'],
+  '작품': [['작품 번호', '제목', '별명', '반 코드', '장면 수', '올린 때', '보이기 (예/아니요)', '파일 번호', '고치는 열쇠', '마음에 남아요', '나도 그랬어요', '더 듣고 싶어요', '작품이 던지는 질문', '작은 그림', '학생 코드'], '#ecdce8'],
+  '학생': [['학생 코드', '반 코드', '번호', '별명', '만든 때', '사용 (예/아니요)', '등록'], '#e3e9f3'],
   '친구의 답': [['답 번호', '작품 번호', '작품 제목', '별명', '답', '적은 때', '보이기 (예/아니요)'], '#f3ebc6']
 };
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -36,7 +37,7 @@ function newKey() { const k = pick(10); PropertiesService.getScriptProperties().
 function doGet() { return reply({ ok: true, app: 'forest' }); }
 function doPost(e) {
   try {
-    const d = JSON.parse(e.postData.contents), f = { get: getGame, put: putGame, list: listGames, play: putPlay, journal: putJournal, board: board, read: readJournal, hide: hideGame, hang: hangWork, work: getWork, down: downWork, stamp: stamp, answer: putAnswer, showwork: showWork, showanswer: showAnswer, enter: enter, mkroom: mkRoom, setroom: setRoom, check: check }[d.do];
+    const d = JSON.parse(e.postData.contents), f = { get: getGame, put: putGame, list: listGames, play: putPlay, journal: putJournal, board: board, read: readJournal, hide: hideGame, hang: hangWork, work: getWork, down: downWork, stamp: stamp, answer: putAnswer, showwork: showWork, showanswer: showAnswer, portfolio: portfolio, addstu: addStudents, setstu: setStudent, enter: enter, mkroom: mkRoom, setroom: setRoom, check: check }[d.do];
     return reply(f ? f(d) : { ok: false, why: 'bad' });
   } catch (err) {
     console.error(err);
@@ -111,10 +112,12 @@ function playRow(g, pid, d) {
     if (s.getRange(at, 2).getDisplayValue() !== g.code) return 0; // 다른 게임의 기록은 덮어쓰지 못한다
     s.getRange(at, 4).setValue(tidy(d.nick, 20) || '이름 없음');
     s.getRange(at, 6, 1, 6).setValues([row]);
+    if (d.__sid) { hdr(s, 16, '학생 코드'); s.getRange(at, 16).setValue(d.__sid); }
     return at;
   }
   if (last > MAX_PLAYS) return 0;
-  s.appendRow([pid, g.code, g.title, tidy(d.nick, 20) || '이름 없음', now()].concat(row, ['', '', '', '']));
+  s.appendRow([pid, g.code, g.title, tidy(d.nick, 20) || '이름 없음', now()].concat(row, ['', '', '', '', d.__sid || '']));
+  if (d.__sid) hdr(s, 16, '학생 코드');
   return s.getLastRow();
 }
 function putJournal(d) {
@@ -145,6 +148,7 @@ function brief(x) { return { id: x[0], title: x[1], by: x[2], n: Number(x[4]) ||
 function hangWork(d) {
   const r = room(d.room), w = d.work, text = JSON.stringify(w || null);
   if (r.stop) return no(r.stop);
+  const stu = d.sid ? stuOf(d, r) : null, sid = stu ? stu.code : '';
   if (!w || !Array.isArray(w.scenes) || !w.scenes.length) return no('bad');
   if (text.length > MAX_WORK) return no('big');
   if (over('w' + r.code, 150)) return no('many');
@@ -158,13 +162,14 @@ function hangWork(d) {
       DriveApp.getFileById(v[i][7]).setContent(text);
       s.getRange(i + 2, 2, 1, 6).setValues([info(state)]);
       s.getRange(i + 2, 13, 1, 2).setValues([[line(w.question, 120), thumb]]);
+      if (sid) s.getRange(i + 2, 15).setValue(sid);
       return { ok: true, id: v[i][0], key: v[i][8], open: state === '예' };
     }
     if (v.length >= MAX_WORKS) return no('full');
     let id; do id = pick(8); while (v.some(function (x) { return x[0] === id; }));
     const key = pick(12), state = r.quick ? '예' : '확인 전';
     const file = child(appFolder(), '작품').createFile(Utilities.newBlob(text, 'application/json', id + ' ' + tidy(title, 60) + '.json'));
-    s.appendRow([id].concat(info(state), [file.getId(), key, 0, 0, 0, line(w.question, 120), thumb]));
+    s.appendRow([id].concat(info(state), [file.getId(), key, 0, 0, 0, line(w.question, 120), thumb, sid]));
     return { ok: true, id: id, key: key, open: state === '예' };
   });
 }
@@ -232,18 +237,19 @@ function showAnswer(d) {
 function board(d) {
   if (!teacher(d.key)) return no('key');
   const rooms = {}, roomList = []; sheet(ROOMS).getDataRange().getDisplayValues().slice(1).forEach(function (x) { if (x[0]) { rooms[x[0]] = x[1]; roomList.push({ code: x[0], name: x[1], on: x[2] !== '아니요', lessons: lessonList(x[4]) }); } });
-  const games = sheet(GAMES).getDataRange().getDisplayValues().slice(1).map(function (x) { return { code: x[0], title: x[1], by: x[2], room: rooms[x[3]] || x[3], n: Number(x[4]) || 0, at: x[5], open: x[6] !== '아니요' }; }).reverse();
-  const plays = sheet(PLAYS).getDataRange().getDisplayValues().slice(1).slice(-1000).map(function (x) {
-    return { pid: x[0], g: x[1], title: x[2], nick: x[3], start: x[4], last: x[5], seen: Number(x[6]) || 0, total: Number(x[7]) || 0, done: x[8] === '예', mins: Number(x[9]) || 0, hints: Number(x[10]) || 0, answer: x[11], insight: x[12], toMaker: x[13], journal: !!x[14] };
+  const gameRoom = {}, games = sheet(GAMES).getDataRange().getDisplayValues().slice(1).map(function (x) { gameRoom[x[0]] = x[3]; return { code: x[0], title: x[1], by: x[2], room: rooms[x[3]] || x[3], n: Number(x[4]) || 0, at: x[5], open: x[6] !== '아니요' }; }).reverse();
+  const plays = sheet(PLAYS).getDataRange().getDisplayValues().slice(1).slice(-3000).map(function (x) {
+    return { room: gameRoom[x[1]] || '', sid: x[15] || '', pid: x[0], g: x[1], title: x[2], nick: x[3], start: x[4], last: x[5], seen: Number(x[6]) || 0, total: Number(x[7]) || 0, done: x[8] === '예', mins: Number(x[9]) || 0, hints: Number(x[10]) || 0, answer: x[11], insight: x[12], toMaker: x[13], journal: !!x[14] };
   }).reverse();
   const shown = works(function () { return true; }, 300, 60).map(function (x) { const b = brief(x); b.room = rooms[x[3]] || x[3]; b.at = x[5]; b.state = x[6]; return b; });
   const answers = rows(ANSWERS).slice(-400).map(function (x) { return { id: x[0], w: x[1], title: x[2], nick: x[3], text: x[4], at: x[5], state: x[6] }; }).reverse();
-  return { ok: true, games: games, plays: plays, works: shown, answers: answers, rooms: roomList };
+  return { ok: true, games: games, plays: plays, works: shown, answers: answers, rooms: roomList, students: rows(STUDENTS).map(function (x) { return { code: x[0], room: x[1], no: x[2], nick: x[3], on: x[5] !== '아니요', how: x[6] }; }) };
 }
 function readJournal(d) {
-  if (!teacher(d.key)) return no('key');
+  let who = d.key && teacher(d.key) ? 'T' : '';
+  if (!who) { const r = room(d.room); if (r.stop) return no(r.stop); const s = stuOf(d, r); if (!s) return no('key'); who = s.code; }
   const pid = id(d.pid), v = sheet(PLAYS).getDataRange().getDisplayValues();
-  for (let i = v.length - 1; i > 0; i--) if (pid && v[i][0] === pid && v[i][14]) return { ok: true, journal: JSON.parse(DriveApp.getFileById(v[i][14]).getBlob().getDataAsString('UTF-8')) };
+  for (let i = v.length - 1; i > 0; i--) if (pid && v[i][0] === pid && v[i][14] && (who === 'T' || v[i][15] === who)) return { ok: true, journal: JSON.parse(DriveApp.getFileById(v[i][14]).getBlob().getDataAsString('UTF-8')) };
   return no('none');
 }
 
@@ -277,18 +283,94 @@ function member(d, g) {
   if (d.key && teacher(d.key)) return '';
   const r = room(d.room);
   if (r.stop) return r.stop;
-  if (g.room === r.code || r.lessons.indexOf(g.code) >= 0) return '';
+  if (g.room === r.code || r.lessons.indexOf(g.code) >= 0) {
+    const s = d.sid ? stuOf(d, r) : null;
+    d.__sid = s ? s.code : ''; if (s) d.nick = s.nick;
+    return '';
+  }
   return 'lesson';
 }
+function stuRow(code) {
+  const c = String(code || '').toUpperCase().replace(/\s/g, ''); if (!/^[A-Z0-9]{6}$/.test(c)) return null;
+  const v = rows(STUDENTS);
+  for (let i = 0; i < v.length; i++) if (v[i][0] === c) return { code: c, room: v[i][1], no: v[i][2], nick: v[i][3], on: v[i][5] !== '아니요', how: v[i][6], row: i + 2 };
+  return null;
+}
+function stuOf(d, r) { const s = stuRow(d.sid); return s && s.on && s.room === r.code ? s : null; }
+function hdr(s, col, text) { const c = s.getRange(1, col); if (!c.getDisplayValue()) c.setValue(text); }
 function enter(d) {
-  const r = room(d.room);
+  let s = null, r;
+  if (d.scode) {
+    if (resting('scode', 100)) return no('wait');
+    s = stuRow(d.scode);
+    if (!s || !s.on) { missed('scode'); return no('scode'); }
+    r = room(s.room);
+  } else r = room(d.room);
   if (r.stop) return no(r.stop);
   if (over('e' + r.code, 3000)) return no('many');
+  if (!s && (d.no || d.nick)) {
+    const no_ = String(parseInt(d.no, 10)), nick = tidy(d.nick, 12);
+    if (!/^[1-9]\d?$/.test(no_) || !nick) return no('id');
+    const res = locked(function () {
+      const all = tab(STUDENTS) && rows(STUDENTS);
+      for (let i = 0; i < all.length; i++) if (all[i][1] === r.code && all[i][2] === no_) {
+        if (all[i][5] === '아니요') return no('taken');
+        if (all[i][6] === '선생님') return no('needcode');
+        return all[i][3] === nick ? { s: { code: all[i][0], room: r.code, no: no_, nick: nick } } : no('taken');
+      }
+      if (all.length > 4000) return no('full');
+      let code; do code = pick(6); while (all.some(function (x) { return x[0] === code; }));
+      sheet(STUDENTS).appendRow([code, r.code, no_, nick, now(), '예', '스스로']);
+      return { s: { code: code, room: r.code, no: no_, nick: nick } };
+    });
+    if (!res.s) return res;
+    s = res.s;
+  }
   const v = sheet(GAMES).getDataRange().getDisplayValues().slice(1), seen = {}, out = [];
   const add = function (x) { if (!seen[x[0]] && x[6] !== '아니요') { seen[x[0]] = 1; out.push({ t: 'g', code: x[0], title: x[1], by: x[2], n: Number(x[4]) || 0 }); } };
   r.lessons.forEach(function (c) { if (/^s:/.test(c)) out.push({ t: 's', key: c.slice(2) }); else v.forEach(function (x) { if (x[0] === c) add(x); }); });
   v.forEach(function (x) { if (x[3] === r.code) add(x); });
-  return { ok: true, room: r.code, name: r.name, lessons: out };
+  return { ok: true, room: r.code, name: r.name, lessons: out, student: s ? { code: s.code, no: s.no, nick: s.nick } : null };
+}
+// 선생님이 반 명단을 올린다: [{no, nick}, ...]. 학생마다 코드가 생긴다
+function addStudents(d) {
+  if (!teacher(d.key)) return no('key');
+  const r = room(d.room); if (r.stop) return no(r.stop);
+  const L = (Array.isArray(d.list) ? d.list : []).slice(0, 80);
+  return locked(function () {
+    tab(STUDENTS); const s = sheet(STUDENTS), all = rows(STUDENTS), out = [];
+    L.forEach(function (x) {
+      const n = String(parseInt(x && x.no, 10)), nick = tidy(x && x.nick, 12);
+      if (!/^[1-9]\d?$/.test(n) || !nick || all.length > 4000) return;
+      if (all.some(function (y) { return y[1] === r.code && y[2] === n; })) return;
+      let code; do code = pick(6); while (all.some(function (y) { return y[0] === code; }));
+      const row = [code, r.code, n, nick, now(), '예', '선생님']; s.appendRow(row); all.push(row); out.push({ code: code, no: n, nick: nick });
+    });
+    return { ok: true, added: out };
+  });
+}
+function setStudent(d) {
+  if (!teacher(d.key)) return no('key');
+  const s = stuRow(d.code); if (!s) return no('scode');
+  return locked(function () {
+    const sh = sheet(STUDENTS), nick = tidy(d.nick, 12);
+    if (nick) sh.getRange(s.row, 4).setValue(nick);
+    if (d.on !== undefined) sh.getRange(s.row, 6).setValue(d.on ? '예' : '아니요');
+    return { ok: true };
+  });
+}
+// 학생 한 명의 포트폴리오: 참가한 수업, 일지, 작품. 선생님 열쇠나 그 학생의 코드가 있어야 한다
+function portfolio(d) {
+  let s = null, r = null;
+  if (d.key && teacher(d.key)) { s = stuRow(d.sid); if (!s) return no('scode'); r = room(s.room); }
+  else { r = room(d.room); if (r.stop) return no(r.stop); s = stuOf(d, r); if (!s) return no('scode'); }
+  if (r.stop) return no(r.stop);
+  const plays = sheet(PLAYS).getDataRange().getDisplayValues().slice(1).filter(function (x) { return x[15] === s.code; }).map(function (x) {
+    return { pid: x[0], g: x[1], title: x[2], start: x[4], last: x[5], seen: Number(x[6]) || 0, total: Number(x[7]) || 0, done: x[8] === '예', mins: Number(x[9]) || 0, hints: Number(x[10]) || 0, answer: x[11], insight: x[12], toMaker: x[13], journal: !!x[14] };
+  }).reverse();
+  const sw = sheet(WORKS), n = sw ? sw.getLastRow() - 1 : 0, mine = [];
+  if (n > 0) { const a = sw.getRange(2, 1, n, 13).getDisplayValues(), b = sw.getRange(2, 15, n, 1).getDisplayValues(); for (let i = n - 1; i >= 0; i--) if (b[i][0] === s.code) { const w = brief(a[i].concat(['', ''])); w.at = a[i][5]; w.state = a[i][6]; mine.push(w); } }
+  return { ok: true, student: { code: s.code, no: s.no, nick: s.nick }, room: r.code, name: r.name, plays: plays, works: mine };
 }
 function check(d) { return teacher(d.key) ? { ok: true } : no('key'); }
 function mkRoom(d) {
