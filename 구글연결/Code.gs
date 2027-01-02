@@ -36,7 +36,7 @@ function newKey() { const k = pick(10); PropertiesService.getScriptProperties().
 function doGet() { return reply({ ok: true, app: 'forest' }); }
 function doPost(e) {
   try {
-    const d = JSON.parse(e.postData.contents), f = { get: getGame, put: putGame, list: listGames, play: putPlay, journal: putJournal, board: board, read: readJournal, hide: hideGame, hang: hangWork, work: getWork, down: downWork, stamp: stamp, answer: putAnswer, showwork: showWork, showanswer: showAnswer }[d.do];
+    const d = JSON.parse(e.postData.contents), f = { get: getGame, put: putGame, list: listGames, play: putPlay, journal: putJournal, board: board, read: readJournal, hide: hideGame, hang: hangWork, work: getWork, down: downWork, stamp: stamp, answer: putAnswer, showwork: showWork, showanswer: showAnswer, enter: enter, mkroom: mkRoom, setroom: setRoom, check: check }[d.do];
     return reply(f ? f(d) : { ok: false, why: 'bad' });
   } catch (err) {
     console.error(err);
@@ -49,6 +49,8 @@ function getGame(d) {
   const g = game(d.g);
   if (g.stop) return no(g.stop);
   if (g.open === '아니요') return no('off');
+  const m = member(d, g);
+  if (m) return no(m);
   return { ok: true, code: g.code, game: JSON.parse(DriveApp.getFileById(g.file).getBlob().getDataAsString('UTF-8')) };
 }
 function putGame(d) {
@@ -93,6 +95,8 @@ function putPlay(d) {
   const g = game(d.g), pid = id(d.pid);
   if (g.stop) return no(g.stop);
   if (g.open === '아니요') return no('off');
+  const m = member(d, g);
+  if (m) return no(m);
   if (!pid) return no('bad');
   if (over('t' + pid, 400)) return no('many');
   return locked(function () { const r = playRow(g, pid, d); return r ? { ok: true } : no('full'); });
@@ -117,6 +121,8 @@ function putJournal(d) {
   const g = game(d.g), pid = id(d.pid), text = JSON.stringify(d.journal || null);
   if (g.stop) return no(g.stop);
   if (g.open === '아니요') return no('off');
+  const m = member(d, g);
+  if (m) return no(m);
   if (!pid || !d.journal || d.journal.kind !== 'journal') return no('bad');
   if (text.length > MAX_JOURNAL) return no('big');
   if (over('j' + pid, 20)) return no('many');
@@ -225,14 +231,14 @@ function showAnswer(d) {
 /* ---------- 선생님 화면 ---------- */
 function board(d) {
   if (!teacher(d.key)) return no('key');
-  const rooms = {}; sheet(ROOMS).getDataRange().getDisplayValues().slice(1).forEach(function (x) { if (x[0]) rooms[x[0]] = x[1]; });
+  const rooms = {}, roomList = []; sheet(ROOMS).getDataRange().getDisplayValues().slice(1).forEach(function (x) { if (x[0]) { rooms[x[0]] = x[1]; roomList.push({ code: x[0], name: x[1], on: x[2] !== '아니요', lessons: lessonList(x[4]) }); } });
   const games = sheet(GAMES).getDataRange().getDisplayValues().slice(1).map(function (x) { return { code: x[0], title: x[1], by: x[2], room: rooms[x[3]] || x[3], n: Number(x[4]) || 0, at: x[5], open: x[6] !== '아니요' }; }).reverse();
   const plays = sheet(PLAYS).getDataRange().getDisplayValues().slice(1).slice(-1000).map(function (x) {
     return { pid: x[0], g: x[1], title: x[2], nick: x[3], start: x[4], last: x[5], seen: Number(x[6]) || 0, total: Number(x[7]) || 0, done: x[8] === '예', mins: Number(x[9]) || 0, hints: Number(x[10]) || 0, answer: x[11], insight: x[12], toMaker: x[13], journal: !!x[14] };
   }).reverse();
   const shown = works(function () { return true; }, 300, 60).map(function (x) { const b = brief(x); b.room = rooms[x[3]] || x[3]; b.at = x[5]; b.state = x[6]; return b; });
   const answers = rows(ANSWERS).slice(-400).map(function (x) { return { id: x[0], w: x[1], title: x[2], nick: x[3], text: x[4], at: x[5], state: x[6] }; }).reverse();
-  return { ok: true, games: games, plays: plays, works: shown, answers: answers, rooms: Object.keys(rooms).map(function (k) { return { code: k, name: rooms[k] }; }) };
+  return { ok: true, games: games, plays: plays, works: shown, answers: answers, rooms: roomList };
 }
 function readJournal(d) {
   if (!teacher(d.key)) return no('key');
@@ -254,14 +260,64 @@ function teacher(key) {
 function room(code) {
   if (resting('room', 100)) return { stop: 'wait' };
   const c = String(code || '').replace(/\s/g, '').slice(0, 30), v = sheet(ROOMS).getDataRange().getDisplayValues();
-  for (let i = 1; i < v.length; i++) if (c && v[i][0].replace(/\s/g, '') === c) return v[i][2] === '아니요' ? { stop: 'roomoff' } : { code: v[i][0], name: v[i][1], quick: v[i][3] === '예' };
+  for (let i = 1; i < v.length; i++) if (c && v[i][0].replace(/\s/g, '') === c) return v[i][2] === '아니요' ? { stop: 'roomoff' } : { code: v[i][0], name: v[i][1], quick: v[i][3] === '예', lessons: lessonList(v[i][4]), row: i + 1 };
   missed('room'); return { stop: 'room' };
 }
 function game(code) {
   if (resting('game', 300)) return { stop: 'wait' };
   const c = String(code || '').toUpperCase(), v = /^[A-Z0-9]{6}$/.test(c) ? sheet(GAMES).getDataRange().getDisplayValues() : [];
-  for (let i = 1; i < v.length; i++) if (v[i][0] === c) return { code: c, title: v[i][1], open: v[i][6], file: v[i][7], row: i + 1 };
+  for (let i = 1; i < v.length; i++) if (v[i][0] === c) return { code: c, title: v[i][1], open: v[i][6], file: v[i][7], row: i + 1, room: v[i][3], by: v[i][2], n: Number(v[i][4]) || 0 };
   missed('game'); return { stop: 'code' };
+}
+/* ---------- 반과 수업: 학생은 자기 반에 지정된 수업만 열 수 있다 ---------- */
+// 수업 칸에는 게임 코드(글자 6개)와 기본 이야기(s:이름)를 쉼표로 적는다
+function lessonList(s) { return String(s || '').split(/[,\s]+/).filter(function (x) { return /^([A-Z0-9]{6}|s:[a-z0-9]{1,20})$/.test(x); }).slice(0, 80); }
+// 선생님 열쇠를 함께 보내면 미리 볼 수 있다. 아니면 반 코드가 있어야 하고, 그 반의 수업이어야 한다. 막히면 이유를 돌려준다
+function member(d, g) {
+  if (d.key && teacher(d.key)) return '';
+  const r = room(d.room);
+  if (r.stop) return r.stop;
+  if (g.room === r.code || r.lessons.indexOf(g.code) >= 0) return '';
+  return 'lesson';
+}
+function enter(d) {
+  const r = room(d.room);
+  if (r.stop) return no(r.stop);
+  if (over('e' + r.code, 3000)) return no('many');
+  const v = sheet(GAMES).getDataRange().getDisplayValues().slice(1), seen = {}, out = [];
+  const add = function (x) { if (!seen[x[0]] && x[6] !== '아니요') { seen[x[0]] = 1; out.push({ t: 'g', code: x[0], title: x[1], by: x[2], n: Number(x[4]) || 0 }); } };
+  r.lessons.forEach(function (c) { if (/^s:/.test(c)) out.push({ t: 's', key: c.slice(2) }); else v.forEach(function (x) { if (x[0] === c) add(x); }); });
+  v.forEach(function (x) { if (x[3] === r.code) add(x); });
+  return { ok: true, room: r.code, name: r.name, lessons: out };
+}
+function check(d) { return teacher(d.key) ? { ok: true } : no('key'); }
+function mkRoom(d) {
+  if (!teacher(d.key)) return no('key');
+  const name = line(d.name, 30);
+  if (!name) return no('bad');
+  return locked(function () {
+    const s = sheet(ROOMS), v = s.getDataRange().getDisplayValues();
+    if (v.length > 200) return no('full');
+    let code; do code = '숲' + digits(5); while (v.some(function (x) { return x[0] === code; }));
+    s.appendRow([code, name, '예', '', '']);
+    if (!s.getRange(1, 5).getDisplayValue()) s.getRange(1, 5).setValue('수업 (게임 코드, s:이야기 이름)');
+    return { ok: true, code: code };
+  });
+}
+function setRoom(d) {
+  if (!teacher(d.key)) return no('key');
+  const c = String(d.room || '').replace(/\s/g, '');
+  return locked(function () {
+    const s = sheet(ROOMS), v = s.getDataRange().getDisplayValues();
+    for (let i = 1; i < v.length; i++) if (c && v[i][0].replace(/\s/g, '') === c) {
+      const name = line(d.name, 30) || v[i][1], L = lessonList(Array.isArray(d.lessons) ? d.lessons.join(',') : '');
+      s.getRange(i + 1, 2, 1, 2).setValues([[name, d.on === false ? '아니요' : '예']]);
+      s.getRange(i + 1, 5).setValue(L.join(','));
+      if (!s.getRange(1, 5).getDisplayValue()) s.getRange(1, 5).setValue('수업 (게임 코드, s:이야기 이름)');
+      return { ok: true };
+    }
+    return no('room');
+  });
 }
 function over(k, max) { const c = CacheService.getScriptCache(), n = Number(c.get('n' + k) || 0); if (n >= max) return true; c.put('n' + k, String(n + 1), 21600); return false; }
 function id(s) { return /^[a-z0-9]{10,40}$/.test(s || '') ? s : ''; }
