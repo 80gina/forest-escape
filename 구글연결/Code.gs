@@ -260,13 +260,13 @@ function resting(k, max) { return Number(CacheService.getScriptCache().get('m' +
 function teacher(key) {
   if (resting('key', 20)) return false;
   const k = PropertiesService.getScriptProperties().getProperty('KEY');
-  if (k && String(key || '').trim().toUpperCase() === k) return true;
+  if (k && String(key || '').trim().toUpperCase() === String(k).toUpperCase()) return true;
   missed('key'); return false;
 }
 function room(code) {
   if (resting('room', 100)) return { stop: 'wait' };
   const c = String(code || '').replace(/\s/g, '').slice(0, 30), v = sheet(ROOMS).getDataRange().getDisplayValues();
-  for (let i = 1; i < v.length; i++) if (c && v[i][0].replace(/\s/g, '') === c) return v[i][2] === '아니요' ? { stop: 'roomoff' } : { code: v[i][0], name: v[i][1], quick: v[i][3] === '예', lessons: lessonList(v[i][4]), row: i + 1 };
+  for (let i = 1; i < v.length; i++) if (c && v[i][0].replace(/\s/g, '').toUpperCase() === c.toUpperCase()) return v[i][2] === '아니요' ? { stop: 'roomoff' } : { code: v[i][0], name: v[i][1], quick: v[i][3] === '예', lessons: lessonList(v[i][4]), row: i + 1 };
   missed('room'); return { stop: 'room' };
 }
 function game(code) {
@@ -291,15 +291,23 @@ function member(d, g) {
   return 'lesson';
 }
 function stuRow(code) {
-  const c = String(code || '').toUpperCase().replace(/\s/g, ''); if (!/^[A-Z0-9]{6}$/.test(c)) return null;
+  const c = String(code || '').toUpperCase().replace(/\s/g, ''); if (!c || c.length > 16) return null;
   const v = rows(STUDENTS);
-  for (let i = 0; i < v.length; i++) if (v[i][0] === c) return { code: c, room: v[i][1], no: v[i][2], nick: v[i][3], on: v[i][5] !== '아니요', how: v[i][6], row: i + 2 };
+  for (let i = 0; i < v.length; i++) if (String(v[i][0]).toUpperCase() === c) return { code: v[i][0], room: v[i][1], no: v[i][2], nick: v[i][3], on: v[i][5] !== '아니요', how: v[i][6], row: i + 2 };
   return null;
+}
+// 학생 코드: 반 코드 + 두 자리 번호 (예: 함께01). 겹치면 여섯 글자 무작위
+function stuCode(room, no, all) {
+  let c = room + (Number(no) < 10 ? '0' : '') + no;
+  const used = function (x) { return all.some(function (y) { return String(y[0]).toUpperCase() === x.toUpperCase(); }); };
+  while (used(c)) c = pick(6);
+  return c;
 }
 function stuOf(d, r) { const s = stuRow(d.sid); return s && s.on && s.room === r.code ? s : null; }
 function hdr(s, col, text) { const c = s.getRange(1, col); if (!c.getDisplayValue()) c.setValue(text); }
 function enter(d) {
   let s = null, r;
+  if (d.any) { const a = String(d.any).replace(/\s/g, ''); if (stuRow(a)) d.scode = a; else d.room = a; }
   if (d.scode) {
     if (resting('scode', 100)) return no('wait');
     s = stuRow(d.scode);
@@ -319,7 +327,7 @@ function enter(d) {
         return all[i][3] === nick ? { s: { code: all[i][0], room: r.code, no: no_, nick: nick } } : no('taken');
       }
       if (all.length > 4000) return no('full');
-      let code; do code = pick(6); while (all.some(function (x) { return x[0] === code; }));
+      const code = stuCode(r.code, no_, all);
       sheet(STUDENTS).appendRow([code, r.code, no_, nick, now(), '예', '스스로']);
       return { s: { code: code, room: r.code, no: no_, nick: nick } };
     });
@@ -343,7 +351,7 @@ function addStudents(d) {
       const n = String(parseInt(x && x.no, 10)), nick = tidy(x && x.nick, 12);
       if (!/^[1-9]\d?$/.test(n) || !nick || all.length > 4000) return;
       if (all.some(function (y) { return y[1] === r.code && y[2] === n; })) return;
-      let code; do code = pick(6); while (all.some(function (y) { return y[0] === code; }));
+      const code = stuCode(r.code, n, all);
       const row = [code, r.code, n, nick, now(), '예', '선생님']; s.appendRow(row); all.push(row); out.push({ code: code, no: n, nick: nick });
     });
     return { ok: true, added: out };
@@ -380,7 +388,11 @@ function mkRoom(d) {
   return locked(function () {
     const s = sheet(ROOMS), v = s.getDataRange().getDisplayValues();
     if (v.length > 200) return no('full');
-    let code; do code = '숲' + digits(5); while (v.some(function (x) { return x[0] === code; }));
+    let code = String(d.code || '').replace(/\s/g, '');
+    if (code) {
+      if (!/^[가-힣A-Za-z0-9]{1,10}$/.test(code)) return no('codebad');
+      if (v.some(function (x) { return String(x[0]).replace(/\s/g, '').toUpperCase() === code.toUpperCase(); })) return no('codetaken');
+    } else do code = '숲' + digits(5); while (v.some(function (x) { return x[0] === code; }));
     s.appendRow([code, name, '예', '', '']);
     if (!s.getRange(1, 5).getDisplayValue()) s.getRange(1, 5).setValue('수업 (게임 코드, s:이야기 이름)');
     return { ok: true, code: code };
