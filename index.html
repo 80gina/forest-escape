@@ -404,6 +404,7 @@ button.opt{background:#fffdf6;box-shadow:inset 0 0 0 1.5px #e6d08a,0 1px 2px rgb
 .stu{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.2rem 0}.stu.off{opacity:.55}.stub{display:flex;gap:.3rem}.stub button{padding:.3rem .6rem;font-size:.85rem}
 .stuin{width:100%;box-sizing:border-box;margin:.2rem 0}
 .pfp p{margin:.3rem 0}
+.tbar{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin:.4rem 0 .6rem;padding:.4rem .8rem;border-radius:12px;background:#e3efe6;font-weight:700}.tbar button{padding:.3rem .8rem}
 
 </style>
 </head>
@@ -2813,6 +2814,27 @@ function askKey(msg){
     setTimeout(() => { const i = $id('akey'); if (i) i.focus(); }, 60);
   });
 }
+/* 로그아웃: 나간 기기는 입장 화면만 보여 줘요. 선생님은 열쇠로 다시 들어와요 */
+const LOCKK = 'forest-escape.lock';
+function clsLocked(){ try { return localStorage.getItem(LOCKK) === '1'; } catch (e) { return false; } }
+function clsLock(on){ try { if (on) localStorage.setItem(LOCKK, '1'); else localStorage.removeItem(LOCKK); } catch (e) {} }
+function clsLogout(){ clsSet(null); sessionStorage.removeItem(KEYK); clsLock(true); renderHome(); window.scrollTo(0, 0); }
+function clsLoginHome(){
+  cur = null; wr = null; sel = null; closePlay(); jn = null; pl = null; pageOf('home'); setTop('숲 야외 방탈출');
+  $id('hbtn').innerHTML = ''; $id('editor').style.display = 'none'; $id('home').style.display = 'block';
+  $id('home').innerHTML = '<div class="hero">' + heroArts() + '<div class="stamp" aria-hidden="true">숲</div><div class="in"><div><small>숲 야외 방탈출</small><h2>학생 코드나 반 코드로 들어와요</h2></div>' + (NET ? clsJoinRow() : '<p class="help">이 기기는 아직 구글에 연결되지 않았어요.</p>') + '</div></div>' +
+    '<p class="clsout"><button class="ghost" onclick="tLogin()">🔑 선생님 로그인</button></p>';
+  $id('home').dataset.role = 'stu';
+}
+async function tLogin(){
+  const k = await askKey('선생님 열쇠를 적으면 선생님 화면으로 들어가요.');
+  if (!k) return;
+  wait('확인하는 중이에요…'); const r = await net({ do: 'check', key: k }); wait('');
+  if (!r.ok) { alert(r.why === 'key' ? '선생님 열쇠가 맞지 않아요.' : why(r)); return; }
+  sessionStorage.setItem(KEYK, k); clsLock(false); clsSet(null); renderHome();
+}
+function tLogout(){ sessionStorage.removeItem(KEYK); clsLock(true); renderHome(); window.scrollTo(0, 0); }
+function clsTeacherBar(){ return NET && clsKey() ? '<div class="tbar"><span>🔑 선생님으로 들어와 있어요</span><button class="ghost" onclick="tLogout()">로그아웃</button></div>' : ''; }
 async function clsExit(){
   if (!clsGet()) return;
   const k = await askKey('선생님 열쇠를 적으면 다른 학생·반으로 바꾸거나 선생님 화면으로 돌아갈 수 있어요.');
@@ -2845,11 +2867,11 @@ function clsHome(){
   const js = Object.values(journals).filter(j => j.from && codes.includes(j.from)).sort((a, b) => b.updated - a.updated);
   const tiles = c.lessons.map(clsLessonTile).join(''), me = c.student;
   $id('home').innerHTML =
-    '<div class="clsbar"><div><small>우리 반' + (me ? ' · ' + esc(me.no) + '번' : '') + '</small><h2>🌲 ' + esc(c.name) + (me ? ' · ' + esc(me.nick) : '') + '</h2></div><div class="row">' + (me ? '<button class="ghost" onclick="pfOpen()">📒 내 포트폴리오</button>' : '') + '<button class="ghost" onclick="clsRefresh()">' + ic('refresh') + '새로 보기</button><button class="ghost" onclick="openRoom(clsRoomNow())">' + ic('grid') + '우리 반 전시</button></div></div>' +
+    '<div class="clsbar"><div><small>우리 반' + (me ? ' · ' + esc(me.no) + '번' : '') + '</small><h2>🌲 ' + esc(c.name) + (me ? ' · ' + esc(me.nick) : '') + '</h2></div><div class="row">' + (me ? '<button class="ghost" onclick="pfOpen()">📒 내 포트폴리오</button>' : '') + '<button class="ghost" onclick="clsLogout()">🚪 로그아웃</button>' + '<button class="ghost" onclick="clsRefresh()">' + ic('refresh') + '새로 보기</button><button class="ghost" onclick="openRoom(clsRoomNow())">' + ic('grid') + '우리 반 전시</button></div></div>' +
     (me ? '<p class="help">내 학생 코드 <b class="codebig" style="font-size:1.2rem">' + esc(me.code) + '</b> · 다른 기기에서는 이 코드로 들어와요.</p>' : '') +
     '<div class="sech"><h3>우리 반 수업</h3></div>' + (tiles ? '<div class="tiles">' + tiles + '</div>' : '<p class="muted">아직 지정된 수업이 없어요. 선생님이 수업을 정하면 여기에 나와요.</p>') +
     (js.length ? '<div class="sech"><h3>내 탐방일지</h3></div><div class="tiles">' + js.map(journalTile).join('') + '</div>' : '') +
-    '<p class="clsout"><button class="ghost" onclick="clsExit()">다른 반·학생으로 바꾸기 (선생님 열쇠)</button></p>';
+    '';
   $id('home').dataset.role = 'stu';
   offlineCheck();
 }
@@ -3491,14 +3513,14 @@ function journalTile(j){
 }
 function pageOf(v){ document.body.dataset.v = v; if (v !== 'edit') { $id('editor').innerHTML = ''; bsel = null; } }
 function heroArts(){ return STORIES.slice(0, 3).map((s, i) => '<div class="art" style="animation-delay:' + (-i * 7) + 's">' + coverSvg(storyGame(s)).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ') + '</div>').join(''); }
-let renderHome = function(){ return clsGet() ? clsHome() : renderHome0(); };
+let renderHome = function(){ return clsGet() ? clsHome() : clsLocked() ? clsLoginHome() : renderHome0(); };
 function renderHome0(){
   cur = null; wr = null; sel = null; closePlay(); jn = null; pl = null; pageOf('home');
   setTop('숲 야외 방탈출');
   $id('hbtn').innerHTML = ''; $id('editor').style.display = 'none'; $id('home').style.display = 'block';
   const list = Object.values(db.games).sort((a, b) => b.updated - a.updated), js = Object.values(journals).sort((a, b) => b.updated - a.updated), ws = Object.values(writes).sort((a, b) => b.updated - a.updated);
   $id('home').innerHTML =
-    roleBar() + '<div class="hero">' + heroArts() + '<div class="stamp" aria-hidden="true">숲</div><div class="in"><div><small>숲 야외 방탈출</small><h2>' + (list.length ? '오늘은 어느 숲으로 갈까요?' : '숲을 걸으며 이야기를 풀어요') + '</h2></div>' +
+    clsTeacherBar() + roleBar() + '<div class="hero">' + heroArts() + '<div class="stamp" aria-hidden="true">숲</div><div class="in"><div><small>숲 야외 방탈출</small><h2>' + (list.length ? '오늘은 어느 숲으로 갈까요?' : '숲을 걸으며 이야기를 풀어요') + '</h2></div>' +
       clsJoinRow() + '</div></div><div id="offl" class="offl" hidden></div>' + newsHtml() + lgHome() +
     (list.length ? '' : '<div class="sech"><h3>먼저 해 보기</h3></div><div class="tiles">' + STORIES.slice().reverse().map(s => storyTile(s, 'tryStory', '해 보기')).join('') + '</div>') +
     '<div class="sech"><h3>' + (list.length ? '내 방탈출' : '직접 만들기') + '</h3></div><div class="tiles"><div class="tile new"><button onclick="openStoryPick()">' + ic('plus') + '새로 만들기<small>방탈출, 만화, 시화, 수필, 기고문을 만들어요</small></button></div>' + list.map(gameTile).join('') + '</div>' +
