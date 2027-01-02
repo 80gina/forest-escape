@@ -2803,14 +2803,31 @@ async function clsRefresh(){
   if (!r.ok) { alert(clsBad(r)); return; }
   clsSet({ room: r.room || c.room, name: r.name || c.name, lessons: cArr(r.lessons), student: r.student || c.student }); renderHome();
 }
+/* 선생님 열쇠 묻기: 일부 앱 안 브라우저는 글자 묻는 창(prompt)을 막아서, 앱 안의 창으로 묻습니다 */
+function askKey(msg){
+  if (window.__askKey) return Promise.resolve(String(window.__askKey() || '').trim().toUpperCase());
+  return new Promise(res => {
+    window.__akr = v => { window.__akr = null; b14Close(); res(String(v || '').trim().toUpperCase()); };
+    box14('<div class="hello"><h2>🔑 선생님 열쇠</h2></div><p class="help">' + esc(msg) + '</p><input id="akey" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="열쇠 10글자" onkeydown="if(event.key===\'Enter\')__akr($id(\'akey\').value)">' +
+      '<div class="row" style="margin-top:.8rem"><button class="big-btn gold" onclick="__akr($id(\'akey\').value)">확인</button><button class="ghost" onclick="__akr(\'\')">닫기</button></div>');
+    setTimeout(() => { const i = $id('akey'); if (i) i.focus(); }, 60);
+  });
+}
 async function clsExit(){
   if (!clsGet()) return;
-  const k = (prompt('이 기기를 다른 학생이나 반으로 바꾸려면 선생님 열쇠가 필요해요.\n선생님께 열쇠를 적어 달라고 해 주세요.') || '').trim().toUpperCase();
+  const k = await askKey('선생님 열쇠를 적으면 다른 학생·반으로 바꾸거나 선생님 화면으로 돌아갈 수 있어요.');
   if (!k) return;
   wait('확인하는 중이에요…'); const r = await net({ do: 'check', key: k }); wait('');
   if (!r.ok) { alert(r.why === 'key' ? '선생님 열쇠가 맞지 않아요.' : why(r)); return; }
-  clsSet(null); renderHome();
+  sessionStorage.setItem(KEYK, k);
+  box14('<div class="hello"><h2>✅ 열쇠가 맞아요</h2></div><p class="help">어떻게 바꿀까요?</p>' +
+    '<button class="big-btn gold" onclick="clsToTeacher()">선생님으로 쓰기</button>' +
+    '<label style="margin-top:1rem">다른 학생·반으로 들어가기</label><div class="joinrow"><input id="ccode2" maxlength="30" placeholder="학생 코드 또는 반 코드" autocomplete="off" onkeydown="if(event.key===\'Enter\')clsSwitch()"><button class="go" onclick="clsSwitch()">들어가기</button></div>' +
+    '<div class="row" style="margin-top:.8rem"><button class="ghost" onclick="b14Close()">그대로 두기</button></div>');
 }
+function clsToTeacher(){ clsSet(null); b14Close(); renderHome(); }
+/* 다른 학생으로 바꿀 때는 열쇠를 지워, 학생 기기에 선생님 열쇠가 남지 않게 합니다 */
+function clsSwitch(){ const v = $id('ccode2').value; if (!String(v).trim()) { alert('학생 코드나 반 코드를 적어 주세요.'); return; } sessionStorage.removeItem(KEYK); b14Close(); clsGo(v); }
 function clsLessonTile(x){
   if (x.t === 's') {
     const s = STORIES.find(y => y.key === x.key);
@@ -2841,7 +2858,7 @@ function clsHome(){
 let cad = null;
 async function clsAdmin(){
   let key = clsKey();
-  if (!key) key = (prompt('선생님 열쇠를 적어 주세요.\n(구글 스크립트의 setup 을 실행했을 때 나온 글자 10개)') || '').trim().toUpperCase();
+  if (!key) key = await askKey('구글 스크립트의 setup 을 실행했을 때 나온 글자 10개를 적어 주세요.');
   if (!key) return;
   wait('반을 가져오고 있어요…'); const r = await net({ do: 'board', key }); wait('');
   if (!r.ok) { if (r.why === 'key') sessionStorage.removeItem(KEYK); alert(why(r)); return; }
